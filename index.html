@@ -1,0 +1,1999 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English World</title>
+  <style>
+    :root{
+      --cream:#fffaf1; --green:#365648; --coral:#d46d63;
+      --yellow:#e8a950; --blush:#f0c8b9; --ink:#34443c;
+      --muted:#746b62; --paper:#fffdf8; --line:#e3d7ca;
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { margin: 0; color: var(--ink); background: var(--cream); font-family: "Microsoft YaHei", "Noto Serif SC", serif; line-height: 1.6; letter-spacing: .01em; -webkit-font-smoothing: antialiased; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+    #app { min-height: 100vh; }
+    #topbar { min-height: 76px; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--paper); background: var(--green); }
+    #topbar.is-compact { min-height: 44px; height: 44px; padding: 4px 12px; position: sticky; top: 0; z-index: 50; color: var(--muted); background: rgba(255,253,248,.96); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(52,68,60,.08); }
+    .focus-toolbar { width: min(100%, 1200px); display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; }
+    .focus-icon-button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--green); background: var(--cream); font-size: 1.05rem; line-height: 1; }
+    .focus-timer { justify-self: center; color: var(--green); font-size: .82rem; font-weight: 700; opacity: .7; }
+    .focus-spacer { width: 32px; height: 32px; }
+    .brand { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.4rem; }
+    .brand-sticker { width: 40px; height: 40px; padding: 5px; border-radius: 14px; background: #ffe7a8; box-shadow: 0 6px 14px rgba(30,53,43,.22), inset 0 2px 0 rgba(255,255,255,.75); transform: rotate(-5deg); }
+    .match-sticker { position: absolute; top: 12px; right: 16px; width: 58px; height: 58px; padding: 8px; border-radius: 18px; background: #ffe7a8; box-shadow: 0 8px 16px rgba(30,53,43,.16), inset 0 2px 0 rgba(255,255,255,.8); transform: rotate(6deg); }
+    .lesson-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .92rem; }
+    .lesson-meta span { padding: 6px 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; }
+    .topbar-button, .primary-button, .secondary-button, .stage-button { border: 0; border-radius: 16px; transition: transform .15s ease, box-shadow .15s ease; }
+    .topbar-button { padding: 8px 12px; color: var(--green); background: var(--cream); font-weight: 700; }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(52,68,60,.16); }
+    button:active:not(:disabled) { transform: scale(.96); box-shadow: 0 2px 0 rgba(52,68,60,.12); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    #workspace { min-height: calc(100vh - 76px); display: flex; }
+    #workspace.is-focused { min-height: calc(100vh - 44px); }
+    #teacher-panel { flex: 0 0 224px; padding: 26px 16px; border-right: 1px solid var(--line); background: #f7eddf; }
+    #workspace.is-focused #teacher-panel { position: fixed; z-index: 60; top: 44px; bottom: 0; left: 0; width: 224px; flex: none; overflow-y: auto; visibility: hidden; pointer-events: none; box-shadow: 16px 0 34px rgba(52,68,60,.16); transform: translateX(-105%); transition: transform .2s ease; }
+    #workspace.is-focused #teacher-panel.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
+    .teacher-heading { margin: 0 8px 14px; color: var(--muted); font-size: .8rem; }
+    .stage-list { display: grid; gap: 7px; }
+    .teacher-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .teacher-controls .secondary-button { padding: 9px 7px; font-size: .84rem; }
+    .teacher-controls .control-wide { grid-column: 1 / -1; }
+    #teacher-toggle-pause, #toggle-pause { opacity: .68; }
+    .stage-button { width: 100%; padding: 11px 12px; display: flex; align-items: center; gap: 9px; text-align: left; color: var(--ink); background: transparent; }
+    .stage-number { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: .78rem; }
+    .stage-button.is-current { color: var(--paper); background: var(--green); font-weight: 700; }
+    .stage-button.is-current .stage-number { border-color: var(--paper); color: var(--paper); }
+    #student-stage { flex: 1; min-width: 0; display: grid; place-items: center; padding: 42px; }
+    #workspace.is-focused #student-stage { width: 100%; padding: 24px; }
+    #student-stage[inert] { opacity: .68; }
+    .word-card, .empty-state, .future-stage, .summary-card { width: min(760px, 100%); padding: clamp(28px, 6vw, 64px); border: 1px solid rgba(227,215,202,.9); border-radius: 30px; background: var(--paper); box-shadow: 0 22px 45px rgba(69,78,71,.13), 10px 12px 0 var(--blush), inset 0 2px 0 #fff; text-align: center; }
+    .word-card { position: relative; }
+    .eyebrow { margin: 0 0 20px; color: var(--coral); font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { margin: 0; overflow-wrap: anywhere; font-size: 5.6rem; line-height: 1.12; letter-spacing: -.01em; }
+    .word-card h1.main-english { font-size: 7rem; letter-spacing: -.02em; }
+    .word-phonetic { margin: 14px 0 0; color: var(--muted); font-size: 1.5rem; font-weight: 400; letter-spacing: .02em; font-family: "Segoe UI", "Noto Serif SC", serif; }
+    .revealed-english { display: inline-block; max-width: 100%; color: var(--green); font-size: 3rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .translation { margin: 22px 0; color: var(--green); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 700; letter-spacing: .04em; }
+    .hidden-answer { color: var(--muted); font-weight: 400; }
+    .word-card .task-note { position: absolute; right: 18px; bottom: 14px; max-width: 46%; margin: 0; color: var(--muted); font-size: .72rem; font-weight: 400; line-height: 1.4; opacity: .62; text-align: right; }
+    .example { margin: 4px auto 30px; max-width: 580px; color: var(--muted); font-style: italic; line-height: 1.8; }
+    .word-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+    .primary-button, .secondary-button { padding: 12px 20px; font-weight: 700; letter-spacing: .02em; }
+    .primary-button { color: var(--paper); background: var(--coral); }
+    .secondary-button { border: 1px solid var(--line); color: var(--green); background: var(--cream); }
+    .choice-grid { display: grid; gap: 14px; margin: 30px auto; max-width: 520px; }
+    .choice-button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--green); background: var(--cream); font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
+    .choice-button.is-wrong { border-color: var(--coral); background: #fff0ed; }
+    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: 22% 78%; background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
+    .match-toolbar { position: relative; display: grid; align-content: center; justify-items: center; gap: 7px; min-height: 0; }
+    .match-title { margin: 0; color: var(--coral); font-size: 1rem; }
+    .match-progress { margin: 0; color: var(--muted); font-size: .88rem; }
+    .match-mode { display: inline-flex; padding: 4px; border-radius: 18px; background: #efe6da; box-shadow: inset 0 2px 5px rgba(52,68,60,.1); }
+    .match-mode button { min-width: 72px; padding: 7px 12px; border: 0; border-radius: 14px; color: var(--muted); background: transparent; font-weight: 700; }
+    .match-mode button[aria-pressed="true"] { color: var(--paper); background: var(--green); box-shadow: 0 4px 8px rgba(54,86,72,.22); }
+    .match-mode-note { min-height: 1.2em; margin: 0; color: var(--coral); font-size: .82rem; font-weight: 700; }
+    .match-card-area { min-height: 0; padding: 18px; border-radius: 26px; background: linear-gradient(160deg, #efe3d0, #e6d8c0); box-shadow: inset 0 3px 10px rgba(96,78,52,.22), inset 0 -2px 4px rgba(255,255,255,.5), 0 1px 0 rgba(255,255,255,.6); }
+    .match-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--match-cols, 5), 1fr); grid-auto-rows: 1fr; gap: clamp(10px, 1.6vw, 20px); margin: 0; place-items: center; }
+    /* 吧唧圆牌（谷子风）：圆形 + 树脂鼓面高光 + 金属边环 */
+    .match-card { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 128px; max-height: 100%; padding: 8%; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--green); text-align: center; line-height: 1.15;
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+        radial-gradient(circle at 50% 120%, rgba(212,109,99,.14), rgba(212,109,99,0) 55%),
+        radial-gradient(circle at 50% 45%, #fffdf8, #fdf3e2 68%, #f3e5cf 100%);
+      box-shadow:
+        0 0 0 3px #f6ecd8, 0 0 0 5px #d9b878, 0 0 0 7px #c19a52,
+        0 10px 20px rgba(75,81,74,.22), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22);
+      font-size: 1.3rem; font-weight: 800; overflow-wrap: break-word; transition: transform .18s ease, box-shadow .22s ease, filter .2s ease; }
+    .match-card::after { content: ""; position: absolute; left: 16%; top: 9%; width: 44%; height: 26%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); transform: rotate(-16deg); pointer-events: none; }
+    @media (hover: hover) { .match-card:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #f6ecd8, 0 0 0 5px #e4c583, 0 0 0 7px #c7a058, 0 16px 28px rgba(75,81,74,.28), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22); } }
+    .match-card.is-english { font-size: 1.55rem; white-space: nowrap; }
+    .match-card.is-long-word { grid-column: span 2; aspect-ratio: 2 / 1; width: min(100%, 260px); border-radius: 999px; padding: 8% 12%; }
+    .match-card.is-long-word::after { width: 30%; left: 12%; }
+    .match-card.is-selected { color: #8a4b1e; animation: soft-bounce .34s ease-out;
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+        radial-gradient(circle at 50% 45%, #fff7df, #ffe7a8 66%, #f6cf88 100%);
+      box-shadow: 0 0 0 3px #fff2cf, 0 0 0 5px #f0c46a, 0 0 0 8px #d99f3e, 0 0 22px rgba(232,169,80,.6), 0 12px 24px rgba(232,169,80,.34), inset 0 3px 6px rgba(255,255,255,.9); }
+    .match-card.is-wrong { color: var(--coral); animation: card-shake .36s ease;
+      background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.9), rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 45%, #fff3f0, #ffd9d2 100%);
+      box-shadow: 0 0 0 3px #ffe1da, 0 0 0 5px #e79b90, 0 0 0 7px #cf6b5e, 0 10px 20px rgba(212,109,99,.3), inset 0 3px 6px rgba(255,255,255,.85); }
+    .match-card.is-gone { pointer-events: none; opacity: 0; transform: scale(.5); }
+    .match-card.is-vanishing { pointer-events: none; z-index: 2; animation: match-vanish .46s cubic-bezier(.2,.75,.3,1) forwards; }
+    .match-feedback { min-height: 1.2em; margin: 0; color: var(--coral); font-size: .95rem; font-weight: 700; transition: color .2s ease; }
+    .match-feedback.is-good { color: var(--green); }
+    .match-momentum { display: grid; gap: 6px; width: min(340px, 82%); justify-items: center; }
+    .match-energy { width: 100%; height: 9px; border-radius: 99px; background: #ece2d4; box-shadow: inset 0 1px 3px rgba(52,68,60,.18); overflow: hidden; }
+    .match-energy-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--yellow), var(--coral)); box-shadow: 0 0 10px rgba(232,169,80,.6); transition: width .45s cubic-bezier(.2,.75,.3,1); }
+    .match-stats { display: flex; align-items: center; gap: 10px; }
+    .match-progress { margin: 0; color: var(--muted); font-size: .84rem; }
+    .match-combo { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; color: #8a4b1e; background: linear-gradient(135deg, #ffe7a8, #ffd27a); box-shadow: 0 3px 8px rgba(200,140,40,.3); font-size: .82rem; font-weight: 800; animation: combo-pop .32s cubic-bezier(.2,.9,.3,1.3); }
+    .match-combo.lvl-2 { color: #b04a3f; background: linear-gradient(135deg, #ffd0a0, #ff9f7a); }
+    .match-combo.lvl-3 { color: #fff; background: linear-gradient(135deg, #ff9d5c, #d46d63); box-shadow: 0 4px 12px rgba(212,109,99,.5); }
+    .match-sound-toggle { position: absolute; top: 4px; left: 6px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; color: var(--green); background: var(--cream); font-size: 1rem; line-height: 1; }
+    .match-sound-toggle[aria-pressed="false"] { opacity: .5; }
+    #fx-layer { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+    .fx-spark { position: absolute; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); animation: fx-spark .62s ease-out forwards; }
+    .fx-confetti { position: absolute; top: -16px; width: 9px; height: 14px; border-radius: 2px; animation: fx-fall linear forwards; }
+    .result-note, .hint-line, .spelling-feedback { margin: 18px auto; max-width: 580px; color: var(--muted); line-height: 1.7; }
+    .result-note strong { color: var(--green); }
+    .hint-line { color: var(--coral); font-size: 1.3rem; font-weight: 700; }
+    .spelling-label { max-width: 420px; margin: 22px auto 8px; text-align: left; }
+    .spelling-input { max-width: 420px; margin: 0; font-size: 1.5rem; text-align: center; }
+    .spelling-cells { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .spelling-cell { min-width: 34px; padding: 7px 8px; border-radius: 9px; background: #edf5ee; color: var(--green); font-weight: 700; }
+    .spelling-cell.wrong { background: #fff0ed; color: var(--coral); }
+    .completion-mark { display: block; margin-bottom: 12px; color: var(--green); font-size: 3rem; }
+    #live-message { position: fixed; right: 18px; bottom: 18px; max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border-radius: 9px; color: var(--paper); background: var(--green); font-size: .9rem; }
+    #live-message:empty { display: none; }
+    dialog { width: min(700px, calc(100vw - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 70px rgba(52,68,60,.32); }
+    dialog::backdrop { background: rgba(54,86,72,.34); }
+    .setup-card { padding: 28px; }
+    .setup-card h2 { margin: 0 0 6px; color: var(--green); font-size: 1.8rem; }
+    .setup-intro { margin: 0 0 22px; color: var(--muted); }
+    .setup-grid { display: grid; gap: 16px; }
+    .field-label { display: grid; gap: 7px; color: var(--green); font-weight: 700; }
+    input[type="text"], textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--cream); }
+    textarea { min-height: 176px; resize: vertical; line-height: 1.55; }
+    .format-note { margin: -7px 0 0; color: var(--muted); font-size: .88rem; }
+    .timer-toggle { display: flex; align-items: center; gap: 8px; color: var(--green); font-weight: 700; }
+    .setup-messages { min-height: 1.2em; margin-top: 16px; }
+    .setup-message { margin: 6px 0; padding: 8px 10px; border-radius: 8px; font-size: .92rem; text-align: left; }
+    .setup-message.error { border-left: 4px solid var(--coral); background: #fff0ed; }
+    .setup-message.warning { border-left: 4px solid var(--yellow); background: #fff7df; }
+    .setup-message.success { border-left: 4px solid var(--green); background: #edf5ee; }
+    .dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .summary-card { text-align: left; }
+    .summary-card > .eyebrow, .summary-card > h1, .summary-lead { text-align: center; }
+    .summary-card > h1 { font-size: clamp(2.2rem, 7vw, 4rem); }
+    .summary-lead { color: var(--muted); }
+    .summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+    .summary-stat { min-width: 0; padding: 16px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); text-align: center; }
+    .summary-stat strong { display: block; color: var(--green); font-size: 2rem; }
+    .feedback-label { display: grid; gap: 8px; color: var(--muted); font-weight: 600; }
+    #parent-feedback { min-height: 120px; color: var(--muted); background: #fbf8f2; }
+    .error-details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .error-details summary { cursor: pointer; color: var(--green); font-weight: 700; }
+    .word-error-list { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .word-error-list li { padding: 10px 12px; border-radius: 10px; background: var(--cream); overflow-wrap: anywhere; }
+    #lesson-timer { opacity: .62; font-size: .82rem; }
+    @keyframes soft-bounce { 0%{transform:scale(.96)} 62%{transform:scale(1.055)} 84%{transform:scale(.985)} 100%{transform:scale(1)} }
+    @keyframes card-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+    @keyframes match-vanish { 0%{transform:scale(1);opacity:1} 30%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(54,86,72,.28),0 16px 30px rgba(54,86,72,.3)} 100%{transform:scale(.4) translateY(-14px);opacity:0} }
+    @keyframes combo-pop { 0%{transform:scale(.5);opacity:0} 60%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+    @keyframes fx-spark { 0%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)} }
+    @keyframes fx-fall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:.9;transform:translateY(var(--fall)) rotate(var(--spin))} }
+    @keyframes celebrate-pop { 0%{transform:scale(.4);opacity:0} 55%{transform:scale(1.18)} 100%{transform:scale(1);opacity:1} }
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
+    @media (max-width: 780px) {
+      #topbar { padding: 14px 18px; align-items: flex-start; flex-direction: column; }
+      #topbar.is-compact { padding: 4px 10px; align-items: center; flex-direction: row; }
+      #workspace { display: block; }
+      #teacher-panel { padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+      .teacher-heading { display: none; }
+      .stage-list { display: flex; width: max-content; gap: 8px; }
+      .stage-button { width: auto; white-space: nowrap; }
+      #student-stage { min-height: calc(100vh - 206px); padding: 26px 20px; }
+      #workspace.is-focused #student-stage { min-height: calc(100vh - 44px); padding: 18px 12px; }
+      #workspace.is-focused #teacher-panel { top: 44px; width: min(280px, 86vw); padding: 18px 12px; }
+      .word-card, .empty-state, .future-stage, .summary-card { box-shadow: 6px 6px 0 var(--blush); }
+      .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { font-size: 3rem; }
+      .word-card h1.main-english { font-size: 4.5rem; }
+      .revealed-english { font-size: 2.35rem; }
+      .word-card .task-note { right: 12px; bottom: 10px; max-width: 46%; font-size: .68rem; }
+      .match-card { font-size: 1.1rem; }
+      .match-card.is-english { font-size: 1.35rem; }
+      .summary-stats { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .match-stage { height: 1180px; min-height: 1180px; padding: 14px; grid-template-rows: 18% 82%; }
+      .match-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 14px; }
+      .match-card { width: min(100%, 120px); }
+      .match-card.is-long-word { width: min(100%, 220px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="topbar"></header>
+    <div id="workspace">
+      <aside id="teacher-panel"></aside>
+      <main id="student-stage" tabindex="-1"></main>
+    </div>
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="live-message" role="status" aria-live="polite" aria-atomic="true"></div>
+    <dialog id="lesson-setup" aria-labelledby="setup-title"></dialog>
+  </div>
+  <pre id="self-test-report" hidden></pre>
+  <script>
+    const STORAGE_KEY = "missNingVocabularyClassroom.v1";
+    const vocabulary = Object.freeze({
+      fetch: "get", chockey: "jail", hoard: "store", scream: "shout", pretend: "disguise",
+      mischief: "trick", slip: "slide", strong: "firm", treats: "dessert-sweets", pail: "bucket"
+    });
+    const STAGES = [
+      ["setup", "课前准备"],
+      ["learn", "认识单词"],
+      ["listen", "听音辨词"],
+      ["recall", "主动回忆"],
+      ["spell", "拼写挑战"],
+      ["match", "趣味巩固"],
+      ["review", "错词重练"],
+      ["summary", "课堂总结"]
+    ];
+    const CURRENT_WORD_STAGES = new Set(["learn", "listen", "recall", "spell"]);
+
+    const SELF_TESTS = [];
+
+    /** @typedef {"listening"|"recall"|"spelling"|"matching"|"manual"} ErrorSource */
+    /** @typedef {{line:number,message:string}} Message */
+    /** @typedef {{actual:string,expected:string,status:"correct"|"wrong"}} SpellingCell */
+    /** @typedef {{correct:boolean,cells:SpellingCell[]}} SpellingResult */
+    /** @typedef {{id:string,wordId:string,side:"en"|"zh"|"synonym",text:string}} MatchCard */
+    /** @typedef {{total:number,initialMastered:number,reviewMastered:number,remaining:number,remainingWords:string[]}} Summary */
+    /**
+     * @typedef {Object} Word
+     * @property {string} id
+     * @property {string} en
+     * @property {string} zh
+     * @property {string} example
+     * @property {string} synonym
+     * @property {{listening:number,recall:number,spelling:number,matching:number,manual:number}} errors
+     * @property {boolean} recallPassed
+     * @property {boolean} spellingPassed
+     * @property {boolean} reviewPassed
+     */
+    /**
+     * @typedef {Object} Session
+     * @property {Word[]} words
+     * @property {string} studentName
+     * @property {string} stage
+     * @property {number} index
+     * @property {string[]} queue
+     * @property {Set<string>} weakIds
+     * @property {boolean} locked
+     * @property {boolean} timerEnabled
+     * @property {number} elapsedSeconds
+     * @property {number|null} timerId
+     * @property {string} notice
+     */
+
+    const state = {
+      vocabularyText: "",
+      session: null,
+      voiceName: "",
+      voices: [],
+      setupTimerEnabled: false,
+      learnChineseHidden: false,
+      matchMode: "zh-en",
+      recallHintLevel: 0,
+      listeningAutoKey: "",
+      listeningWrongKeys: new Set(),
+      exerciseResult: null,
+      feedbackTimerId: null,
+      classPaused: false,
+      teacherPanelOpen: false,
+      matchSoundOn: true,
+      match: null,
+      review: null
+    };
+    let setupReturnFocus = null;
+
+    function announce(message) {
+      const output = document.querySelector("#live-message");
+      if (output) output.textContent = message;
+    }
+
+    function createWord(en, zh, example = "") {
+      const rawEn = String(en).trim();
+      const phoneticMatch = rawEn.match(/\/([^/]+)\/\s*$/);
+      const cleanEn = phoneticMatch ? rawEn.slice(0, phoneticMatch.index).trim() : rawEn;
+      const id = cleanEn.toLowerCase();
+      return {
+        id,
+        en: cleanEn,
+        zh: zh.trim(),
+        phonetic: phoneticMatch ? `/${phoneticMatch[1].trim()}/` : "",
+        example: example.trim(),
+        synonym: vocabulary[id] || "",
+        errors: { listening: 0, recall: 0, spelling: 0, matching: 0, manual: 0 },
+        recallPassed: false,
+        spellingPassed: false,
+        reviewPassed: false
+      };
+    }
+
+    function parseVocabulary(text) {
+      const words = [], warnings = [], errors = [], seen = new Set();
+      String(text ?? "").split(/\r?\n/).forEach((raw, index) => {
+        if (!raw.trim()) return;
+        const [en = "", zh = "", ...exampleParts] = raw.split("|").map(value => value.trim());
+        const line = index + 1;
+        if (!en || !zh) {
+          errors.push({ line, message: `第 ${line} 行缺少英文或中文` });
+          return;
+        }
+        const id = en.toLowerCase();
+        if (seen.has(id)) {
+          warnings.push({ line, message: `第 ${line} 行与前面的 ${en} 重复，已忽略` });
+          return;
+        }
+        seen.add(id);
+        words.push(createWord(en, zh, exampleParts.join(" | ")));
+      });
+      return { words, warnings, errors };
+    }
+
+    function canStartLesson(result) {
+      return result.words.length >= 2;
+    }
+
+    function createSession(words, studentName = "同学") {
+      return {
+        words,
+        studentName: studentName.trim() || "同学",
+        stage: "setup",
+        index: 0,
+        queue: words.map(word => word.id),
+        weakIds: new Set(),
+        locked: false,
+        timerEnabled: false,
+        elapsedSeconds: 0,
+        timerId: null,
+        notice: ""
+      };
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          vocabularyText: state.vocabularyText,
+          studentName: state.session?.studentName || "同学",
+          timerEnabled: state.session?.timerEnabled || false,
+          voiceName: state.voiceName
+        }));
+      } catch {
+        announce("本次词表无法自动保存，但课堂可以继续");
+      }
+    }
+
+    function loadPreferences() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    const FEMALE_VOICE_HINTS = [
+      "Aria","Jenny","Zira","Sonia","Libby","Hazel","Susan","Emma",
+      "Samantha","Karen","Moira","Tessa","Fiona","Victoria"
+    ];
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
+    }
+
+    function getWord(id) {
+      return state.session?.words.find(word => word.id === id);
+    }
+
+    function currentWord() {
+      return state.session ? getWord(state.session.queue[state.session.index]) : undefined;
+    }
+
+    function markError(wordId, source) {
+      const word = getWord(wordId);
+      if (!word || !(source in word.errors)) return;
+      word.errors[source] += 1;
+      state.session.weakIds.add(wordId);
+    }
+
+    function prepareStage(stage) {
+      if (stage === "learn") state.learnChineseHidden = false;
+      state.recallHintLevel = 0;
+      state.listeningAutoKey = "";
+      state.listeningWrongKeys = new Set();
+      state.exerciseResult = null;
+      if (stage === "match" && state.matchMode === "en-en" && getSynonymWords().length < 2) state.matchMode = "zh-en";
+      state.match = stage === "match" ? createMatchState() : null;
+      state.review = stage === "review" ? {
+        ids: getWeakWords().map(word => word.id),
+        index: 0,
+        step: "recall",
+        recallPassed: false,
+        spellingPassed: false,
+        speechKey: "",
+        result: null,
+        spellingResult: null
+      } : null;
+    }
+
+    function cancelTransientFeedback() {
+      window.speechSynthesis?.cancel?.();
+      clearFeedbackTimer();
+    }
+
+    function resetCurrentWordFeedback() {
+      cancelTransientFeedback();
+      if (!state.session) return;
+      state.session.locked = state.classPaused;
+      state.learnChineseHidden = false;
+      state.recallHintLevel = 0;
+      state.listeningAutoKey = "";
+      state.exerciseResult = null;
+    }
+
+    function moveInStage(offset) {
+      if (!state.session) return;
+      resetCurrentWordFeedback();
+      state.session.index = Math.max(0, state.session.index + offset);
+      render();
+    }
+
+    function previousInStage() {
+      if (!canGoPrevious()) return;
+      moveInStage(-1);
+    }
+
+    function nextInStage() {
+      moveInStage(1);
+    }
+
+    function skipCurrentWord() {
+      if (!canNavigateCurrentWord()) return;
+      deferCurrentWord();
+      announce("已跳过，稍后再看当前词");
+    }
+
+    function canNavigateCurrentWord() {
+      return Boolean(state.session && CURRENT_WORD_STAGES.has(state.session.stage) && currentWord() && !state.classPaused);
+    }
+
+    function canGoPrevious() {
+      return Boolean(state.session && CURRENT_WORD_STAGES.has(state.session.stage)
+        && !state.classPaused && state.session.index > 0);
+    }
+
+    function canActOnCurrentWord() {
+      return canNavigateCurrentWord() && !state.session.locked;
+    }
+
+    function markCurrentWordError() {
+      const word = currentWord();
+      if (!word || !canActOnCurrentWord() || word.errors.manual > 0) return;
+      markError(word.id, "manual");
+      announce(`已加入错词池：${word.en}`);
+      renderTeacherPanel();
+    }
+
+    function giveRecallHint() {
+      const session = state.session;
+      const result = state.exerciseResult;
+      if (!session || session.stage !== "recall" || !canActOnCurrentWord()
+        || state.recallHintLevel >= 2 || result?.stage === "recall" && result.index === session.index) return;
+      state.recallHintLevel += 1;
+      renderStudentStage();
+    }
+
+    function deferCurrentWord() {
+      if (!state.session) return;
+      const id = state.session.queue[state.session.index];
+      if (state.session.queue.indexOf(id) === state.session.queue.lastIndexOf(id)) state.session.queue.push(id);
+      nextInStage();
+    }
+
+    function goToStage(stage) {
+      if (!STAGES.some(([id]) => id === stage) || !state.session) return;
+      cancelTransientFeedback();
+      if (stage === "setup") {
+        openSetup();
+        return;
+      }
+      if (stage === "summary") state.classPaused = false;
+      state.teacherPanelOpen = false;
+      state.session.stage = stage;
+      state.session.index = 0;
+      state.session.locked = state.classPaused;
+      prepareStage(stage);
+      if (stage === "summary") stopTimer();
+      else startTimer();
+      render();
+      document.querySelector("#student-stage")?.focus();
+    }
+
+    function clearFeedbackTimer() {
+      if (!state.feedbackTimerId) return;
+      window.clearTimeout(state.feedbackTimerId);
+      state.feedbackTimerId = null;
+    }
+
+    function unlockSoon() {
+      clearFeedbackTimer();
+      state.feedbackTimerId = window.setTimeout(() => {
+        state.feedbackTimerId = null;
+        if (!state.session) return;
+        state.session.locked = false;
+        renderStudentStage();
+      }, 650);
+    }
+
+    function chooseVoice(voices) {
+      const english = voices.filter(voice => /^en(-|_)/i.test(voice.lang));
+      return english.find(voice => FEMALE_VOICE_HINTS.some(name => voice.name.includes(name)))
+        || english.find(voice => /^en-(US|GB)/i.test(voice.lang))
+        || english[0]
+        || null;
+    }
+
+    function speak(text, slow = false) {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        announce("当前浏览器无法朗读，请由老师示范");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = state.voices.find(item => item.name === state.voiceName) || chooseVoice(state.voices);
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice?.lang || "en-US";
+      utterance.rate = slow ? 0.65 : 0.9;
+      utterance.onerror = () => announce("朗读失败，请由老师示范");
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let audioContext = null;
+    function prefersReducedMotion() {
+      return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    }
+    function cssEscape(value) {
+      return window.CSS?.escape ? CSS.escape(value) : String(value).replace(/["\\\]:]/g, "\\$&");
+    }
+    // 一个短促、温柔的合成音；连对越高音越亮，错误是一声低而软的提示，绝不刺耳
+    function playMatchSound(type = "match", comboLevel = 1) {
+      if (!state.matchSoundOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        audioContext = audioContext || new Ctx();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const now = audioContext.currentTime;
+        const tone = (freq, delay, peak, dur) => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const start = now + delay;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain).connect(audioContext.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        if (type === "wrong") {
+          tone(320, 0, 0.09, 0.28);
+        } else if (type === "finish") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.1, 0.12, 0.55));
+        } else {
+          const scale = [523.25, 587.33, 659.25, 783.99, 880];
+          const freq = scale[Math.min(comboLevel - 1, scale.length - 1)];
+          tone(freq, 0, 0.14, 0.5);
+          tone(freq * 1.5, 0, 0.06, 0.5);
+        }
+      } catch { /* 音频不可用则静默 */ }
+    }
+
+    function spawnSparks(selector, count = 10, palette = ["#e8a950", "#d46d63", "#7fb08a"]) {
+      if (prefersReducedMotion()) return;
+      const layer = document.querySelector("#fx-layer");
+      const target = document.querySelector(selector);
+      if (!layer || !target) return;
+      const box = target.getBoundingClientRect();
+      const centerX = box.left + box.width / 2;
+      const centerY = box.top + box.height / 2;
+      for (let i = 0; i < count; i += 1) {
+        const spark = document.createElement("span");
+        spark.className = "fx-spark";
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const distance = 46 + Math.random() * 40;
+        spark.style.left = `${centerX}px`;
+        spark.style.top = `${centerY}px`;
+        spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        spark.style.background = palette[i % palette.length];
+        layer.appendChild(spark);
+        spark.addEventListener("animationend", () => spark.remove());
+      }
+    }
+
+    function celebrate() {
+      if (prefersReducedMotion()) return;
+      const layer = document.querySelector("#fx-layer");
+      if (!layer) return;
+      const palette = ["#e8a950", "#d46d63", "#7fb08a", "#f0c8b9", "#365648"];
+      for (let i = 0; i < 44; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "fx-confetti";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = palette[i % palette.length];
+        piece.style.setProperty("--fall", `${window.innerHeight + 60}px`);
+        piece.style.setProperty("--spin", `${(Math.random() * 6 - 3).toFixed(2)}turn`);
+        piece.style.animationDuration = `${1.6 + Math.random() * 1.1}s`;
+        piece.style.animationDelay = `${Math.random() * 0.3}s`;
+        layer.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove());
+      }
+    }
+
+    function toggleMatchSound() {
+      state.matchSoundOn = !state.matchSoundOn;
+      announce(state.matchSoundOn ? "已开启配对音效" : "已关闭配对音效");
+      renderStudentStage();
+    }
+
+    function getWeakWords() {
+      return state.session?.words.filter(word => state.session.weakIds.has(word.id)) || [];
+    }
+
+    function getSynonymWords() {
+      return state.session?.words.filter(word => word.synonym) || [];
+    }
+
+    function buildMatchCards(mode = state.matchMode) {
+      if (!state.session) return [];
+      const eligible = mode === "en-en" ? getSynonymWords() : state.session.words;
+      const weak = eligible.filter(word => state.session.weakIds.has(word.id));
+      const normal = eligible.filter(word => !state.session.weakIds.has(word.id));
+      const selected = [...weak, ...shuffle(normal)].slice(0, 10);
+      return shuffle(selected.flatMap(word => [
+        { id: `${word.id}:en`, wordId: word.id, side: "en", text: word.en },
+        mode === "en-en"
+          ? { id: `${word.id}:synonym`, wordId: word.id, side: "synonym", text: word.synonym }
+          : { id: `${word.id}:zh`, wordId: word.id, side: "zh", text: word.zh }
+      ]));
+    }
+
+    function createMatchState() {
+      const cards = buildMatchCards();
+      return {
+        cards, selectedIds: [], matchedWordIds: new Set(),
+        spokenIds: new Set(), feedbackIds: [], feedback: "", feedbackTone: "",
+        vanishingIds: [], goneIds: new Set(),
+        combo: 0, bestCombo: 0, totalPairs: cards.length / 2, celebrated: false
+      };
+    }
+
+    function setMatchMode(mode) {
+      if (!state.session || state.session.stage !== "match" || !["zh-en", "en-en"].includes(mode)) return;
+      if (mode === "en-en" && getSynonymWords().length < 2) {
+        state.matchMode = "zh-en";
+      } else {
+        state.matchMode = mode;
+      }
+      state.match = createMatchState();
+      renderStudentStage();
+    }
+
+    const MATCH_PRAISE = ["配对成功", "漂亮", "就是它", "记得很牢", "反应真快"];
+    const MATCH_COMBO_PRAISE = ["连对 ×2，节奏起来了", "连对 ×3，手感很好", "连对 ×4，全都记住了", "连对 ×5，太稳了"];
+
+    function selectMatchCard(cardId) {
+      const session = state.session;
+      const match = state.match;
+      if (!session || !match || session.locked) return;
+      const card = match.cards.find(item => item.id === cardId);
+      if (!card || match.matchedWordIds.has(card.wordId) || match.vanishingIds.includes(card.id)) return;
+      if (match.selectedIds.includes(cardId)) {
+        match.selectedIds = match.selectedIds.filter(id => id !== cardId);
+        renderStudentStage();
+        return;
+      }
+      if (card.side !== "zh" && !match.spokenIds.has(card.id)) {
+        match.spokenIds.add(card.id);
+        speak(card.text);
+      }
+      match.feedback = "";
+      match.selectedIds.push(cardId);
+      if (match.selectedIds.length < 2) {
+        renderStudentStage();
+        return;
+      }
+      const [first, second] = match.selectedIds.map(id => match.cards.find(item => item.id === id));
+      if (first.wordId === second.wordId && first.side !== second.side) {
+        resolveMatchSuccess(match, session, first, second);
+        return;
+      }
+      markError(first.wordId, "matching");
+      match.combo = 0;
+      match.feedbackIds = [first.id, second.id];
+      match.feedback = "再看看这两张牌";
+      match.feedbackTone = "";
+      match.selectedIds = [];
+      session.locked = true;
+      playMatchSound("wrong");
+      announce("再看看这两张牌");
+      renderStudentStage();
+      clearFeedbackTimer();
+      state.feedbackTimerId = window.setTimeout(() => {
+        state.feedbackTimerId = null;
+        match.feedbackIds = [];
+        match.feedback = "";
+        session.locked = false;
+        renderStudentStage();
+      }, 650);
+    }
+
+    function resolveMatchSuccess(match, session, first, second) {
+      match.matchedWordIds.add(first.wordId);
+      match.selectedIds = [];
+      match.combo += 1;
+      match.bestCombo = Math.max(match.bestCombo, match.combo);
+      match.vanishingIds = [first.id, second.id];
+      match.feedbackTone = "good";
+      match.feedback = match.combo >= 2
+        ? MATCH_COMBO_PRAISE[Math.min(match.combo - 2, MATCH_COMBO_PRAISE.length - 1)]
+        : MATCH_PRAISE[Math.floor(Math.random() * MATCH_PRAISE.length)];
+      playMatchSound("match", match.combo);
+      announce(`配对成功 · 已完成 ${match.matchedWordIds.size} / ${match.totalPairs} 对`);
+      renderStudentStage();
+      requestAnimationFrame(() => {
+        spawnSparks(`[data-match-card="${cssEscape(first.id)}"]`);
+        spawnSparks(`[data-match-card="${cssEscape(second.id)}"]`);
+      });
+      clearFeedbackTimer();
+      state.feedbackTimerId = window.setTimeout(() => {
+        state.feedbackTimerId = null;
+        match.goneIds.add(first.id);
+        match.goneIds.add(second.id);
+        match.vanishingIds = [];
+        const finished = match.matchedWordIds.size === match.totalPairs && match.totalPairs > 0;
+        if (finished && !match.celebrated) {
+          match.celebrated = true;
+          match.feedback = `全部完成！最高连对 ×${match.bestCombo}`;
+          playMatchSound("finish");
+          celebrate();
+        }
+        renderStudentStage();
+      }, 460);
+    }
+
+    function completeReviewWord(wordId, recallPassed, spellingPassed) {
+      const word = getWord(wordId);
+      if (!word) return;
+      word.reviewPassed = Boolean(recallPassed && spellingPassed);
+      if (word.reviewPassed) state.session.weakIds.delete(wordId);
+    }
+
+    function makeListeningOptions(wordId) {
+      const answer = getWord(wordId);
+      if (!answer) return [];
+      const distractors = shuffle(state.session.words.filter(word => word.id !== wordId));
+      return shuffle([answer, ...distractors.slice(0, Math.min(2, distractors.length))]);
+    }
+
+    function normalizeAnswer(text) {
+      return String(text ?? "").trim().toLowerCase();
+    }
+
+    function compareSpelling(actual, expected) {
+      const got = normalizeAnswer(actual);
+      const want = normalizeAnswer(expected);
+      const length = Math.max(got.length, want.length);
+      const cells = Array.from({ length }, (_, index) => ({
+        actual: got[index] || "∅",
+        expected: want[index] || "∅",
+        status: got[index] === want[index] ? "correct" : "wrong"
+      }));
+      return { correct: got === want, cells };
+    }
+
+    function handleListeningChoice(wordId) {
+      const session = state.session;
+      if (!session || session.locked) return;
+      const word = currentWord();
+      if (!word) return;
+      if (wordId === word.id) {
+        state.exerciseResult = { stage: "listen", index: session.index, correct: true };
+        announce(`答对了：${word.en}，就是“${word.zh}”。`);
+        renderStudentStage();
+        return;
+      }
+      const key = `${session.index}:${word.id}`;
+      if (!state.listeningWrongKeys.has(key)) {
+        markError(word.id, "listening");
+        state.listeningWrongKeys.add(key);
+      }
+      state.exerciseResult = { stage: "listen", index: session.index, wrongId: wordId };
+      session.locked = true;
+      announce("先停一下，再听一遍。");
+      renderStudentStage();
+      unlockSoon();
+    }
+
+    function revealRecallAnswer(word, passed) {
+      state.exerciseResult = { stage: "recall", index: state.session.index, passed };
+      announce(passed ? `掌握：${word.en}` : `加入再练：${word.en}`);
+      renderStudentStage();
+    }
+
+    function judgeRecall(passed) {
+      const session = state.session;
+      if (!session || session.locked) return;
+      const word = currentWord();
+      if (!word) return;
+      if (passed) word.recallPassed = true;
+      else markError(word.id, "recall");
+      revealRecallAnswer(word, passed);
+    }
+
+    function submitSpelling() {
+      const session = state.session;
+      if (!session || session.locked) return;
+      const word = currentWord();
+      const input = document.querySelector("#spelling-answer");
+      if (!word || !input) return;
+      const rawInput = input.value;
+      const result = compareSpelling(rawInput, word.en);
+      if (result.correct) {
+        word.spellingPassed = true;
+        state.exerciseResult = { stage: "spell", index: session.index, result, correct: true, rawInput };
+        announce(`拼对了：${word.en}`);
+        speak(word.en);
+      } else {
+        markError(word.id, "spelling");
+        state.exerciseResult = { stage: "spell", index: session.index, result, correct: false, rawInput };
+        announce("有字母不对，看红色位置再试一次。");
+      }
+      session.locked = true;
+      renderStudentStage();
+      unlockSoon();
+    }
+
+    function showSpellingAnswer() {
+      const session = state.session;
+      if (!session || session.locked) return;
+      const word = currentWord();
+      if (!word) return;
+      markError(word.id, "spelling");
+      state.exerciseResult = { stage: "spell", index: session.index, result: compareSpelling(word.en, word.en), correct: true, revealed: true };
+      announce(`答案是：${word.en}`);
+      renderStudentStage();
+    }
+
+    function buildSummary() {
+      const initial = state.session.words.filter(word =>
+        word.recallPassed && word.spellingPassed && Object.values(word.errors).every(count => count === 0)
+      );
+      const reviewed = state.session.words.filter(word => word.reviewPassed && !initial.includes(word));
+      const remainingWords = state.session.words.filter(word => !initial.includes(word) && !reviewed.includes(word));
+      return {
+        total: state.session.words.length,
+        initialMastered: initial.length,
+        reviewMastered: reviewed.length,
+        remaining: remainingWords.length,
+        remainingWords: remainingWords.map(word => word.en)
+      };
+    }
+
+    function buildParentFeedback(summary) {
+      const tail = summary.remaining
+        ? `${summary.remainingWords.join("、")} 仍需复习，建议明天听读并拼写 2 遍。`
+        : "本课词汇已全部掌握，明天可快速口头复习一次。";
+      return `English World 课堂反馈：今天学习了 ${summary.total} 个词，初次掌握 ${summary.initialMastered} 个，经过重练掌握 ${summary.reviewMastered} 个。${tail}`;
+    }
+
+    async function copyFeedback() {
+      const input = document.querySelector("#parent-feedback");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        announce("已复制");
+      } catch {
+        input.focus();
+        input.select();
+        announce("无法自动复制，请按 Ctrl+C 手动复制");
+      }
+    }
+
+    function formatTime(seconds) {
+      return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      const session = state.session;
+      stopTimer();
+      if (!session?.timerEnabled || state.classPaused || session.stage === "summary") return;
+      session.timerId = window.setInterval(() => {
+        if (state.session !== session || !session.timerEnabled || state.classPaused || session.stage === "summary") {
+          window.clearInterval(session.timerId);
+          session.timerId = null;
+          return;
+        }
+        session.elapsedSeconds += 1;
+        renderTimer();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      const session = state.session;
+      if (!session) return;
+      window.clearInterval(session.timerId);
+      session.timerId = null;
+    }
+
+    function togglePause() {
+      const session = state.session;
+      if (!session || session.stage === "summary") return;
+      cancelTransientFeedback();
+      state.classPaused = !state.classPaused;
+      session.locked = state.classPaused;
+      if (state.classPaused) {
+        stopTimer();
+        announce("课堂已暂停");
+      } else {
+        startTimer();
+        announce("继续课堂");
+      }
+      render();
+    }
+
+    function renderTimer() {
+      const target = document.querySelector("#lesson-timer");
+      const session = state.session;
+      if (!target) return;
+      if (!session?.timerEnabled) {
+        target.textContent = "计时关闭";
+        return;
+      }
+      target.textContent = `计时 ${formatTime(session.elapsedSeconds)}`;
+    }
+
+    function toggleTeacherPanel() {
+      if (!state.session) return;
+      state.teacherPanelOpen = !state.teacherPanelOpen;
+      renderTopbar();
+      renderTeacherPanel();
+    }
+
+    function renderTopbar() {
+      const session = state.session;
+      const topbar = document.querySelector("#topbar");
+      const focused = Boolean(session);
+      topbar.classList.toggle("is-compact", focused);
+      document.querySelector("#workspace").classList.toggle("is-focused", focused);
+      if (focused) {
+        topbar.innerHTML = `
+          <div class="focus-toolbar">
+            <button class="focus-icon-button" id="toggle-teacher-panel" type="button" aria-expanded="${state.teacherPanelOpen}" aria-label="${state.teacherPanelOpen ? "关闭教师控场台" : "打开教师控场台"}" title="${state.teacherPanelOpen ? "关闭教师控场台" : "打开教师控场台"}">☰</button>
+            <span class="focus-timer" aria-label="课堂计时"><span id="lesson-timer"></span></span>
+            <span class="focus-spacer" aria-hidden="true"></span>
+          </div>`;
+        document.querySelector("#toggle-teacher-panel").addEventListener("click", toggleTeacherPanel);
+      } else {
+        topbar.innerHTML = `
+          <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff7df"/><path d="M24 8l4.2 10.4L40 19.5l-9 7.4L33.8 39 24 32.4 14.2 39 17 26.9l-9-7.4 11.8-1.1z" fill="#d46d63"/></svg><span>English World</span></h1>
+          <div class="lesson-meta">
+            <span>同学</span>
+            <span>等待词表</span>
+            <span id="lesson-timer"></span>
+            <button class="topbar-button" id="open-setup" type="button">准备新课</button>
+          </div>`;
+        document.querySelector("#open-setup").addEventListener("click", openSetup);
+      }
+      renderTimer();
+    }
+
+    function renderTeacherPanel() {
+      const session = state.session;
+      const word = currentWord();
+      const canPrevious = canGoPrevious();
+      const canNavigate = canNavigateCurrentWord();
+      const canAct = canActOnCurrentWord();
+      const recallResult = state.exerciseResult?.stage === "recall" && state.exerciseResult.index === session?.index;
+      const buttons = STAGES.map(([id, label], index) => `
+        <button class="stage-button${session?.stage === id ? " is-current" : ""}" data-stage="${id}" type="button"${!session && id !== "setup" ? " disabled" : ""}${session?.stage === id ? ' aria-current="step"' : ""}>
+          <span class="stage-number">${index + 1}</span><span>${label}</span>
+        </button>`).join("");
+      const panel = document.querySelector("#teacher-panel");
+      panel.innerHTML = `
+        <p class="teacher-heading">教师控场台</p>
+        <nav class="stage-list" aria-label="课堂步骤">${buttons}</nav>
+        <section class="teacher-controls" aria-label="当前词控制">
+          <button class="secondary-button control-wide" id="teacher-toggle-pause" type="button"${!session || session.stage === "summary" ? " disabled" : ""}>${state.classPaused ? "继续课堂" : "暂停课堂"}</button>
+          <button class="secondary-button" id="teacher-previous" type="button"${!canPrevious ? " disabled" : ""}>上一词</button>
+          <button class="secondary-button" id="teacher-next" type="button"${!canNavigate ? " disabled" : ""}>下一词</button>
+          <button class="secondary-button" id="teacher-skip" type="button"${!canNavigate ? " disabled" : ""}>跳过</button>
+          <button class="secondary-button" id="teacher-hint" type="button"${!canAct || session.stage !== "recall" || state.recallHintLevel >= 2 || recallResult ? " disabled" : ""}>给一点提示</button>
+          <button class="secondary-button control-wide" id="teacher-mark-error" type="button"${!canAct || word?.errors.manual > 0 ? " disabled" : ""}>手动加入错词池</button>
+        </section>`;
+      const focused = Boolean(session);
+      panel.classList.toggle("is-open", !focused || state.teacherPanelOpen);
+      panel.toggleAttribute("inert", focused && !state.teacherPanelOpen);
+      document.querySelectorAll("[data-stage]").forEach(button => {
+        button.addEventListener("click", () => button.dataset.stage === "setup" ? openSetup() : goToStage(button.dataset.stage));
+      });
+      document.querySelector("#teacher-toggle-pause").addEventListener("click", togglePause);
+      document.querySelector("#teacher-previous").addEventListener("click", previousInStage);
+      document.querySelector("#teacher-next").addEventListener("click", nextInStage);
+      document.querySelector("#teacher-skip").addEventListener("click", skipCurrentWord);
+      document.querySelector("#teacher-hint").addEventListener("click", giveRecallHint);
+      document.querySelector("#teacher-mark-error").addEventListener("click", markCurrentWordError);
+    }
+
+    function renderStageComplete(stageId, label) {
+      const next = STAGES[STAGES.findIndex(([id]) => id === stageId) + 1];
+      document.querySelector("#student-stage").innerHTML = `
+        <section class="empty-state">
+          <span class="completion-mark" aria-hidden="true">✓</span>
+          <p class="eyebrow">${escapeHtml(label)}</p>
+          <h1>本环节完成</h1>
+          <p>老师确认后，再进入下一环节。</p>
+          ${next ? `<button class="primary-button" id="next-stage" type="button">进入下一环节：${escapeHtml(next[1])}</button>` : ""}
+        </section>`;
+      document.querySelector("#next-stage")?.addEventListener("click", () => goToStage(next[0]));
+    }
+
+    function renderListeningStage(stage, session, word) {
+      if (!word) {
+        renderStageComplete("listen", "听音辨词");
+        return;
+      }
+      const result = state.exerciseResult?.stage === "listen" && state.exerciseResult.index === session.index ? state.exerciseResult : null;
+      const answered = result?.correct;
+      const options = makeListeningOptions(word.id);
+      const optionButtons = options.map(option => `
+        <button class="choice-button${result?.wrongId === option.id ? " is-wrong" : ""}" data-listening-choice="${option.id}" type="button"${answered || session.locked ? " disabled" : ""}>
+          ${escapeHtml(option.zh)}
+        </button>`).join("");
+      stage.innerHTML = `
+        <article class="word-card">
+          <p class="eyebrow">听音辨词 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
+          <h1>听一听</h1>
+          <p class="translation hidden-answer task-note">选择你听到的中文意思</p>
+          <div class="word-actions">
+            <button class="secondary-button" id="replay-listening" type="button">▶ 再听一次</button>
+          </div>
+          <div class="choice-grid">${optionButtons}</div>
+          ${answered ? `<p class="result-note">✓ 正确：<strong class="revealed-english">${escapeHtml(word.en)}</strong>，就是“${escapeHtml(word.zh)}”。</p><button class="primary-button" id="next-word" type="button">下一题</button>` : result?.wrongId ? `<p class="result-note">再试一次：先听一遍，再重新选择。</p>` : ""}
+        </article>`;
+      document.querySelector("#replay-listening").addEventListener("click", () => speak(word.en));
+      document.querySelectorAll("[data-listening-choice]").forEach(button => {
+        button.addEventListener("click", () => handleListeningChoice(button.dataset.listeningChoice));
+      });
+      document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+      const autoKey = `${session.index}:${word.id}`;
+      if (state.listeningAutoKey !== autoKey) {
+        state.listeningAutoKey = autoKey;
+        speak(word.en);
+      }
+    }
+
+    function renderRecallStage(stage, session, word) {
+      if (!word) {
+        renderStageComplete("recall", "主动回忆");
+        return;
+      }
+      const result = state.exerciseResult?.stage === "recall" && state.exerciseResult.index === session.index ? state.exerciseResult : null;
+      const hint = state.recallHintLevel === 1
+        ? `首字母：${escapeHtml(word.en[0] || "")}`
+        : state.recallHintLevel >= 2
+          ? `${escapeHtml(word.en[0] || "")} ${Array.from({ length: Math.max(0, word.en.length - 1) }, () => "_").join(" ")}`
+          : "";
+      stage.innerHTML = `
+        <article class="word-card">
+          <p class="eyebrow">主动回忆 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
+          <h1>${escapeHtml(word.zh)}</h1>
+          <p class="translation hidden-answer task-note">学生口头说英文，老师点击判断</p>
+          ${hint ? `<p class="hint-line">${hint}</p>` : ""}
+          ${result ? `<p class="result-note"><strong class="revealed-english">${escapeHtml(word.en)}</strong>${word.example ? ` · ${escapeHtml(word.example)}` : ""}</p>` : ""}
+          <div class="word-actions">
+            ${result ? `
+              <button class="secondary-button" id="speak-normal" type="button">▶ 朗读答案</button>
+              <button class="primary-button" id="next-word" type="button">下一题</button>
+            ` : `
+              <button class="secondary-button" id="recall-hint" type="button"${state.recallHintLevel >= 2 ? " disabled" : ""}>给一点提示</button>
+              <button class="primary-button" id="recall-pass" type="button">掌握</button>
+              <button class="secondary-button" id="recall-again" type="button">再练</button>
+            `}
+          </div>
+        </article>`;
+      document.querySelector("#recall-hint")?.addEventListener("click", giveRecallHint);
+      document.querySelector("#recall-pass")?.addEventListener("click", () => judgeRecall(true));
+      document.querySelector("#recall-again")?.addEventListener("click", () => judgeRecall(false));
+      document.querySelector("#speak-normal")?.addEventListener("click", () => speak(word.en));
+      document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+    }
+
+    function renderSpellingStage(stage, session, word) {
+      if (!word) {
+        renderStageComplete("spell", "拼写挑战");
+        return;
+      }
+      const result = state.exerciseResult?.stage === "spell" && state.exerciseResult.index === session.index ? state.exerciseResult : null;
+      const cells = result?.result?.cells?.map(cell => `<span class="spelling-cell ${cell.status}">${escapeHtml(cell.actual)}</span>`).join("") || "";
+      const canContinue = result?.correct && !session.locked;
+      const inputValue = result && !result.correct ? ` value="${escapeHtml(result.rawInput || "")}"` : "";
+      stage.innerHTML = `
+        <article class="word-card">
+          <p class="eyebrow">拼写挑战 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
+          <h1>${escapeHtml(word.zh)}</h1>
+          <p class="translation hidden-answer task-note">听老师/浏览器朗读后输入英文</p>
+          <div class="word-actions">
+            <button class="secondary-button" id="speak-normal" type="button">▶ 朗读</button>
+          </div>
+          <label class="field-label spelling-label" for="spelling-answer">拼写答案</label>
+          <input class="spelling-input" id="spelling-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文"${inputValue}${session.locked || result?.correct ? " disabled" : ""}>
+          ${result ? `<div class="spelling-feedback">${result.correct ? `✓ 正确：<strong class="revealed-english">${escapeHtml(word.en)}</strong>${result.revealed ? "。已显示答案，加入拼写再练。" : "。"}` : "再试一次：红色位置需要修改。"}<div class="spelling-cells">${cells}</div></div>` : ""}
+          <div class="word-actions">
+            ${canContinue ? `<button class="primary-button" id="next-word" type="button">下一题</button>` : `
+              <button class="primary-button" id="submit-spelling" type="button"${session.locked || result?.correct ? " disabled" : ""}>提交</button>
+              <button class="secondary-button" id="show-spelling-answer" type="button"${session.locked || result?.correct ? " disabled" : ""}>显示答案并继续</button>
+            `}
+          </div>
+        </article>`;
+      document.querySelector("#speak-normal").addEventListener("click", () => speak(word.en));
+      const input = document.querySelector("#spelling-answer");
+      if (input && !input.disabled) {
+        input.focus();
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") submitSpelling();
+        });
+      }
+      document.querySelector("#submit-spelling")?.addEventListener("click", submitSpelling);
+      document.querySelector("#show-spelling-answer")?.addEventListener("click", showSpellingAnswer);
+      document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+    }
+
+    function fitMatchCardText() {
+      document.querySelectorAll(".match-card.is-english").forEach(card => {
+        card.style.fontSize = "";
+        const style = getComputedStyle(card);
+        const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const available = card.clientWidth - padding;
+        const needed = card.scrollWidth - padding;
+        if (available > 0 && needed > available) {
+          card.style.fontSize = `${Math.max(10, parseFloat(style.fontSize) * available / needed * .96)}px`;
+        }
+      });
+    }
+
+    // 按牌数排成接近矩形的网格：卡区偏横向，列略多于行；质数张数允许留 1-2 空位以求平衡
+    function matchColumns(count) {
+      if (count <= 1) return 1;
+      const target = 1.6, penalty = 0.35;
+      let best = 1, bestScore = Infinity;
+      for (let cols = 1; cols <= count; cols += 1) {
+        const rows = Math.ceil(count / cols);
+        const empties = cols * rows - count;
+        const score = Math.abs(cols / rows - target) + penalty * empties;
+        if (score < bestScore) { bestScore = score; best = cols; }
+      }
+      return best;
+    }
+
+    function renderMatchStage(stage, session) {
+      const match = state.match || createMatchState();
+      const total = match.totalPairs || match.cards.length / 2;
+      const completed = match.matchedWordIds.size;
+      const columns = matchColumns(match.cards.length);
+      const synonymReady = getSynonymWords().length >= 2;
+      const energy = total > 0 ? Math.round(completed / total * 100) : 0;
+      const combo = match.combo || 0;
+      const comboLevel = combo >= 4 ? 3 : combo >= 3 ? 2 : 1;
+      const comboBadge = combo >= 2
+        ? `<span class="match-combo lvl-${comboLevel}" aria-label="连对 ${combo} 次">🔥 连对 ×${combo}</span>`
+        : "";
+      const cards = match.cards.map(card => {
+        const gone = match.goneIds.has(card.id);
+        const vanishing = match.vanishingIds.includes(card.id);
+        const selected = match.selectedIds.includes(card.id);
+        const wrong = match.feedbackIds.includes(card.id);
+        const disabled = gone || vanishing || session.locked;
+        const status = selected ? "已选 · " : wrong ? "再看看 · " : "";
+        const english = card.side !== "zh" ? " is-english" : "";
+        const longWord = card.side !== "zh" && Array.from(card.text).length > 12 ? " is-long-word" : "";
+        return `<button class="match-card${english}${longWord}${gone ? " is-gone" : ""}${vanishing ? " is-vanishing" : ""}${selected ? " is-selected" : ""}${wrong ? " is-wrong" : ""}" data-match-card="${escapeHtml(card.id)}" type="button"${disabled ? " disabled" : ""} aria-label="${escapeHtml(`${status}${card.text}`)}">${escapeHtml(status)}${escapeHtml(card.text)}</button>`;
+      }).join("");
+      const finished = total > 0 && completed === total;
+      const hasWeakWords = getWeakWords().length > 0;
+      const finishedActions = finished ? (hasWeakWords ? `
+        <div class="word-actions">
+          <button class="primary-button" id="enter-review" type="button">进入错词重练</button>
+          <button class="secondary-button" id="skip-review" type="button">跳到总结</button>
+        </div>` : `<button class="primary-button" id="skip-review" type="button">进入总结</button>`) : "";
+      stage.innerHTML = `
+        <article class="word-card match-stage">
+          <section class="match-toolbar">
+            <button class="match-sound-toggle" id="match-sound-toggle" type="button" aria-pressed="${state.matchSoundOn}" aria-label="${state.matchSoundOn ? "关闭音效" : "打开音效"}" title="${state.matchSoundOn ? "关闭音效" : "打开音效"}">${state.matchSoundOn ? "🔊" : "🔈"}</button>
+            <svg class="match-sticker" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7l6.5 15.4L55 25l-12.5 9.6L46 51 32 42.4 18 51l3.5-16.4L9 25l16.5-2.6z" fill="#d46d63"/><circle cx="32" cy="31" r="6" fill="#fff7df"/></svg>
+            <h2 class="match-title">消消乐</h2>
+            <div class="match-mode" aria-label="消消乐模式">
+              <button id="match-mode-zh-en" type="button" aria-pressed="${state.matchMode === "zh-en"}">中英</button>
+              <button id="match-mode-en-en" type="button" aria-pressed="${state.matchMode === "en-en"}"${synonymReady ? "" : " disabled"}>英英</button>
+            </div>
+            <div class="match-momentum">
+              <div class="match-energy" role="progressbar" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}" aria-label="消消乐进度"><div class="match-energy-fill" style="width:${energy}%"></div></div>
+              <div class="match-stats">
+                <p class="match-progress">已完成 ${completed} / ${total} 对</p>
+                ${comboBadge}
+              </div>
+            </div>
+            <p class="match-mode-note" id="match-mode-note">${synonymReady ? "" : "本课可用同义词不足"}</p>
+            <p class="match-feedback${match.feedbackTone === "good" ? " is-good" : ""}" aria-live="polite">${escapeHtml(match.feedback || "")}</p>
+            ${finishedActions}
+          </section>
+          <div class="match-card-area"><div class="match-grid" style="--match-cols:${columns}">${cards}</div></div>
+        </article>`;
+      document.querySelector("#match-sound-toggle").addEventListener("click", toggleMatchSound);
+      document.querySelector("#match-mode-zh-en").addEventListener("click", () => setMatchMode("zh-en"));
+      document.querySelector("#match-mode-en-en").addEventListener("click", () => setMatchMode("en-en"));
+      document.querySelectorAll("[data-match-card]").forEach(button => {
+        button.addEventListener("click", () => selectMatchCard(button.dataset.matchCard));
+      });
+      fitMatchCardText();
+      document.querySelector("#enter-review")?.addEventListener("click", () => goToStage("review"));
+      document.querySelector("#skip-review")?.addEventListener("click", () => goToStage("summary"));
+    }
+
+    function submitReviewSpelling() {
+      const session = state.session;
+      const review = state.review;
+      const word = review && getWord(review.ids[review.index]);
+      const input = document.querySelector("#review-spelling-answer");
+      if (!session || !review || review.step !== "spelling" || !word || !input) return;
+      const result = compareSpelling(input.value, word.en);
+      review.spellingResult = result;
+      if (!result.correct) {
+        markError(word.id, "spelling");
+        announce("拼写还不正确，再试一次。");
+        renderStudentStage();
+        return;
+      }
+      review.spellingPassed = true;
+      completeReviewWord(word.id, review.recallPassed, true);
+      review.result = { wordId: word.id, passed: word.reviewPassed };
+      review.step = "done";
+      announce(review.result.passed ? `已掌握：${word.en}` : `仍需练习：${word.en}`);
+      renderStudentStage();
+    }
+
+    function finishReviewRecall(passed) {
+      const review = state.review;
+      const word = review && getWord(review.ids[review.index]);
+      if (!review || review.step !== "recall" || !word) return;
+      review.recallPassed = Boolean(passed);
+      if (!passed) markError(word.id, "manual");
+      review.step = "spelling";
+      announce(passed ? "进入拼写检查" : "先记住它，再完成拼写检查");
+      renderStudentStage();
+    }
+
+    function nextReviewWord() {
+      const review = state.review;
+      if (!review || review.step !== "done") return;
+      review.index += 1;
+      review.step = "recall";
+      review.recallPassed = false;
+      review.spellingPassed = false;
+      review.speechKey = "";
+      review.result = null;
+      review.spellingResult = null;
+      renderStudentStage();
+    }
+
+    function renderReviewStage(stage, session) {
+      const review = state.review;
+      if (!review || !review.ids.length) {
+        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">错词重练</p><h1>今天没有需要重练的词</h1><p>可以直接进入课堂总结。</p><button class="primary-button" id="review-to-summary" type="button">进入总结</button></section>`;
+        document.querySelector("#review-to-summary").addEventListener("click", () => goToStage("summary"));
+        return;
+      }
+      const word = getWord(review.ids[review.index]);
+      if (!word) {
+        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">错词重练</p><h1>重练完成</h1><button class="primary-button" id="review-to-summary" type="button">进入总结</button></section>`;
+        document.querySelector("#review-to-summary").addEventListener("click", () => goToStage("summary"));
+        return;
+      }
+      if (review.step === "done") {
+        const remaining = review.result?.passed ? "已从错词池移除。" : "本轮仍保留在错词池，可在总结页决定是否再开一轮。";
+        const next = review.index + 1 < review.ids.length;
+        stage.innerHTML = `<section class="empty-state"><span class="completion-mark" aria-hidden="true">${review.result?.passed ? "✓" : "·"}</span><p class="eyebrow">错词重练 · ${review.index + 1} / ${review.ids.length}</p><h1>本词完成</h1><p>${escapeHtml(remaining)}</p><button class="primary-button" id="next-review" type="button">${next ? "下一个错词" : "进入总结"}</button></section>`;
+        document.querySelector("#next-review").addEventListener("click", next ? nextReviewWord : () => goToStage("summary"));
+        return;
+      }
+      const cells = review.spellingResult?.cells?.map(cell => `<span class="spelling-cell ${cell.status}">${escapeHtml(cell.actual)}</span>`).join("") || "";
+      stage.innerHTML = `
+        <article class="word-card">
+          <p class="eyebrow">错词重练 · ${review.index + 1} / ${review.ids.length}</p>
+          <h1>${escapeHtml(word.zh)}</h1>
+          <p class="translation hidden-answer task-note">${review.step === "recall" ? "先听一遍，学生口头回答，老师判断" : "输入完整英文，必须拼写正确"}</p>
+          <div class="word-actions"><button class="secondary-button" id="review-speak" type="button">▶ 再听一次</button></div>
+          ${review.step === "recall" ? `
+            <div class="word-actions">
+              <button class="primary-button" id="review-recall-pass" type="button">掌握</button>
+              <button class="secondary-button" id="review-recall-again" type="button">再练</button>
+            </div>` : `
+            <label class="field-label spelling-label" for="review-spelling-answer">重练拼写答案</label>
+            <input class="spelling-input" id="review-spelling-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文">
+            ${review.spellingResult ? `<div class="spelling-feedback">${review.spellingResult.correct ? "✓ 正确" : "再试一次：红色位置需要修改。"}<div class="spelling-cells">${cells}</div></div>` : ""}
+            <div class="word-actions"><button class="primary-button" id="review-submit-spelling" type="button">提交拼写</button></div>`}
+        </article>`;
+      document.querySelector("#review-speak").addEventListener("click", () => speak(word.en));
+      document.querySelector("#review-recall-pass")?.addEventListener("click", () => finishReviewRecall(true));
+      document.querySelector("#review-recall-again")?.addEventListener("click", () => finishReviewRecall(false));
+      const input = document.querySelector("#review-spelling-answer");
+      if (input) {
+        input.focus();
+        input.addEventListener("keydown", event => { if (event.key === "Enter") submitReviewSpelling(); });
+      }
+      document.querySelector("#review-submit-spelling")?.addEventListener("click", submitReviewSpelling);
+      const speechKey = `${review.index}:${word.id}`;
+      if (review.speechKey !== speechKey) {
+        review.speechKey = speechKey;
+        speak(word.en);
+      }
+    }
+
+    function renderSummaryStage(stage, session) {
+      const summary = buildSummary();
+      const feedback = buildParentFeedback(summary);
+      const errorLabels = { listening: "听辨", recall: "回忆", spelling: "拼写", matching: "消消乐", manual: "老师判断" };
+      const errorDetails = session.words.map(word => {
+        const errors = Object.entries(word.errors).filter(([, count]) => count > 0);
+        return `<li><strong>${escapeHtml(word.en)}</strong>（${escapeHtml(word.zh)}）：${errors.length ? errors.map(([source, count]) => `${errorLabels[source]} ${count} 次`).join(" · ") : "无错误记录"}</li>`;
+      }).join("");
+      stage.innerHTML = `
+        <section class="summary-card">
+          <p class="eyebrow">English World · 课堂总结</p>
+          <h1>今天的学习结果</h1>
+          <p class="summary-lead">共学习 ${summary.total} 个词，三类结果互不重复。</p>
+          <div class="summary-stats" aria-label="词汇掌握统计">
+            <div class="summary-stat"><strong>${summary.initialMastered}</strong>初次掌握</div>
+            <div class="summary-stat"><strong>${summary.reviewMastered}</strong>重练掌握</div>
+            <div class="summary-stat"><strong>${summary.remaining}</strong>仍需复习</div>
+          </div>
+          <label class="feedback-label" for="parent-feedback">可复制给家长的课堂反馈
+            <textarea id="parent-feedback" readonly>${escapeHtml(feedback)}</textarea>
+          </label>
+          <div class="word-actions">
+            <button class="primary-button" id="copy-feedback" type="button">复制反馈</button>
+            <button class="secondary-button" id="summary-back-learn" type="button">回到认识单词</button>
+          </div>
+          <details class="error-details">
+            <summary>查看词级错误明细</summary>
+            <ul class="word-error-list">${errorDetails}</ul>
+          </details>
+        </section>`;
+      document.querySelector("#copy-feedback").addEventListener("click", copyFeedback);
+      document.querySelector("#summary-back-learn").addEventListener("click", () => goToStage("learn"));
+    }
+
+    function renderStudentStage() {
+      renderTeacherPanel();
+      const stage = document.querySelector("#student-stage");
+      const session = state.session;
+      stage.toggleAttribute("inert", state.classPaused);
+      if (!session) {
+        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">先由老师设定词表</p><h1>准备开始</h1><p>粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
+        document.querySelector("#start-setup").addEventListener("click", openSetup);
+        return;
+      }
+      const word = currentWord();
+      if (session.stage === "listen") {
+        renderListeningStage(stage, session, word);
+        return;
+      }
+      if (session.stage === "recall") {
+        renderRecallStage(stage, session, word);
+        return;
+      }
+      if (session.stage === "spell") {
+        renderSpellingStage(stage, session, word);
+        return;
+      }
+      if (session.stage === "match") {
+        renderMatchStage(stage, session);
+        return;
+      }
+      if (session.stage === "review") {
+        renderReviewStage(stage, session);
+        return;
+      }
+      if (session.stage === "summary") {
+        renderSummaryStage(stage, session);
+        return;
+      }
+      if (session.stage !== "learn") {
+        stage.innerHTML = `<section class="future-stage"><p class="eyebrow">课堂步骤</p><h1>已切换</h1><button class="primary-button" id="back-to-learn" type="button">回到认识单词</button></section>`;
+        document.querySelector("#back-to-learn").addEventListener("click", () => goToStage("learn"));
+        return;
+      }
+      if (!word) {
+        stage.innerHTML = `<section class="empty-state"><span class="completion-mark" aria-hidden="true">✓</span><p class="eyebrow">认识单词</p><h1>本轮完成</h1><p>所有词已经看过一遍，可以进入下一教学环节。</p></section>`;
+        return;
+      }
+      const translation = state.learnChineseHidden ? `<p class="translation hidden-answer task-note">中文已隐藏</p>` : `<p class="translation">${escapeHtml(word.zh)}</p>`;
+      const phonetic = word.phonetic ? `<p class="word-phonetic">${escapeHtml(word.phonetic)}</p>` : "";
+      const example = word.example ? `<p class="example">${escapeHtml(word.example)}</p>` : "";
+      stage.innerHTML = `
+        <article class="word-card">
+          <p class="eyebrow">认识单词 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
+          <h1 class="main-english">${escapeHtml(word.en)}</h1>
+          ${phonetic}
+          ${translation}
+          ${example}
+          <div class="word-actions">
+            <button class="secondary-button" id="speak-normal" type="button">▶ 正常朗读</button>
+            <button class="secondary-button" id="speak-slow" type="button">▷ 慢速朗读</button>
+            <button class="secondary-button" id="toggle-translation" type="button">${state.learnChineseHidden ? "显示中文" : "隐藏中文"}</button>
+            <button class="secondary-button" id="defer-word" type="button">↺ 再看一次</button>
+            <button class="primary-button" id="next-word" type="button">✓ 掌握了，下一词</button>
+          </div>
+        </article>`;
+      document.querySelector("#speak-normal").addEventListener("click", () => speak(word.en));
+      document.querySelector("#speak-slow").addEventListener("click", () => speak(word.en, true));
+      document.querySelector("#toggle-translation").addEventListener("click", () => {
+        state.learnChineseHidden = !state.learnChineseHidden;
+        renderStudentStage();
+      });
+      document.querySelector("#defer-word").addEventListener("click", deferCurrentWord);
+      document.querySelector("#next-word").addEventListener("click", nextInStage);
+    }
+
+    function render() {
+      renderTopbar();
+      renderStudentStage();
+    }
+
+    function renderSetupMessages(result) {
+      const output = document.querySelector("#setup-messages");
+      if (!output) return;
+      const messages = [
+        ...result.errors.map(message => ({ type: "error", text: `错误：${message.message}` })),
+        ...result.warnings.map(message => ({ type: "warning", text: `提示：${message.message}` }))
+      ];
+      if (result.words.length < 2) messages.push({ type: "error", text: "错误：请至少输入 2 个有效词。" });
+      if (result.words.length > 16) messages.push({ type: "warning", text: "提示：超过 16 个词，建议分成两节课；仍可开始。" });
+      if (!messages.length) messages.push({ type: "success", text: `可开始：已识别 ${result.words.length} 个词。` });
+      output.innerHTML = messages.map(message => `<p class="setup-message ${message.type}">${escapeHtml(message.text)}</p>`).join("");
+    }
+
+    function renderSetupDialog() {
+      const dialog = document.querySelector("#lesson-setup");
+      dialog.innerHTML = `
+        <section class="setup-card" aria-labelledby="setup-title">
+          <h2 id="setup-title">课前准备</h2>
+          <p class="setup-intro">直接粘贴本节词表，老师确认后再开始新课。</p>
+          <div class="setup-grid">
+            <label class="field-label">学生称呼<input id="student-name" type="text" value="${escapeHtml(state.session?.studentName || "同学")}" maxlength="20" autofocus></label>
+            <label class="field-label">词表<textarea id="vocabulary-input" placeholder="英文 | 中文 | 例句（可选）">${escapeHtml(state.vocabularyText)}</textarea></label>
+            <p class="format-note">每行一个词：英文 | 中文 | 例句（例句可省略）。英文后可加音标，如 fetch /fetʃ/</p>
+            <button class="secondary-button" id="use-example" type="button">填入示例词表</button>
+            <label class="timer-toggle"><input id="timer-enabled" type="checkbox"${state.session?.timerEnabled || state.setupTimerEnabled ? " checked" : ""}> 启用课堂计时</label>
+          </div>
+          <div class="setup-messages" id="setup-messages" aria-live="polite"></div>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="close-setup" type="button">暂不开始</button>
+            <button class="primary-button" id="start-lesson" type="button">开始课堂</button>
+          </div>
+        </section>`;
+      document.querySelector("#use-example").addEventListener("click", () => {
+        document.querySelector("#vocabulary-input").value = "mischief /ˈmɪstʃɪf/ | 恶作剧 | The puppy made mischief.\npretend /prɪˈtend/ | 假装 | Let's pretend we are astronauts.";
+      });
+      document.querySelector("#close-setup").addEventListener("click", () => dialog.close());
+      document.querySelector("#start-lesson").addEventListener("click", startLessonFromSetup);
+    }
+
+    function openSetup() {
+      const dialog = document.querySelector("#lesson-setup");
+      setupReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      renderSetupDialog();
+      if (!dialog.open) dialog.showModal();
+      document.querySelector("#student-name")?.focus();
+    }
+
+    function startLessonFromSetup() {
+      const text = document.querySelector("#vocabulary-input").value;
+      const result = parseVocabulary(text);
+      renderSetupMessages(result);
+      if (!canStartLesson(result)) return;
+      stopTimer();
+      state.vocabularyText = text;
+      state.session = createSession(result.words, document.querySelector("#student-name").value);
+      state.session.timerEnabled = document.querySelector("#timer-enabled").checked;
+      state.setupTimerEnabled = state.session.timerEnabled;
+      state.classPaused = false;
+      savePreferences();
+      setupReturnFocus = null;
+      document.querySelector("#lesson-setup").close();
+      goToStage("learn");
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      state.voices = window.speechSynthesis.getVoices();
+      if (!state.voiceName) state.voiceName = chooseVoice(state.voices)?.name || "";
+    }
+
+    function initialize() {
+      const preferences = loadPreferences();
+      state.vocabularyText = typeof preferences.vocabularyText === "string" ? preferences.vocabularyText : "";
+      state.voiceName = typeof preferences.voiceName === "string" ? preferences.voiceName : "";
+      state.setupTimerEnabled = Boolean(preferences.timerEnabled);
+      document.querySelector("#lesson-setup").addEventListener("close", () => {
+        const target = setupReturnFocus;
+        setupReturnFocus = null;
+        if (target?.isConnected) target.focus();
+      });
+      loadVoices();
+      if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+      window.addEventListener("resize", fitMatchCardText);
+      render();
+      openSetup();
+    }
+
+    function test(name, fn) {
+      SELF_TESTS.push([name, fn]);
+    }
+
+    function runSelfTests() {
+      const details = [];
+      let passed = 0, failed = 0;
+      for (const [name, fn] of SELF_TESTS) {
+        try {
+          if (!fn()) throw new Error("返回 false");
+          passed += 1;
+          details.push(`PASS ${name}`);
+        } catch (error) {
+          failed += 1;
+          details.push(`FAIL ${name}: ${error.message}`);
+        }
+      }
+      const report = `${failed ? "SELF_TEST_FAIL" : "SELF_TEST_PASS"} ${passed} passed, ${failed} failed\n${details.join("\n")}`;
+      const output = document.querySelector("#self-test-report");
+      output.hidden = false;
+      output.textContent = report;
+      document.body.dataset.selfTest = failed ? "fail" : "pass";
+      return { passed, failed, details };
+    }
+
+    initialize();
+
+    test("正常三字段", () => {
+      const result = parseVocabulary("mischief | 恶作剧 | The puppy made mischief.");
+      return result.words.length === 1 && result.words[0].en === "mischief";
+    });
+
+    test("忽略空行与首尾空格", () => {
+      const result = parseVocabulary("  pretend | 假装  \n\n");
+      return result.words.length === 1 && result.words[0].zh === "假装";
+    });
+
+    test("英文字段可提取音标且不污染单词", () => {
+      const result = parseVocabulary("fetch /fetʃ/ | 取来");
+      const word = result.words[0];
+      return word.en === "fetch" && word.id === "fetch" && word.phonetic === "/fetʃ/";
+    });
+
+    test("无音标时字段为空且单词保留", () => {
+      const word = createWord("pretend", "假装");
+      return word.en === "pretend" && word.phonetic === "";
+    });
+
+    test("重复英文只保留第一条", () => {
+      const result = parseVocabulary("pail | 水桶\nPAIL | 桶");
+      return result.words.length === 1 && result.warnings.length === 1;
+    });
+
+    test("缺中文报告准确行号", () => {
+      const result = parseVocabulary("fetch |");
+      return result.errors[0].line === 1;
+    });
+
+    test("所有错误统一进入错词池", () => {
+      const session = createSession([createWord("pail", "水桶")]);
+      state.session = session;
+      markError("pail", "spelling");
+      return session.weakIds.has("pail") && session.words[0].errors.spelling === 1;
+    });
+
+    test("切换阶段会重置索引和锁", () => {
+      state.session.index = 3;
+      state.session.locked = true;
+      goToStage("learn");
+      return state.session.stage === "learn" && state.session.index === 0 && !state.session.locked;
+    });
+
+    test("再看一次同一词最多追加一次", () => {
+      const session = createSession([createWord("pail", "水桶")]);
+      state.session = session;
+      deferCurrentWord();
+      deferCurrentWord();
+      return session.queue.filter(id => id === "pail").length === 2;
+    });
+
+    test("听辨选项包含答案且不重复", () => {
+      state.session = createSession([
+        createWord("fetch", "取来"), createWord("pail", "水桶"), createWord("hoard", "囤积")
+      ]);
+      const options = makeListeningOptions("fetch");
+      return options.length === 3 && new Set(options.map(item => item.id)).size === 3
+        && options.some(item => item.id === "fetch");
+    });
+
+    test("拼写忽略大小写和首尾空格", () => normalizeAnswer("  PreTend ") === "pretend");
+
+    test("拼写差异定位", () => {
+      const result = compareSpelling("pretand", "pretend");
+      return !result.correct && result.cells[4].status === "wrong";
+    });
+
+    test("消消乐最多十对且优先错词", () => {
+      const words = Array.from({ length: 12 }, (_, i) => createWord(`word${i}`, `词${i}`));
+      state.session = createSession(words);
+      state.session.weakIds.add("word11");
+      const cards = buildMatchCards();
+      return cards.length === 20 && cards.some(card => card.wordId === "word11");
+    });
+
+    test("错词需口头和拼写都通过才毕业", () => {
+      state.session = createSession([createWord("pail", "水桶")]);
+      state.session.weakIds.add("pail");
+      completeReviewWord("pail", true, false);
+      return !getWord("pail").reviewPassed && state.session.weakIds.has("pail");
+    });
+
+    test("总结数字互斥且合计等于总词数", () => {
+      const a = createWord("fetch", "取来"); a.recallPassed = true; a.spellingPassed = true;
+      const b = createWord("pail", "水桶"); b.reviewPassed = true;
+      const c = createWord("hoard", "囤积");
+      state.session = createSession([a, b, c]);
+      state.session.weakIds.add("hoard");
+      const summary = buildSummary();
+      return summary.initialMastered + summary.reviewMastered + summary.remaining === summary.total;
+    });
+
+    test("反馈只列出仍需复习词", () => {
+      const summary = { total: 2, initialMastered: 1, reviewMastered: 0, remaining: 1, remainingWords: ["hoard"] };
+      const text = buildParentFeedback(summary);
+      return text.includes("hoard") && !text.includes("已发送");
+    });
+
+    test("计时格式", () => formatTime(65) === "01:05");
+
+    test("八个课堂阶段完整且顺序固定", () =>
+      STAGES.map(([id]) => id).join(",") === "setup,learn,listen,recall,spell,match,review,summary"
+    );
+
+    test("创建新课堂不继承旧进度", () => {
+      const first = createSession([createWord("fetch", "取来")]);
+      first.index = 4;
+      first.weakIds.add("fetch");
+      const next = createSession([createWord("pail", "水桶")]);
+      return next.index === 0 && next.weakIds.size === 0 && next.words[0].id === "pail";
+    });
+
+    test("同一词多类错误只占一个错词位置", () => {
+      state.session = createSession([createWord("hoard", "囤积")]);
+      markError("hoard", "listening");
+      markError("hoard", "spelling");
+      const word = getWord("hoard");
+      return state.session.weakIds.size === 1
+        && word.errors.listening === 1
+        && word.errors.spelling === 1;
+    });
+
+    test("重练通过保留历史错误但移出错词池", () => {
+      state.session = createSession([createWord("pretend", "假装")]);
+      markError("pretend", "recall");
+      completeReviewWord("pretend", true, true);
+      const word = getWord("pretend");
+      return word.reviewPassed && word.errors.recall === 1 && !state.session.weakIds.has("pretend");
+    });
+
+    test("混合有效和无效词仍可开始并保留错误行号", () => {
+      const result = parseVocabulary("fetch | 取来\n缺少分隔字段\npail | 水桶");
+      return result.words.length === 2 && result.errors[0].line === 2 && canStartLesson(result);
+    });
+
+    test("教师导航清理旧反馈且提示共用状态", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("pail", "水桶")]);
+      state.session.stage = "recall";
+      state.session.index = 1;
+      state.session.locked = true;
+      state.exerciseResult = { stage: "recall", index: 1, passed: false };
+      state.feedbackTimerId = window.setTimeout(() => {}, 10000);
+      previousInStage();
+      const navigated = state.session.index === 0 && !state.session.locked
+        && state.feedbackTimerId === null && state.exerciseResult === null;
+      giveRecallHint();
+      return navigated && state.recallHintLevel === 1;
+    });
+
+    test("拼写错误重绘保留并安全转义原始输入", () => {
+      state.session = createSession([createWord("pretend", "假装")]);
+      state.session.stage = "spell";
+      const rawInput = '\"><img data-raw-regression>';
+      state.exerciseResult = {
+        stage: "spell",
+        index: 0,
+        result: compareSpelling(rawInput, "pretend"),
+        correct: false,
+        rawInput
+      };
+      renderSpellingStage(document.querySelector("#student-stage"), state.session, currentWord());
+      return document.querySelector("#spelling-answer")?.value === rawInput
+        && !document.querySelector("[data-raw-regression]");
+    });
+
+    test("品牌统一为 English World", () => {
+      state.session = null;
+      renderTopbar();
+      const feedback = buildParentFeedback({ total: 1, initialMastered: 1, reviewMastered: 0, remaining: 0, remainingWords: [] });
+      return document.title === "English World"
+        && document.querySelector("#topbar")?.textContent.includes("English World")
+        && feedback.includes("English World")
+        && !document.documentElement.innerHTML.includes(["Miss Ning", "s Word Studio"].join("'"));
+    });
+
+    test("原版同义词映射只读且未知词为空", () => {
+      const pairs = {
+        fetch: "get", chockey: "jail", hoard: "store", scream: "shout", pretend: "disguise",
+        mischief: "trick", slip: "slide", strong: "firm", treats: "dessert-sweets", pail: "bucket"
+      };
+      return Object.isFrozen(vocabulary)
+        && Object.entries(pairs).every(([en, synonym]) => createWord(en.toUpperCase(), "词").synonym === synonym)
+        && createWord("unknown", "未知").synonym === "";
+    });
+
+    test("消消乐按牌数排成接近矩形的网格", () => {
+      // 4 张牌 2 列、8 词 16 张牌为 5 列（3-4 行）、20 张牌为 6 列，均无整行留空
+      const cols4 = matchColumns(4), cols16 = matchColumns(16), cols20 = matchColumns(20);
+      const rectangular = n => { const c = matchColumns(n); const rows = Math.ceil(n / c); return rows >= 2 && c >= 2 && c * (rows - 1) < n; };
+      return cols4 === 2 && cols16 >= 4 && cols16 <= 6 && cols20 >= 5 && cols20 <= 6
+        && rectangular(16) && rectangular(20) && rectangular(12);
+    });
+
+    test("消消乐网格列数写入 CSS 变量", () => {
+      state.session = createSession(Array.from({ length: 8 }, (_, i) => createWord(`word${i}`, `词${i}`)));
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const grid = document.querySelector(".match-grid");
+      const cols = Number(grid?.style.getPropertyValue("--match-cols"));
+      return cols === matchColumns(state.match.cards.length) && cols >= 2;
+    });
+
+    test("英英模式只使用带同义词的词", () => {
+      state.session = createSession([
+        createWord("fetch", "取来"), createWord("hoard", "囤积"), createWord("unknown", "未知")
+      ]);
+      state.session.stage = "match";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      document.querySelector("#match-mode-en-en").click();
+      return state.matchMode === "en-en"
+        && state.match.cards.length === 4
+        && state.match.cards.every(card => card.side === "en" || card.side === "synonym")
+        && !state.match.cards.some(card => card.wordId === "unknown");
+    });
+
+    test("同义词不足时英英模式禁用并提示", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("unknown", "未知")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      setMatchMode("en-en");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      return state.matchMode === "zh-en"
+        && document.querySelector("#match-mode-en-en")?.disabled
+        && document.querySelector("#match-mode-note")?.textContent === "本课可用同义词不足";
+    });
+
+    test("消消乐软贴纸使用内联 SVG", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      return Boolean(document.querySelector(".match-toolbar svg.match-sticker"));
+    });
+
+    test("消消乐卡区占主区至少七成", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const stage = document.querySelector(".match-stage");
+      const cards = document.querySelector(".match-card-area");
+      return Boolean(stage && cards && cards.getBoundingClientRect().height / stage.getBoundingClientRect().height >= .7);
+    });
+
+    test("消消乐长英文保持单行且完整", () => {
+      state.session = createSession([
+        createWord("characteristically", "典型地"), createWord("fetch", "取来")
+      ]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const card = document.querySelector('[data-match-card="characteristically:en"]');
+      const style = card && getComputedStyle(card);
+      return Boolean(card)
+        && style.whiteSpace === "nowrap"
+        && card.scrollWidth <= card.clientWidth + 1
+        && card.textContent.includes("characteristically");
+    });
+
+    test("消消乐配对成功累加连对并触发消散动画", () => {
+      state.matchSoundOn = false;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      const match = state.match;
+      const en = match.cards.find(card => card.wordId === "fetch" && card.side === "en");
+      const zh = match.cards.find(card => card.wordId === "fetch" && card.side === "zh");
+      selectMatchCard(en.id);
+      selectMatchCard(zh.id);
+      const ok = match.combo === 1 && match.bestCombo === 1
+        && match.matchedWordIds.has("fetch")
+        && match.vanishingIds.includes(en.id) && match.vanishingIds.includes(zh.id)
+        && match.feedbackTone === "good";
+      clearFeedbackTimer();
+      return ok;
+    });
+
+    test("消消乐配错清零连对并进入错误反馈", () => {
+      state.matchSoundOn = false;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      const match = state.match;
+      match.combo = 3;
+      const fetchEn = match.cards.find(card => card.wordId === "fetch" && card.side === "en");
+      const hoardZh = match.cards.find(card => card.wordId === "hoard" && card.side === "zh");
+      selectMatchCard(fetchEn.id);
+      selectMatchCard(hoardZh.id);
+      const ok = match.combo === 0
+        && match.feedbackIds.includes(fetchEn.id) && match.feedbackIds.includes(hoardZh.id)
+        && state.session.locked === true
+        && getWord("fetch").errors.matching === 1;
+      clearFeedbackTimer();
+      state.session.locked = false;
+      return ok;
+    });
+
+    test("消消乐进度能量条随完成对数增长", () => {
+      state.matchSoundOn = false;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      const match = state.match;
+      match.matchedWordIds.add("fetch");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const fill = document.querySelector(".match-energy-fill");
+      const bar = document.querySelector(".match-energy");
+      return Boolean(fill) && fill.style.width === "50%"
+        && bar?.getAttribute("aria-valuenow") === "1"
+        && bar?.getAttribute("aria-valuemax") === "2";
+    });
+
+    test("消消乐可切换音效且默认开启", () => {
+      state.matchSoundOn = true;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const toggle = document.querySelector("#match-sound-toggle");
+      const wasOn = toggle?.getAttribute("aria-pressed") === "true";
+      toggleMatchSound();
+      const nowOff = state.matchSoundOn === false;
+      toggleMatchSound();
+      return wasOn && nowOff && state.matchSoundOn === true;
+    });
+
+    test("开始任务后主内容进入专注布局", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.teacherPanelOpen = false;
+      render();
+      const topbar = document.querySelector("#topbar");
+      const workspace = document.querySelector("#workspace");
+      const panel = document.querySelector("#teacher-panel");
+      const toggle = document.querySelector("#toggle-teacher-panel");
+      if (!topbar || !workspace || !panel || !toggle) return false;
+      const compact = topbar.classList.contains("is-compact")
+        && parseFloat(getComputedStyle(topbar).minHeight) <= 44
+        && !topbar.querySelector(".brand")
+        && topbar.querySelector("#lesson-timer");
+      const hidden = workspace.classList.contains("is-focused")
+        && getComputedStyle(panel).position === "fixed"
+        && getComputedStyle(panel).visibility === "hidden"
+        && panel.hasAttribute("inert")
+        && !panel.classList.contains("is-open");
+      toggle.click();
+      const opened = panel.classList.contains("is-open") && !panel.hasAttribute("inert");
+      state.teacherPanelOpen = false;
+      render();
+      if (document.querySelector("#lesson-setup").open) document.querySelector("#lesson-setup").close();
+      return Boolean(compact && hidden && opened);
+    });
+
+    test("课堂操作提示降权到卡片边角", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "recall";
+      renderRecallStage(document.querySelector("#student-stage"), state.session, currentWord());
+      const card = document.querySelector(".word-card");
+      const note = document.querySelector(".task-note");
+      if (!card || !note) return false;
+      const style = getComputedStyle(note);
+      const cardBox = card.getBoundingClientRect();
+      const noteBox = note.getBoundingClientRect();
+      return style.position === "absolute"
+        && parseFloat(style.fontSize) <= 12
+        && parseFloat(style.opacity) <= .7
+        && noteBox.left >= cardBox.left + cardBox.width / 2
+        && noteBox.bottom <= cardBox.bottom;
+    });
+
+    test("移动端主卡与操作按钮不横向溢出", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.teacherPanelOpen = false;
+      render();
+      const stage = document.querySelector("#student-stage");
+      const card = document.querySelector(".word-card");
+      const actions = document.querySelector(".word-actions");
+      if (!stage || !card || !actions) return false;
+      const viewport = document.documentElement.clientWidth;
+      const buttons = Array.from(actions.querySelectorAll("button"));
+      return card.getBoundingClientRect().right <= viewport + 1
+        && actions.getBoundingClientRect().right <= viewport + 1
+        && buttons.every(button => button.getBoundingClientRect().right <= viewport + 1)
+        && document.documentElement.scrollWidth <= viewport + 1;
+    });
+
+    test("完成哨兵仅保留上一词并可清理返回", () => {
+      state.session = createSession([createWord("fetch", "取来")]);
+      state.session.stage = "learn";
+      renderTeacherPanel();
+      const lastWordControls = !document.querySelector("#teacher-next").disabled
+        && !document.querySelector("#teacher-skip").disabled;
+      state.session.index = state.session.queue.length;
+      state.session.locked = true;
+      state.exerciseResult = { stage: "learn", index: 0, correct: true };
+      state.feedbackTimerId = window.setTimeout(() => {}, 10000);
+      renderTeacherPanel();
+      const sentinelControls = !document.querySelector("#teacher-previous").disabled
+        && document.querySelector("#teacher-next").disabled
+        && document.querySelector("#teacher-skip").disabled
+        && document.querySelector("#teacher-hint").disabled
+        && document.querySelector("#teacher-mark-error").disabled;
+      previousInStage();
+      return lastWordControls && sentinelControls
+        && state.session.index === state.session.queue.length - 1
+        && currentWord()?.id === "fetch" && !state.session.locked
+        && state.feedbackTimerId === null && state.exerciseResult === null;
+    });
+
+    if (new URLSearchParams(location.search).get("selftest") === "1") runSelfTests();
+  </script>
+</body>
+</html>
