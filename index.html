@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>English World</title>
   <style>
     :root{
@@ -12,13 +12,15 @@
     }
     * { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { margin: 0; color: var(--ink); background: var(--cream); font-family: "Microsoft YaHei", "Noto Serif SC", serif; line-height: 1.6; letter-spacing: .01em; -webkit-font-smoothing: antialiased; }
     button, input, textarea { font: inherit; }
     button { cursor: pointer; }
+    button, a, input, textarea, .match-card, .choice-button, .stage-button { -webkit-tap-highlight-color: transparent; }
     :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-    #app { min-height: 100vh; }
+    #app { min-height: 100vh; min-height: 100dvh; }
     #topbar { min-height: 76px; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--paper); background: var(--green); }
-    #topbar.is-compact { min-height: 44px; height: 44px; padding: 4px 12px; position: sticky; top: 0; z-index: 50; color: var(--muted); background: rgba(255,253,248,.96); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(52,68,60,.08); }
+    #topbar.is-compact { min-height: 44px; padding: 4px 12px; padding-top: max(4px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); position: sticky; top: 0; z-index: 50; color: var(--muted); background: rgba(255,253,248,.96); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(52,68,60,.08); }
     .focus-toolbar { width: min(100%, 1200px); display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; }
     .focus-icon-button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--green); background: var(--cream); font-size: 1.05rem; line-height: 1; }
     .focus-timer { justify-self: center; color: var(--green); font-size: .82rem; font-weight: 700; opacity: .7; }
@@ -33,10 +35,10 @@
     button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(52,68,60,.16); }
     button:active:not(:disabled) { transform: scale(.96); box-shadow: 0 2px 0 rgba(52,68,60,.12); }
     button:disabled { cursor: not-allowed; opacity: .48; }
-    #workspace { min-height: calc(100vh - 76px); display: flex; }
-    #workspace.is-focused { min-height: calc(100vh - 44px); }
+    #workspace { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); display: flex; }
+    #workspace.is-focused { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); }
     #teacher-panel { flex: 0 0 224px; padding: 26px 16px; border-right: 1px solid var(--line); background: #f7eddf; }
-    #workspace.is-focused #teacher-panel { position: fixed; z-index: 60; top: 44px; bottom: 0; left: 0; width: 224px; flex: none; overflow-y: auto; visibility: hidden; pointer-events: none; box-shadow: 16px 0 34px rgba(52,68,60,.16); transform: translateX(-105%); transition: transform .2s ease; }
+    #workspace.is-focused #teacher-panel { position: fixed; z-index: 60; top: 44px; bottom: 0; left: 0; width: 224px; flex: none; overflow-y: auto; visibility: hidden; pointer-events: none; box-shadow: 16px 0 34px rgba(52,68,60,.16); transform: translateX(-105%); transition: transform .2s ease; padding-bottom: max(26px, env(safe-area-inset-bottom)); padding-left: max(16px, env(safe-area-inset-left)); }
     #workspace.is-focused #teacher-panel.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
     .teacher-heading { margin: 0 8px 14px; color: var(--muted); font-size: .8rem; }
     .stage-list { display: grid; gap: 7px; }
@@ -69,7 +71,7 @@
     .choice-grid { display: grid; gap: 14px; margin: 30px auto; max-width: 520px; }
     .choice-button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--green); background: var(--cream); font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
     .choice-button.is-wrong { border-color: var(--coral); background: #fff0ed; }
-    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: 22% 78%; background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
+    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); height: min(780px, calc(100dvh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: 22% 78%; background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
     .match-toolbar { position: relative; display: grid; align-content: center; justify-items: center; gap: 7px; min-height: 0; }
     .match-title { margin: 0; color: var(--coral); font-size: 1rem; }
     .match-progress { margin: 0; color: var(--muted); font-size: .88rem; }
@@ -78,9 +80,9 @@
     .match-mode button[aria-pressed="true"] { color: var(--paper); background: var(--green); box-shadow: 0 4px 8px rgba(54,86,72,.22); }
     .match-mode-note { min-height: 1.2em; margin: 0; color: var(--coral); font-size: .82rem; font-weight: 700; }
     .match-card-area { min-height: 0; padding: 18px; border-radius: 26px; background: linear-gradient(160deg, #efe3d0, #e6d8c0); box-shadow: inset 0 3px 10px rgba(96,78,52,.22), inset 0 -2px 4px rgba(255,255,255,.5), 0 1px 0 rgba(255,255,255,.6); }
-    .match-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--match-cols, 5), 1fr); grid-auto-rows: 1fr; gap: clamp(10px, 1.6vw, 20px); margin: 0; place-items: center; }
+    .match-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--match-cols, 5), 1fr); grid-auto-rows: minmax(0, 1fr); gap: clamp(10px, 1.6vw, 20px); margin: 0; place-items: center; }
     /* 吧唧圆牌（谷子风）：圆形 + 树脂鼓面高光 + 金属边环 */
-    .match-card { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 128px; max-height: 100%; padding: 8%; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--green); text-align: center; line-height: 1.15;
+    .match-card { position: relative; aspect-ratio: 1 / 1; height: 100%; width: auto; max-height: 128px; max-width: 100%; padding: 8%; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--green); text-align: center; line-height: 1.15;
       background:
         radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
         radial-gradient(circle at 50% 120%, rgba(212,109,99,.14), rgba(212,109,99,0) 55%),
@@ -92,7 +94,7 @@
     .match-card::after { content: ""; position: absolute; left: 16%; top: 9%; width: 44%; height: 26%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); transform: rotate(-16deg); pointer-events: none; }
     @media (hover: hover) { .match-card:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #f6ecd8, 0 0 0 5px #e4c583, 0 0 0 7px #c7a058, 0 16px 28px rgba(75,81,74,.28), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22); } }
     .match-card.is-english { font-size: 1.55rem; white-space: nowrap; }
-    .match-card.is-long-word { grid-column: span 2; aspect-ratio: 2 / 1; width: min(100%, 260px); border-radius: 999px; padding: 8% 12%; }
+    .match-card.is-long-word { grid-column: span 2; aspect-ratio: 2 / 1; height: 100%; width: auto; max-height: 128px; max-width: 100%; border-radius: 999px; padding: 8% 12%; }
     .match-card.is-long-word::after { width: 30%; left: 12%; }
     .match-card.is-selected { color: #8a4b1e; animation: soft-bounce .34s ease-out;
       background:
@@ -111,6 +113,8 @@
     .match-energy-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--yellow), var(--coral)); box-shadow: 0 0 10px rgba(232,169,80,.6); transition: width .45s cubic-bezier(.2,.75,.3,1); }
     .match-stats { display: flex; align-items: center; gap: 10px; }
     .match-progress { margin: 0; color: var(--muted); font-size: .84rem; }
+    .match-round { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 99px; color: var(--green); background: #e7efe8; font-size: .8rem; font-weight: 700; }
+    .match-round select { padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); background: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
     .match-combo { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; color: #8a4b1e; background: linear-gradient(135deg, #ffe7a8, #ffd27a); box-shadow: 0 3px 8px rgba(200,140,40,.3); font-size: .82rem; font-weight: 800; animation: combo-pop .32s cubic-bezier(.2,.9,.3,1.3); }
     .match-combo.lvl-2 { color: #b04a3f; background: linear-gradient(135deg, #ffd0a0, #ff9f7a); }
     .match-combo.lvl-3 { color: #fff; background: linear-gradient(135deg, #ff9d5c, #d46d63); box-shadow: 0 4px 12px rgba(212,109,99,.5); }
@@ -128,7 +132,7 @@
     .spelling-cell { min-width: 34px; padding: 7px 8px; border-radius: 9px; background: #edf5ee; color: var(--green); font-weight: 700; }
     .spelling-cell.wrong { background: #fff0ed; color: var(--coral); }
     .completion-mark { display: block; margin-bottom: 12px; color: var(--green); font-size: 3rem; }
-    #live-message { position: fixed; right: 18px; bottom: 18px; max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border-radius: 9px; color: var(--paper); background: var(--green); font-size: .9rem; }
+    #live-message { position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border-radius: 9px; color: var(--paper); background: var(--green); font-size: .9rem; }
     #live-message:empty { display: none; }
     dialog { width: min(700px, calc(100vw - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 70px rgba(52,68,60,.32); }
     dialog::backdrop { background: rgba(54,86,72,.34); }
@@ -173,15 +177,16 @@
     }
     @media (max-width: 780px) {
       #topbar { padding: 14px 18px; align-items: flex-start; flex-direction: column; }
-      #topbar.is-compact { padding: 4px 10px; align-items: center; flex-direction: row; }
+      #topbar.is-compact { padding: 4px 10px; padding-top: max(4px, env(safe-area-inset-top)); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); align-items: center; flex-direction: row; }
       #workspace { display: block; }
       #teacher-panel { padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
       .teacher-heading { display: none; }
       .stage-list { display: flex; width: max-content; gap: 8px; }
       .stage-button { width: auto; white-space: nowrap; }
-      #student-stage { min-height: calc(100vh - 206px); padding: 26px 20px; }
-      #workspace.is-focused #student-stage { min-height: calc(100vh - 44px); padding: 18px 12px; }
-      #workspace.is-focused #teacher-panel { top: 44px; width: min(280px, 86vw); padding: 18px 12px; }
+      #student-stage { min-height: calc(100vh - 206px); min-height: calc(100dvh - 206px); padding: 26px 20px; }
+      #workspace.is-focused #student-stage { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); padding: 18px 12px; }
+      input[type="text"], textarea { font-size: 16px; }
+      #workspace.is-focused #teacher-panel { top: 44px; width: min(280px, 86vw); padding: 18px 12px; padding-bottom: max(18px, env(safe-area-inset-bottom)); padding-left: max(12px, env(safe-area-inset-left)); }
       .word-card, .empty-state, .future-stage, .summary-card { box-shadow: 6px 6px 0 var(--blush); }
       .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { font-size: 3rem; }
       .word-card h1.main-english { font-size: 4.5rem; }
@@ -190,12 +195,35 @@
       .match-card { font-size: 1.1rem; }
       .match-card.is-english { font-size: 1.35rem; }
       .summary-stats { grid-template-columns: 1fr; }
+      .focus-icon-button { width: 40px; height: 40px; }
+      .teacher-controls .secondary-button { min-height: 44px; }
+      .stage-button { min-height: 40px; }
+      .match-sound-toggle { width: 40px; height: 40px; }
+      .match-mode button { min-height: 40px; }
+      .match-round select { min-height: 40px; }
+      .primary-button, .secondary-button, .choice-button, .topbar-button { min-height: 44px; }
     }
     @media (max-width: 520px) {
-      .match-stage { height: 1180px; min-height: 1180px; padding: 14px; grid-template-rows: 18% 82%; }
-      .match-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 14px; }
-      .match-card { width: min(100%, 120px); }
-      .match-card.is-long-word { width: min(100%, 220px); }
+      .match-stage { height: auto; min-height: 0; padding: 14px; grid-template-rows: auto 1fr; }
+      .match-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(120px, 1fr); gap: 14px; }
+      .match-card { max-height: 150px; }
+      .match-card.is-long-word { max-height: 120px; }
+    }
+    /* iPad 竖屏 / 小横屏（>780px 已是侧栏桌面布局，这里只做大屏收窄，桌面 >1024px 不进） */
+    @media (min-width: 781px) and (max-width: 1024px) {
+      #teacher-panel { flex: 0 0 200px; }
+      #student-stage { padding: 32px; }
+      .word-card h1.main-english { font-size: 6rem; }
+    }
+    /* 横屏矮屏：手机横屏(852×393 等)宽度超 780px 会落进桌面布局，但高度不足，match 需防溢出 */
+    @media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
+      #student-stage { padding: 16px; }
+      #workspace.is-focused #student-stage { padding: 12px; }
+      .match-stage { height: min(560px, calc(100dvh - 66px)); min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+      .match-grid { grid-template-columns: repeat(var(--match-cols, 5), 1fr); }
+      .word-card, .empty-state, .future-stage, .summary-card { padding: clamp(20px, 4vh, 40px); }
+      .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { font-size: 3.2rem; }
+      .word-card h1.main-english { font-size: 4rem; }
     }
   </style>
 </head>
@@ -281,6 +309,8 @@
       teacherPanelOpen: false,
       matchSoundOn: true,
       match: null,
+      matchRound: 0,
+      matchOrder: null,
       review: null
     };
     let setupReturnFocus = null;
@@ -399,6 +429,7 @@
       state.listeningWrongKeys = new Set();
       state.exerciseResult = null;
       if (stage === "match" && state.matchMode === "en-en" && getSynonymWords().length < 2) state.matchMode = "zh-en";
+      if (stage === "match") { state.matchRound = 0; state.matchOrder = null; }
       state.match = stage === "match" ? createMatchState() : null;
       state.review = stage === "review" ? {
         ids: getWeakWords().map(word => word.id),
@@ -651,12 +682,28 @@
       return state.session?.words.filter(word => word.synonym) || [];
     }
 
-    function buildMatchCards(mode = state.matchMode) {
+    const MATCH_ROUND_SIZE = 10;
+
+    // 进关（或切模式）时固定一次全量词序：错词优先，其余随机；跨轮复用同一顺序，保证覆盖全部词、不重不漏。
+    function buildMatchOrder(mode = state.matchMode) {
       if (!state.session) return [];
       const eligible = mode === "en-en" ? getSynonymWords() : state.session.words;
       const weak = eligible.filter(word => state.session.weakIds.has(word.id));
       const normal = eligible.filter(word => !state.session.weakIds.has(word.id));
-      const selected = [...weak, ...shuffle(normal)].slice(0, 10);
+      return [...shuffle(weak), ...shuffle(normal)].map(word => word.id);
+    }
+
+    function matchRoundCount(mode = state.matchMode) {
+      const order = state.matchOrder || buildMatchOrder(mode);
+      return Math.max(1, Math.ceil(order.length / MATCH_ROUND_SIZE));
+    }
+
+    function buildMatchCards(mode = state.matchMode) {
+      if (!state.session) return [];
+      const order = state.matchOrder || buildMatchOrder(mode);
+      const start = state.matchRound * MATCH_ROUND_SIZE;
+      const roundIds = order.slice(start, start + MATCH_ROUND_SIZE);
+      const selected = roundIds.map(id => getWord(id)).filter(Boolean);
       return shuffle(selected.flatMap(word => [
         { id: `${word.id}:en`, wordId: word.id, side: "en", text: word.en },
         mode === "en-en"
@@ -666,6 +713,7 @@
     }
 
     function createMatchState() {
+      if (!state.matchOrder) state.matchOrder = buildMatchOrder();
       const cards = buildMatchCards();
       return {
         cards, selectedIds: [], matchedWordIds: new Set(),
@@ -675,6 +723,22 @@
       };
     }
 
+    // 进入下一轮消乐：换下一批 10 对词，进度、连对、清盘状态全部重置。
+    function advanceMatchRound() {
+      goToMatchRound(state.matchRound + 1);
+    }
+
+    // 跳到指定轮次（0-based）：换那一批词，进度、连对、清盘状态全部重置。老师可用工具栏下拉自由跳轮。
+    function goToMatchRound(round) {
+      if (!state.session) return;
+      const count = matchRoundCount();
+      const next = Math.max(0, Math.min(round, count - 1));
+      state.matchRound = next;
+      state.match = createMatchState();
+      renderStudentStage();
+      announce(`第 ${next + 1} / ${count} 轮消消乐`);
+    }
+
     function setMatchMode(mode) {
       if (!state.session || state.session.stage !== "match" || !["zh-en", "en-en"].includes(mode)) return;
       if (mode === "en-en" && getSynonymWords().length < 2) {
@@ -682,6 +746,8 @@
       } else {
         state.matchMode = mode;
       }
+      state.matchRound = 0;
+      state.matchOrder = null;
       state.match = createMatchState();
       renderStudentStage();
     }
@@ -1207,7 +1273,17 @@
       }).join("");
       const finished = total > 0 && completed === total;
       const hasWeakWords = getWeakWords().length > 0;
-      const finishedActions = finished ? (hasWeakWords ? `
+      const roundCount = matchRoundCount();
+      const roundNo = state.matchRound + 1;
+      const hasNextRound = state.matchRound < roundCount - 1;
+      const roundOptions = Array.from({ length: roundCount }, (_, i) =>
+        `<option value="${i}"${i === state.matchRound ? " selected" : ""}>第 ${i + 1} / ${roundCount} 轮</option>`).join("");
+      const roundBadge = roundCount > 1
+        ? `<label class="match-round"><span class="match-round-label">轮次</span><select id="match-round-select" aria-label="选择消消乐轮次">${roundOptions}</select></label>`
+        : "";
+      const finishedActions = finished ? (hasNextRound ? `
+        <button class="primary-button" id="next-match-round" type="button">进入下一轮（第 ${roundNo + 1} / ${roundCount} 轮）</button>`
+        : hasWeakWords ? `
         <div class="word-actions">
           <button class="primary-button" id="enter-review" type="button">进入错词重练</button>
           <button class="secondary-button" id="skip-review" type="button">跳到总结</button>
@@ -1226,6 +1302,7 @@
               <div class="match-energy" role="progressbar" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}" aria-label="消消乐进度"><div class="match-energy-fill" style="width:${energy}%"></div></div>
               <div class="match-stats">
                 <p class="match-progress">已完成 ${completed} / ${total} 对</p>
+                ${roundBadge}
                 ${comboBadge}
               </div>
             </div>
@@ -1242,6 +1319,8 @@
         button.addEventListener("click", () => selectMatchCard(button.dataset.matchCard));
       });
       fitMatchCardText();
+      document.querySelector("#next-match-round")?.addEventListener("click", advanceMatchRound);
+      document.querySelector("#match-round-select")?.addEventListener("change", event => goToMatchRound(Number(event.target.value)));
       document.querySelector("#enter-review")?.addEventListener("click", () => goToStage("review"));
       document.querySelector("#skip-review")?.addEventListener("click", () => goToStage("summary"));
     }
@@ -1639,12 +1718,31 @@
       return !result.correct && result.cells[4].status === "wrong";
     });
 
-    test("消消乐最多十对且优先错词", () => {
+    test("消消乐每轮最多十对且首轮优先错词", () => {
       const words = Array.from({ length: 12 }, (_, i) => createWord(`word${i}`, `词${i}`));
       state.session = createSession(words);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
       state.session.weakIds.add("word11");
-      const cards = buildMatchCards();
+      prepareStage("match");
+      const cards = state.match.cards;
       return cards.length === 20 && cards.some(card => card.wordId === "word11");
+    });
+
+    test("消消乐分轮覆盖全部词不重不漏", () => {
+      const words = Array.from({ length: 25 }, (_, i) => createWord(`word${i}`, `词${i}`));
+      state.session = createSession(words);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      if (matchRoundCount() !== 3) return false;
+      const seen = new Set();
+      for (let round = 0; round < 3; round += 1) {
+        state.matchRound = round;
+        state.match = createMatchState();
+        state.match.cards.forEach(card => seen.add(card.wordId));
+      }
+      return seen.size === 25 && matchRoundCount() === Math.ceil(25 / 10);
     });
 
     test("错词需口头和拼写都通过才毕业", () => {
