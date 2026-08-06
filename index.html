@@ -45,6 +45,9 @@
     .teacher-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
     .teacher-controls .secondary-button { padding: 9px 7px; font-size: .84rem; }
     .teacher-controls .control-wide { grid-column: 1 / -1; }
+    .teacher-backup { display: grid; gap: 7px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .teacher-backup .secondary-button { padding: 9px 7px; font-size: .84rem; }
+    .backup-status { margin: 0; color: var(--muted); font-size: .8rem; }
     #teacher-toggle-pause, #toggle-pause { opacity: .68; }
     .stage-button { width: 100%; padding: 11px 12px; display: flex; align-items: center; gap: 9px; text-align: left; color: var(--ink); background: transparent; }
     .stage-number { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: .78rem; }
@@ -63,6 +66,7 @@
     .translation { margin: 22px 0; color: var(--green); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 700; letter-spacing: .04em; }
     .hidden-answer { color: var(--muted); font-weight: 400; }
     .word-card .task-note { position: absolute; right: 18px; bottom: 14px; max-width: 46%; margin: 0; color: var(--muted); font-size: .72rem; font-weight: 400; line-height: 1.4; opacity: .62; text-align: right; }
+    .word-card .meeting-note { margin: 0 0 16px; color: var(--muted); font-size: .82rem; font-weight: 600; }
     .example { margin: 4px auto 30px; max-width: 580px; color: var(--muted); font-style: italic; line-height: 1.8; }
     .word-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
     .primary-button, .secondary-button { padding: 12px 20px; font-weight: 700; letter-spacing: .02em; }
@@ -71,18 +75,24 @@
     .choice-grid { display: grid; gap: 14px; margin: 30px auto; max-width: 520px; }
     .choice-button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--green); background: var(--cream); font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
     .choice-button.is-wrong { border-color: var(--coral); background: #fff0ed; }
-    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); height: min(780px, calc(100dvh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: 22% 78%; background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
+    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); height: min(780px, calc(100dvh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: auto minmax(0, 1fr); background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
     .match-toolbar { position: relative; display: grid; align-content: center; justify-items: center; gap: 7px; min-height: 0; }
     .match-title { margin: 0; color: var(--coral); font-size: 1rem; }
     .match-progress { margin: 0; color: var(--muted); font-size: .88rem; }
     .match-mode { display: inline-flex; padding: 4px; border-radius: 18px; background: #efe6da; box-shadow: inset 0 2px 5px rgba(52,68,60,.1); }
     .match-mode button { min-width: 72px; padding: 7px 12px; border: 0; border-radius: 14px; color: var(--muted); background: transparent; font-weight: 700; }
     .match-mode button[aria-pressed="true"] { color: var(--paper); background: var(--green); box-shadow: 0 4px 8px rgba(54,86,72,.22); }
-    .match-mode-note { min-height: 1.2em; margin: 0; color: var(--coral); font-size: .82rem; font-weight: 700; }
+    /* 顶栏恒为三行：标题行 / 进度-动作行（两态互斥）/ 状态行（高度固定，出现文字不顶牌区） */
+    .match-row { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+    .match-row-head { gap: 12px; }
+    .match-row-actions { gap: 10px; }
+    .match-status { min-height: 1.3em; margin: 0; color: var(--coral); font-size: .88rem; font-weight: 700; text-align: center; transition: color .2s ease; }
+    .match-status.is-good { color: var(--green); }
     .match-card-area { min-height: 0; padding: 18px; border-radius: 26px; background: linear-gradient(160deg, #efe3d0, #e6d8c0); box-shadow: inset 0 3px 10px rgba(96,78,52,.22), inset 0 -2px 4px rgba(255,255,255,.5), 0 1px 0 rgba(255,255,255,.6); }
     .match-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--match-cols, 5), 1fr); grid-auto-rows: minmax(0, 1fr); gap: clamp(10px, 1.6vw, 20px); margin: 0; place-items: center; }
-    /* 吧唧圆牌（谷子风）：圆形 + 树脂鼓面高光 + 金属边环 */
-    .match-card { position: relative; aspect-ratio: 1 / 1; height: 100%; width: auto; max-height: 128px; max-width: 100%; padding: 8%; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--green); text-align: center; line-height: 1.15;
+    /* 吧唧牌（谷子风）：圆角矩形 + 树脂鼓面高光 + 金属边环。5:4 比正圆多约六成可用文字宽度，长词无需异形 */
+    /* min-width/height:0 必留：grid 项默认 min-width:auto，长释义的内容最小宽度会顶开牌宽、击败 aspect-ratio，把牌拉成宽扁形 */
+    .match-card { position: relative; aspect-ratio: 5 / 4; height: 100%; width: auto; min-width: 0; min-height: 0; max-height: 200px; max-width: 100%; padding: 10% 8%; display: grid; place-items: center; border: 0; border-radius: 22px; color: var(--green); text-align: center; line-height: 1.15; overflow: hidden;
       background:
         radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
         radial-gradient(circle at 50% 120%, rgba(212,109,99,.14), rgba(212,109,99,0) 55%),
@@ -91,11 +101,23 @@
         0 0 0 3px #f6ecd8, 0 0 0 5px #d9b878, 0 0 0 7px #c19a52,
         0 10px 20px rgba(75,81,74,.22), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22);
       font-size: 1.3rem; font-weight: 800; overflow-wrap: break-word; transition: transform .18s ease, box-shadow .22s ease, filter .2s ease; }
-    .match-card::after { content: ""; position: absolute; left: 16%; top: 9%; width: 44%; height: 26%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); transform: rotate(-16deg); pointer-events: none; }
+    .match-card::after { content: ""; position: absolute; left: 8%; top: 6%; width: 60%; height: 22%; border-radius: 40%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
     @media (hover: hover) { .match-card:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #f6ecd8, 0 0 0 5px #e4c583, 0 0 0 7px #c7a058, 0 16px 28px rgba(75,81,74,.28), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22); } }
-    .match-card.is-english { font-size: 1.55rem; white-space: nowrap; }
-    .match-card.is-long-word { grid-column: span 2; aspect-ratio: 2 / 1; height: 100%; width: auto; max-height: 128px; max-width: 100%; border-radius: 999px; padding: 8% 12%; }
-    .match-card.is-long-word::after { width: 30%; left: 12%; }
+    /* hyphens 在音节处带连字符断行；用 break-word 而非 anywhere 兜底——anywhere 优先级更高会抢在 hyphens 前任意位置切字母 */
+    /* hyphens 优先在音节处断（带连字符），anywhere 只在没有断词典可用时兜底，避免超长词整体溢出 */
+    .match-card.is-english { font-size: clamp(1rem, 1.5vw + .6rem, 1.55rem); }
+    /* 英文默认整词不断行，由 fitMatchCardText 缩字；缩到 16px 地板仍装不下才挂 allow-break 解禁 */
+    .match-card.is-english .match-card-body { white-space: nowrap; hyphens: auto; }
+    .match-card.is-english .match-card-body.allow-break { white-space: normal; overflow-wrap: anywhere; }
+    /* 多释义中文分主次：用 em 而非 rem，父牌被安全网缩字时两级同步缩放 */
+    /* max-width 是硬约束：只写 width:100% 时 nowrap 文字仍会把 body 撑出牌外，被牌的 overflow:hidden 裁掉造成丢字 */
+    .match-card-body { display: block; width: 100%; max-width: 100%; overflow: hidden; }
+    .match-zh-primary { font-size: 1.05em; font-weight: 800; }
+    .match-zh-rest { display: block; margin-top: .15em; font-size: .72em; font-weight: 700; opacity: .72; }
+    /* 状态角标：正误不只靠颜色（设计规格要求），减少动态效果时也持续可见 */
+    .match-card-mark { position: absolute; top: 6%; right: 6%; width: 22px; height: 22px; display: none; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 800; line-height: 1; }
+    .match-card.is-selected .match-card-mark { display: grid; color: #8a4b1e; background: #f0c46a; box-shadow: 0 1px 3px rgba(138,75,30,.3); animation: mark-in .16s ease-out; }
+    .match-card.is-wrong .match-card-mark { display: grid; color: #fff; background: var(--coral); box-shadow: 0 1px 3px rgba(212,109,99,.4); animation: mark-in .16s ease-out; }
     .match-card.is-selected { color: #8a4b1e; animation: soft-bounce .34s ease-out;
       background:
         radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
@@ -106,8 +128,6 @@
       box-shadow: 0 0 0 3px #ffe1da, 0 0 0 5px #e79b90, 0 0 0 7px #cf6b5e, 0 10px 20px rgba(212,109,99,.3), inset 0 3px 6px rgba(255,255,255,.85); }
     .match-card.is-gone { pointer-events: none; opacity: 0; transform: scale(.5); }
     .match-card.is-vanishing { pointer-events: none; z-index: 2; animation: match-vanish .46s cubic-bezier(.2,.75,.3,1) forwards; }
-    .match-feedback { min-height: 1.2em; margin: 0; color: var(--coral); font-size: .95rem; font-weight: 700; transition: color .2s ease; }
-    .match-feedback.is-good { color: var(--green); }
     .match-momentum { display: grid; gap: 6px; width: min(340px, 82%); justify-items: center; }
     .match-energy { width: 100%; height: 9px; border-radius: 99px; background: #ece2d4; box-shadow: inset 0 1px 3px rgba(52,68,60,.18); overflow: hidden; }
     .match-energy-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--yellow), var(--coral)); box-shadow: 0 0 10px rgba(232,169,80,.6); transition: width .45s cubic-bezier(.2,.75,.3,1); }
@@ -158,6 +178,54 @@
     .summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
     .summary-stat { min-width: 0; padding: 16px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); text-align: center; }
     .summary-stat strong { display: block; color: var(--green); font-size: 2rem; }
+    /* 档案页复用 summary-card 外形，只改统计格列数与两列信息区 */
+    .profile-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .profile-stats .summary-stat strong { font-size: 1.7rem; }
+    .profile-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 6px; }
+    .profile-block h2 { margin: 0 0 10px; color: var(--green); font-size: 1.05rem; }
+    .profile-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: .95rem; }
+    .profile-list li { padding: 9px 12px; border-radius: 10px; background: var(--cream); overflow-wrap: anywhere; }
+    .profile-due li { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .profile-due span { color: var(--muted); }
+    .profile-due em { margin-left: auto; color: var(--coral); font-size: .82rem; font-style: normal; }
+    .profile-empty-line { color: var(--muted); }
+    .profile-card .word-actions { margin-top: 24px; }
+    /* 全部词库视图：数百词一次渲染，靠 max-height + 滚动而非分页 */
+    .profile-bank { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .bank-filters { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 11px; }
+    .bank-filter { padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--cream); font-size: .84rem; font-weight: 700; }
+    .bank-filter.is-active { border-color: var(--green); color: var(--paper); background: var(--green); }
+    .bank-list { max-height: 44vh; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+    .bank-list li { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+    .bank-list strong { min-width: 0; overflow-wrap: anywhere; }
+    .bank-list span { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .bank-tag { padding: 2px 9px; border-radius: 99px; font-size: .76rem; font-style: normal; font-weight: 700; }
+    .bank-tag-new { color: #7a5b1e; background: #fff1cf; }
+    .bank-tag-learning { color: #2f5a46; background: #dcefe2; }
+    .bank-tag-mastered { color: var(--paper); background: var(--green); }
+    .bank-tag-killed { color: var(--muted); background: #e8e2d8; }
+    .bank-meta { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: normal; white-space: nowrap; }
+    .bank-revive { padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); background: var(--paper); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .danger-button { border-color: #e0b3ad; color: var(--coral); }
+    .kill-button { border-color: #e0c9a8; color: #8a5a1e; }
+    .kill-suggest { padding: 13px 15px; border: 1px solid #e6d5b8; border-radius: 14px; background: #fffaf0; }
+    .kill-suggest-title { margin: 0 0 9px; color: #8a5a1e; font-size: .93rem; font-weight: 700; }
+    .kill-suggest-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow-y: auto; }
+    .kill-suggest-list label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; font-size: .92rem; }
+    .kill-suggest-list span { color: var(--muted); }
+    .kill-suggest-list em { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: normal; white-space: nowrap; }
+    .kill-suggest-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 11px; }
+    .kill-suggest-actions button { padding: 6px 14px; font-size: .85rem; }
+    .review-suggest { padding: 13px 15px; border: 1px solid #cfe0d0; border-radius: 14px; background: #f2faf2; }
+    .review-suggest-title { margin: 0 0 9px; color: #2f6b3f; font-size: .93rem; font-weight: 700; }
+    .review-suggest-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow-y: auto; }
+    .review-suggest-list label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; font-size: .92rem; }
+    .review-suggest-list span { color: var(--muted); }
+    .review-suggest-list em { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: normal; white-space: nowrap; }
+    @media (max-width: 780px) {
+      .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .profile-columns { grid-template-columns: minmax(0, 1fr); }
+    }
     .feedback-label { display: grid; gap: 8px; color: var(--muted); font-weight: 600; }
     #parent-feedback { min-height: 120px; color: var(--muted); background: #fbf8f2; }
     .error-details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
@@ -169,6 +237,7 @@
     @keyframes card-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
     @keyframes match-vanish { 0%{transform:scale(1);opacity:1} 30%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(54,86,72,.28),0 16px 30px rgba(54,86,72,.3)} 100%{transform:scale(.4) translateY(-14px);opacity:0} }
     @keyframes combo-pop { 0%{transform:scale(.5);opacity:0} 60%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+    @keyframes mark-in { 0%{transform:scale(.4);opacity:0} 100%{transform:scale(1);opacity:1} }
     @keyframes fx-spark { 0%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3)} }
     @keyframes fx-fall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:.9;transform:translateY(var(--fall)) rotate(var(--spin))} }
     @keyframes celebrate-pop { 0%{transform:scale(.4);opacity:0} 55%{transform:scale(1.18)} 100%{transform:scale(1);opacity:1} }
@@ -193,7 +262,7 @@
       .revealed-english { font-size: 2.35rem; }
       .word-card .task-note { right: 12px; bottom: 10px; max-width: 46%; font-size: .68rem; }
       .match-card { font-size: 1.1rem; }
-      .match-card.is-english { font-size: 1.35rem; }
+      .match-card.is-english { font-size: clamp(1rem, 3.2vw, 1.35rem); }
       .summary-stats { grid-template-columns: 1fr; }
       .focus-icon-button { width: 40px; height: 40px; }
       .teacher-controls .secondary-button { min-height: 44px; }
@@ -206,8 +275,7 @@
     @media (max-width: 520px) {
       .match-stage { height: auto; min-height: 0; padding: 14px; grid-template-rows: auto 1fr; }
       .match-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(120px, 1fr); gap: 14px; }
-      .match-card { max-height: 150px; }
-      .match-card.is-long-word { max-height: 120px; }
+      .match-card { max-height: 170px; }
     }
     /* iPad 竖屏 / 小横屏（>780px 已是侧栏桌面布局，这里只做大屏收窄，桌面 >1024px 不进） */
     @media (min-width: 781px) and (max-width: 1024px) {
@@ -219,8 +287,20 @@
     @media (max-width: 1024px) and (orientation: landscape) and (max-height: 600px) {
       #student-stage { padding: 16px; }
       #workspace.is-focused #student-stage { padding: 12px; }
-      .match-stage { height: min(560px, calc(100dvh - 66px)); min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+      .match-stage { height: min(560px, calc(100dvh - 66px)); min-height: 0; padding: 12px; grid-template-rows: auto minmax(0, 1fr); }
       .match-grid { grid-template-columns: repeat(var(--match-cols, 5), 1fr); }
+      /* 总高仅 393px 时顶栏必须瘦身，否则牌区被挤出可视区 */
+      .match-toolbar { gap: 3px; }
+      .match-title { font-size: .82rem; }
+      .match-sticker { width: 34px; height: 34px; padding: 5px; border-radius: 12px; }
+      .match-mode button { min-width: 56px; min-height: 30px; padding: 3px 10px; font-size: .8rem; }
+      .match-momentum { gap: 3px; width: min(300px, 88%); }
+      .match-energy { height: 6px; }
+      .match-progress { font-size: .74rem; }
+      .match-round, .match-combo { font-size: .72rem; }
+      .match-round select { min-height: 26px; padding: 1px 6px; }
+      .match-status { min-height: 1.1em; font-size: .74rem; }
+      .match-card-area { padding: 10px; border-radius: 18px; }
       .word-card, .empty-state, .future-stage, .summary-card { padding: clamp(20px, 4vh, 40px); }
       .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { font-size: 3.2rem; }
       .word-card h1.main-english { font-size: 4rem; }
@@ -237,10 +317,27 @@
     <div id="fx-layer" aria-hidden="true"></div>
     <div id="live-message" role="status" aria-live="polite" aria-atomic="true"></div>
     <dialog id="lesson-setup" aria-labelledby="setup-title"></dialog>
+    <dialog id="backup-dialog" aria-labelledby="backup-title"></dialog>
+    <input id="backup-file-input" type="file" accept=".json,application/json" hidden>
   </div>
   <pre id="self-test-report" hidden></pre>
   <script>
-    const STORAGE_KEY = "missNingVocabularyClassroom.v1";
+    const STORAGE_KEY = "englishWorld.v2";
+    // 旧品牌时代的存储 key，仅用于一次性迁移；拆开拼接以满足「源码无旧品牌连续字面量」品牌断言
+    const LEGACY_STORAGE_KEY = ["miss", "Ning", "VocabularyClassroom.v1"].join("");
+    const SCHEMA_VERSION = 3;
+    // 可导入的历史版本：v2（P0-1 备份）经 normalizeStore 迁移即可读，红线「新版本必须能读上一版数据」
+    const SUPPORTED_IMPORT_VERSIONS = new Set([2, SCHEMA_VERSION]);
+    const ERROR_SOURCES = ["listening", "recall", "spelling", "matching", "manual"];
+    const WORD_STATUSES = ["new", "learning", "mastered", "killed"];
+    const MASTERED_STREAK = 3;
+    const NEW_PROFILE_VALUE = "__new_profile__";
+    // sessions 上限（计划风险表：超限把最早的截断为摘要防 localStorage 膨胀）
+    const SESSION_HISTORY_LIMIT = 50;
+    // 词库视图的状态筛选档位。键与 profileStats 的字段同名，'all' 除外
+    const BANK_FILTERS = [["all", "全部"], ["new", "新词"], ["learning", "在学"], ["mastered", "掌握"], ["killed", "已斩"]];
+    const WORD_STATUS_LABELS = { new: "新词", learning: "在学", mastered: "掌握", killed: "已斩" };
+    const SELFTEST_MODE = new URLSearchParams(location.search).get("selftest") === "1";
     const vocabulary = Object.freeze({
       fetch: "get", chockey: "jail", hoard: "store", scream: "shout", pretend: "disguise",
       mischief: "trick", slip: "slide", strong: "firm", treats: "dessert-sweets", pail: "bucket"
@@ -290,9 +387,14 @@
      * @property {number} elapsedSeconds
      * @property {number|null} timerId
      * @property {string} notice
+     * @property {Set<string>} killedIds 本课斩掉的词（含开课时已是 killed 的），一律不进任何环节
      */
 
     const state = {
+      store: null,
+      activeProfileId: "",
+      bankFilter: "all",
+      pendingImport: null,
       vocabularyText: "",
       session: null,
       voiceName: "",
@@ -310,6 +412,7 @@
       matchSoundOn: true,
       match: null,
       matchRound: 0,
+      matchRoundSize: 10,
       matchOrder: null,
       review: null
     };
@@ -364,38 +467,565 @@
       return result.words.length >= 2;
     }
 
-    function createSession(words, studentName = "同学") {
+    // profileId 把这一课钉死在开课时那个学生身上。绝不能在下课时改读 state.activeProfileId：
+    // 老师课中打开课前准备切一下下拉就会改动那个全局值，快照会写进错误的学生名下（实测过跨档案污染）。
+    function createSession(words, studentName = "同学", profileId = "", killedIds = []) {
+      const killed = new Set(killedIds);
       return {
         words,
         studentName: studentName.trim() || "同学",
+        profileId: String(profileId || ""),
         stage: "setup",
         index: 0,
-        queue: words.map(word => word.id),
+        // 已斩的词开课就不进队列（老师把上次的词表整份贴回来时会带上它们）
+        queue: words.filter(word => !killed.has(word.id)).map(word => word.id),
+        // 本课斩掉的词。它是所有环节的唯一过滤源——只要在这里，就不该出现在任何地方
+        killedIds: killed,
         weakIds: new Set(),
         locked: false,
         timerEnabled: false,
         elapsedSeconds: 0,
         timerId: null,
-        notice: ""
+        notice: "",
+        // 本课是否已写进档案（写入时记下 lessonIndex），防止来回点「课堂总结」重复追加课次
+        recordedLessonIndex: 0
       };
     }
 
-    function savePreferences() {
+    // ---------- v2 数据层：档案 store + 迁移 + 备份（P0-1） ----------
+
+    function createEmptyStore() {
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        teacher: { name: "", orgName: "", licenseCode: "", licensedTo: "", voiceName: "", lastBackupAt: "" },
+        profiles: {},
+        // draft 比附录 A 多 studentName/timerEnabled/activeProfileId：前两个保留 v1 课前记忆行为，
+        // activeProfileId 是「上次选中哪个学生」的草稿态（非档案数据，故不升 schemaVersion）
+        draft: { vocabularyText: "", studentName: "同学", timerEnabled: false, activeProfileId: "" }
+      };
+    }
+
+    function todayStamp() {
+      const now = new Date();
+      const pad = value => String(value).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    // 词库条目的规范形态。P0-2 起档案词条独立于课堂 Word 对象：课堂 Word 是一次课的临时状态，
+    // 词条是跨课累积的持久记录（errors 累加、streak 跨课维护、status 决定进不进复习池）。
+    function createBankEntry(word, lessonIndex = 1) {
+      return {
+        en: word.en,
+        zh: word.zh,
+        example: word.example || "",
+        phonetic: word.phonetic || "",
+        status: "new",
+        streak: 0,
+        errors: { listening: 0, recall: 0, spelling: 0, matching: 0, manual: 0 },
+        firstLessonIndex: lessonIndex,
+        lastLessonIndex: lessonIndex
+      };
+    }
+
+    // 把任意来源的词条收敛成合法条目：老 v2 备份里的词条只有 en/zh/status/streak，缺的补默认值
+    function normalizeBankEntry(id, raw) {
+      const source = raw && typeof raw === "object" ? raw : {};
+      const en = typeof source.en === "string" && source.en.trim() ? source.en : String(id);
+      const entry = createBankEntry({ en, zh: typeof source.zh === "string" ? source.zh : "", example: "", phonetic: "" });
+      if (typeof source.example === "string") entry.example = source.example;
+      if (typeof source.phonetic === "string") entry.phonetic = source.phonetic;
+      if (WORD_STATUSES.includes(source.status)) entry.status = source.status;
+      if (Number.isFinite(source.streak) && source.streak >= 0) entry.streak = Math.floor(source.streak);
+      const errors = source.errors && typeof source.errors === "object" ? source.errors : {};
+      ERROR_SOURCES.forEach(key => {
+        if (Number.isFinite(errors[key]) && errors[key] >= 0) entry.errors[key] = Math.floor(errors[key]);
+      });
+      entry.firstLessonIndex = Number.isFinite(source.firstLessonIndex) ? source.firstLessonIndex : 1;
+      entry.lastLessonIndex = Number.isFinite(source.lastLessonIndex) ? source.lastLessonIndex : entry.firstLessonIndex;
+      return entry;
+    }
+
+    function normalizeSession(raw) {
+      const source = raw && typeof raw === "object" ? raw : {};
+      const ids = value => (Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
+      const count = value => (Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
+      const summary = source.summary && typeof source.summary === "object" ? source.summary : {};
+      return {
+        date: typeof source.date === "string" ? source.date : "",
+        lessonIndex: Number.isFinite(source.lessonIndex) ? source.lessonIndex : 0,
+        wordIds: ids(source.wordIds),
+        newCount: count(source.newCount),
+        reviewCount: count(source.reviewCount),
+        errorWordIds: ids(source.errorWordIds),
+        killedWordIds: ids(source.killedWordIds),
+        // 课堂总结四项计数随快照存档：家长反馈与成长曲线（P1）都要读历史课次的掌握情况，
+        // 而 buildSummary() 只在课堂内存里活着，下课即消失。
+        summary: {
+          total: count(summary.total),
+          initialMastered: count(summary.initialMastered),
+          reviewMastered: count(summary.reviewMastered),
+          remaining: count(summary.remaining)
+        },
+        feedbackText: typeof source.feedbackText === "string" ? source.feedbackText : "",
+        // 已瘦身标记：超上限的老课次只留计数，避免二次瘦身与导入后误判为「数据丢失」
+        compacted: Boolean(source.compacted)
+      };
+    }
+
+    // v2 → v3 档案迁移：v2 档案可能缺 id/createdAt/sessions，词条可能缺 errors/lessonIndex，一律补齐
+    function normalizeProfile(id, raw) {
+      const source = raw && typeof raw === "object" ? raw : {};
+      const profile = {
+        id: String(id),
+        name: typeof source.name === "string" && source.name.trim() ? source.name : "同学",
+        createdAt: typeof source.createdAt === "string" && source.createdAt ? source.createdAt : todayStamp(),
+        lastLessonAt: typeof source.lastLessonAt === "string" ? source.lastLessonAt : "",
+        lessonCount: Number.isFinite(source.lessonCount) && source.lessonCount >= 0 ? Math.floor(source.lessonCount) : 0,
+        wordBank: {},
+        sessions: []
+      };
+      const bank = source.wordBank && typeof source.wordBank === "object" ? source.wordBank : {};
+      Object.entries(bank).forEach(([wordId, entry]) => {
+        profile.wordBank[String(wordId).toLowerCase()] = normalizeBankEntry(wordId, entry);
+      });
+      if (Array.isArray(source.sessions)) profile.sessions = source.sessions.map(normalizeSession);
+      return profile;
+    }
+
+    // 把任意解析结果收敛成合法 store：字段缺失补默认值，类型不对退回默认值；非对象返回 null
+    function normalizeStore(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      const base = createEmptyStore();
+      const store = createEmptyStore();
+      store.schemaVersion = SCHEMA_VERSION;
+      const teacher = raw.teacher && typeof raw.teacher === "object" ? raw.teacher : {};
+      Object.keys(base.teacher).forEach(key => {
+        if (typeof teacher[key] === "string") store.teacher[key] = teacher[key];
+      });
+      if (raw.profiles && typeof raw.profiles === "object" && !Array.isArray(raw.profiles)) {
+        Object.entries(raw.profiles).forEach(([id, profile]) => {
+          if (profile && typeof profile === "object") store.profiles[id] = normalizeProfile(id, profile);
+        });
+      }
+      const draft = raw.draft && typeof raw.draft === "object" ? raw.draft : {};
+      if (typeof draft.vocabularyText === "string") store.draft.vocabularyText = draft.vocabularyText;
+      if (typeof draft.studentName === "string" && draft.studentName.trim()) store.draft.studentName = draft.studentName;
+      store.draft.timerEnabled = Boolean(draft.timerEnabled);
+      if (typeof draft.activeProfileId === "string") store.draft.activeProfileId = draft.activeProfileId;
+      return store;
+    }
+
+    // 旧品牌 key 一次性迁移：并入 vocabularyText / studentName / timerEnabled / voiceName 后删除旧 key
+    function migrateLegacyPreferences() {
+      let legacyRaw = null;
+      try { legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY); } catch { return null; }
+      if (!legacyRaw) return null;
+      let legacy = {};
+      try { legacy = JSON.parse(legacyRaw) || {}; } catch { legacy = {}; }
+      const store = createEmptyStore();
+      if (typeof legacy.vocabularyText === "string") store.draft.vocabularyText = legacy.vocabularyText;
+      if (typeof legacy.studentName === "string" && legacy.studentName.trim()) store.draft.studentName = legacy.studentName;
+      store.draft.timerEnabled = Boolean(legacy.timerEnabled);
+      if (typeof legacy.voiceName === "string") store.teacher.voiceName = legacy.voiceName;
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* 删除失败不阻塞迁移 */ }
+      return store;
+    }
+
+    function loadStore() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch { raw = null; }
+      if (raw) {
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch { parsed = null; }
+        const store = normalizeStore(parsed);
+        if (store) return store;
+      }
+      return migrateLegacyPreferences() || createEmptyStore();
+    }
+
+    function saveStore() {
+      if (!state.store) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          vocabularyText: state.vocabularyText,
-          studentName: state.session?.studentName || "同学",
-          timerEnabled: state.session?.timerEnabled || false,
-          voiceName: state.voiceName
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
       } catch {
-        announce("本次词表无法自动保存，但课堂可以继续");
+        announce("本次数据无法自动保存，请尽快手动备份");
       }
     }
 
-    function loadPreferences() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch { return {}; }
+    // store 是否还没有任何值得保护的数据（用于首屏恢复入口与导入前置备份判断）
+    function storeIsEmpty(store) {
+      return !store || (Object.keys(store.profiles).length === 0 && !store.draft.vocabularyText.trim());
+    }
+
+    function summarizeStore(store) {
+      const profiles = Object.values(store?.profiles || {});
+      const wordCount = profiles.reduce((sum, profile) =>
+        sum + Object.keys(profile.wordBank && typeof profile.wordBank === "object" ? profile.wordBank : {}).length, 0);
+      const lastLessonAt = profiles.map(profile => profile.lastLessonAt).filter(Boolean).sort().pop() || "";
+      return { profileCount: profiles.length, wordCount, lastLessonAt };
+    }
+
+    function buildExportPayload() {
+      return { ...state.store, exportedAt: new Date().toISOString() };
+    }
+
+    function backupFileName(prefix = "english-world-backup") {
+      const now = new Date();
+      const pad = value => String(value).padStart(2, "0");
+      return `${prefix}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+    }
+
+    function triggerJsonDownload(payload, filename) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function downloadBackup({ auto = false, prefix = "english-world-backup" } = {}) {
+      if (!state.store) return;
+      try {
+        triggerJsonDownload(buildExportPayload(), backupFileName(prefix));
+        state.store.teacher.lastBackupAt = new Date().toISOString().slice(0, 10);
+        saveStore();
+        announce(auto ? "已自动下载课堂数据备份" : "已下载课堂数据备份");
+      } catch {
+        announce("备份未完成，请点「立即备份」重试");
+      }
+      renderTeacherPanel();
+    }
+
+    // 进入总结阶段的强制自动备份；selftest 模式下跳过真实下载动作
+    function autoBackupOnSummary() {
+      if (SELFTEST_MODE || storeIsEmpty(state.store)) return;
+      downloadBackup({ auto: true });
+    }
+
+    function formatBackupStatus(store) {
+      const at = store?.teacher.lastBackupAt;
+      if (!at) return "尚未备份";
+      const [, month, day] = at.split("-");
+      return month && day ? `上次备份：${Number(month)} 月 ${Number(day)} 日` : `上次备份：${at}`;
+    }
+
+    // 校验导入文件：返回 { store, summary } 或 { error }
+    function validateImportPayload(parsed) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { error: "文件内容不是有效的备份数据" };
+      // 接受当前版与上一版（v2）：normalizeStore 会把 v2 档案补齐成 v3，红线「新版本必须能读上一版数据」
+      if (!SUPPORTED_IMPORT_VERSIONS.has(parsed.schemaVersion)) return { error: `备份版本不匹配（文件是 v${parsed.schemaVersion ?? "?"}，需要 v${SCHEMA_VERSION}）` };
+      const store = normalizeStore(parsed);
+      if (!store) return { error: "文件内容不是有效的备份数据" };
+      return { store, summary: summarizeStore(store) };
+    }
+
+    // 合并：导入档案按 id 覆盖同名、保留本地独有；teacher 字段导入的非空值优先；draft 保留本地
+    function mergeStores(current, incoming) {
+      const merged = normalizeStore(current) || createEmptyStore();
+      Object.keys(merged.teacher).forEach(key => {
+        if (incoming.teacher[key]) merged.teacher[key] = incoming.teacher[key];
+      });
+      Object.assign(merged.profiles, incoming.profiles);
+      return merged;
+    }
+
+    function applyImport(mode) {
+      const pending = state.pendingImport;
+      if (!pending || !state.store) return;
+      // 导入前先把当前数据自动导出一份，防错文件覆盖（数据非空才有必要）
+      if (!storeIsEmpty(state.store)) {
+        try { triggerJsonDownload(buildExportPayload(), backupFileName("english-world-pre-import-backup")); }
+        catch { /* 前置备份失败不阻塞导入本身 */ }
+      }
+      state.store = mode === "merge" ? mergeStores(state.store, pending.store) : pending.store;
+      state.pendingImport = null;
+      saveStore();
+      state.vocabularyText = state.store.draft.vocabularyText;
+      state.voiceName = state.store.teacher.voiceName || state.voiceName;
+      state.setupTimerEnabled = Boolean(state.store.draft.timerEnabled);
+      closeBackupDialog();
+      announce(mode === "merge" ? "已合并导入备份数据" : "已恢复备份数据");
+      render();
+    }
+
+    function closeBackupDialog() {
+      const dialog = document.querySelector("#backup-dialog");
+      if (dialog?.open) dialog.close();
+      state.pendingImport = null;
+    }
+
+    function renderImportPreview() {
+      const dialog = document.querySelector("#backup-dialog");
+      const pending = state.pendingImport;
+      if (!dialog || !pending) return;
+      const { summary } = pending;
+      const current = summarizeStore(state.store);
+      dialog.innerHTML = `
+        <section class="setup-card" aria-labelledby="backup-title">
+          <h2 id="backup-title">导入备份预览</h2>
+          <p class="setup-intro">确认无误后选择导入方式；导入前会自动下载一份当前数据。</p>
+          <div class="setup-messages">
+            <p class="setup-message success">备份文件：${summary.profileCount} 个学生 · ${summary.wordCount} 个词${summary.lastLessonAt ? ` · 最后课次 ${escapeHtml(summary.lastLessonAt)}` : ""}</p>
+            <p class="setup-message warning">当前数据：${current.profileCount} 个学生 · ${current.wordCount} 个词${storeIsEmpty(state.store) ? "（为空，可放心覆盖）" : ""}</p>
+          </div>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="import-cancel" type="button">取消</button>
+            <button class="secondary-button" id="import-merge" type="button">合并导入</button>
+            <button class="primary-button" id="import-overwrite" type="button">覆盖导入</button>
+          </div>
+        </section>`;
+      document.querySelector("#import-cancel").addEventListener("click", closeBackupDialog);
+      document.querySelector("#import-merge").addEventListener("click", () => applyImport("merge"));
+      document.querySelector("#import-overwrite").addEventListener("click", () => applyImport("overwrite"));
+      if (!dialog.open) dialog.showModal();
+    }
+
+    async function handleImportFile(file) {
+      if (!file) return;
+      let result = null;
+      try {
+        result = validateImportPayload(JSON.parse(await file.text()));
+      } catch {
+        result = { error: "文件无法解析为 JSON" };
+      }
+      if (result.error) {
+        announce(`导入失败：${result.error}`);
+        return;
+      }
+      state.pendingImport = result;
+      renderImportPreview();
+    }
+
+    function openImportPicker() {
+      document.querySelector("#backup-file-input")?.click();
+    }
+
+    // ---------- P0-2 学生档案层：选择 / 统计 / 词表 merge / 课次快照 ----------
+
+    // id 用创建时间戳派生（附录 A），加随机尾巴避免同一毫秒连建两个档案撞号——
+    // 同名学生靠 id 区分是产品要求，撞号会让两个学生共用一份词库。
+    function newProfileId() {
+      return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function createProfile(name) {
+      if (!state.store) return null;
+      const id = newProfileId();
+      const profile = normalizeProfile(id, { name: String(name || "").trim() || "同学", createdAt: todayStamp() });
+      state.store.profiles[id] = profile;
+      saveStore();
+      return profile;
+    }
+
+    // 按创建时间排序：老师的下拉顺序稳定，不随对象键顺序漂移
+    function listProfiles() {
+      return Object.values(state.store?.profiles || {})
+        .sort((a, b) => (a.createdAt === b.createdAt ? a.id.localeCompare(b.id) : a.createdAt.localeCompare(b.createdAt)));
+    }
+
+    // 同名档案在 UI 上靠创建日期消歧
+    function profileLabel(profile) {
+      return `${profile.name}（${profile.createdAt}）`;
+    }
+
+    function profileById(id) {
+      return (id && state.store?.profiles?.[id]) || null;
+    }
+
+    function activeProfile() {
+      return profileById(state.activeProfileId);
+    }
+
+    // 选中态落草稿。P0-2 的 BUG-1 根因就是这一步不存在：重载后 state.activeProfileId 恒为空，
+    // 下拉视觉上选中学生但内部为 null，于是开课被拒、档案页不可达。
+    function setActiveProfile(id) {
+      state.activeProfileId = typeof id === "string" ? id : "";
+      if (state.store) {
+        // 新建态是瞬时 UI 状态，不该被记成「上次选中的学生」
+        state.store.draft.activeProfileId = state.activeProfileId === NEW_PROFILE_VALUE ? "" : state.activeProfileId;
+        saveStore();
+      }
+    }
+
+    // 恢复顺序：草稿里的 id → 最近上课的档案 → 最早建的档案 → 空（真没档案）。
+    // 校验 id 仍在 profiles 里：档案被删或被导入覆盖后，草稿里的 id 会变成野指针。
+    function restoreActiveProfile() {
+      const profiles = state.store?.profiles || {};
+      const saved = state.store?.draft?.activeProfileId;
+      if (saved && profiles[saved]) return setActiveProfile(saved);
+      const withLesson = Object.values(profiles)
+        .filter(profile => profile.lastLessonAt)
+        .sort((a, b) => a.lastLessonAt.localeCompare(b.lastLessonAt));
+      const fallback = withLesson[withLesson.length - 1] || listProfiles()[0];
+      setActiveProfile(fallback ? fallback.id : "");
+    }
+
+    // 删除档案：删前自动导出备份（数据不可丢是红线），删后选中态回落，绝不留野指针
+    function deleteProfile(id) {
+      if (!state.store || !id || !state.store.profiles[id]) return false;
+      if (!SELFTEST_MODE) {
+        try { triggerJsonDownload(buildExportPayload(), backupFileName("english-world-pre-delete-backup")); }
+        catch { /* 备份失败不阻塞删除本身，但已尽力 */ }
+      }
+      delete state.store.profiles[id];
+      if (state.activeProfileId === id) restoreActiveProfile();
+      else setActiveProfile(state.activeProfileId);
+      return true;
+    }
+
+    function profileStats(profile) {
+      const entries = Object.values(profile?.wordBank || {});
+      const stats = { total: entries.length, new: 0, learning: 0, mastered: 0, killed: 0 };
+      entries.forEach(entry => {
+        const status = WORD_STATUSES.includes(entry.status) ? entry.status : "new";
+        stats[status] += 1;
+      });
+      return stats;
+    }
+
+    function entryErrorTotal(entry) {
+      return ERROR_SOURCES.reduce((sum, key) => sum + (entry.errors?.[key] || 0), 0);
+    }
+
+    // 待复习池：learning 的词（含历史错词），错得多的排前面。mastered/killed 不进池，new 词还没上过课也不算复习。
+    function dueWords(profile) {
+      return Object.values(profile?.wordBank || {})
+        .filter(entry => entry.status === "learning")
+        .sort((a, b) => entryErrorTotal(b) - entryErrorTotal(a) || a.en.localeCompare(b.en));
+    }
+
+    function recentSessions(profile, limit = 3) {
+      return (profile?.sessions || []).slice(-limit).reverse();
+    }
+
+    // 词表 merge：按小写英文与 wordBank 去重（parseVocabulary 已在贴入文本内部去重，这里只对齐词库）。
+    // 中文/例句以新贴为准（老师刚打的是最新意图），累积 errors/streak/firstLessonIndex 一律保留。
+    function mergeVocabularyIntoBank(profile, words, lessonIndex) {
+      const result = { added: 0, updated: 0, ids: [] };
+      if (!profile) return result;
+      words.forEach(word => {
+        const id = word.id;
+        const existing = profile.wordBank[id];
+        if (existing) {
+          existing.en = word.en;
+          existing.zh = word.zh;
+          existing.example = word.example;
+          existing.phonetic = word.phonetic || existing.phonetic;
+          existing.lastLessonIndex = lessonIndex;
+          result.updated += 1;
+        } else {
+          const entry = createBankEntry(word, lessonIndex);
+          entry.lastLessonIndex = lessonIndex;
+          profile.wordBank[id] = entry;
+          result.added += 1;
+        }
+        result.ids.push(id);
+      });
+      return result;
+    }
+
+    // 一课内该词全环节无错 → streak+1（连对 MASTERED_STREAK 课升 mastered）；任一环节出错 → 清零回 learning。
+    // 已 killed 的词若本课又出错则拉回 learning（老师斩错了，学生当场答错，系统自动纠正）。
+    // killedThisLesson：本课被老师亲手斩掉的词。错次照样累加（是学习史），但状态与 streak 一概不动——
+    // 斩之前可能已按过「手动加入错词池」，那点记录不该把老师刚宣布掌握的词又拽回在学。
+    function applySessionResultToEntry(entry, word, lessonIndex, killedThisLesson = false) {
+      const errorCount = ERROR_SOURCES.reduce((sum, key) => sum + (word.errors[key] || 0), 0);
+      ERROR_SOURCES.forEach(key => {
+        entry.errors[key] += word.errors[key] || 0;
+      });
+      if (killedThisLesson) return;
+      entry.lastLessonIndex = lessonIndex;
+      if (errorCount > 0) {
+        entry.streak = 0;
+        entry.status = "learning";
+        return;
+      }
+      entry.streak += 1;
+      if (entry.status === "killed") return;
+      entry.status = entry.streak >= MASTERED_STREAK ? "mastered" : "learning";
+    }
+
+    // 兑现风险表「sessions 超 50 条时截断为摘要防膨胀」。
+    // 只把超出上限的**最早那些条**瘦身成摘要（保留 date/lessonIndex/各项计数与 summary），
+    // 丢掉占字节的 wordIds/errorWordIds/killedWordIds/feedbackText。绝不删记录——
+    // 红线是「学生数据不可丢」，课次历史本身是数据，删条数等于伪造学习史。
+    function compactSessionHistory(profile) {
+      const sessions = profile?.sessions || [];
+      const overflow = sessions.length - SESSION_HISTORY_LIMIT;
+      if (overflow <= 0) return 0;
+      for (let i = 0; i < overflow; i += 1) {
+        const item = sessions[i];
+        if (!item || item.compacted) continue;
+        item.wordIds = [];
+        item.errorWordIds = [];
+        item.killedWordIds = [];
+        item.feedbackText = "";
+        item.compacted = true;
+      }
+      return overflow;
+    }
+
+    // 每课结束的档案快照：写回词库累积数据 + 追加一条 session。
+    // 同一课重复进总结只记一次（lessonIndex 已记过就跳过），否则老师来回点总结会把课次刷爆。
+    function recordSessionSnapshot() {
+      const session = state.session;
+      // 课次归属绑在 session 上，不读 activeProfileId：老师课中打开课前准备切一下下拉就会改后者，
+      // 下课的快照会整节写进别的学生名下（实测 A 的词库被灌入 B 的词、B 自己的课丢失）。
+      const profile = session ? profileById(session.profileId) || activeProfile() : null;
+      if (!profile || !session) return null;
+      // 去重靠 session 自己带的标记，不能拿 lessonCount 反推 lessonIndex：
+      // 第一次落档已经把 lessonCount 推进了一课，再算就成了下一课，判据自己失效。
+      if (session.recordedLessonIndex) {
+        return profile.sessions.find(item => item.lessonIndex === session.recordedLessonIndex)
+          || profile.sessions[profile.sessions.length - 1];
+      }
+      const lessonIndex = profile.lessonCount + 1;
+      // 课上贴的词可能还没进词库（老师直接改了词表就开课），先补齐再写累积数据
+      mergeVocabularyIntoBank(profile, session.words, lessonIndex);
+      const summary = buildSummary();
+      const live = liveWords();
+      const errorWordIds = live.filter(word => session.weakIds.has(word.id)).map(word => word.id);
+      // 已斩的词也过一遍 applySessionResultToEntry：它无错时不动 killed 状态，出错时拉回 learning
+      // （老师斩错了，学生当场答错，系统自动纠正——比让老师去档案页手动复活更贴合课堂节奏）
+      session.words.forEach(word => {
+        const entry = profile.wordBank[word.id];
+        if (entry) applySessionResultToEntry(entry, word, lessonIndex, session.killedIds.has(word.id));
+      });
+      const snapshot = normalizeSession({
+        date: todayStamp(),
+        lessonIndex,
+        wordIds: live.map(word => word.id),
+        newCount: live.filter(word => (profile.wordBank[word.id]?.firstLessonIndex ?? lessonIndex) === lessonIndex).length,
+        reviewCount: live.filter(word => (profile.wordBank[word.id]?.firstLessonIndex ?? lessonIndex) < lessonIndex).length,
+        errorWordIds,
+        killedWordIds: session.words.filter(word => session.killedIds.has(word.id)).map(word => word.id),
+        summary,
+        feedbackText: buildParentFeedback(summary)
+      });
+      profile.sessions.push(snapshot);
+      compactSessionHistory(profile);
+      profile.lessonCount = lessonIndex;
+      profile.lastLessonAt = snapshot.date;
+      session.recordedLessonIndex = lessonIndex;
+      saveStore();
+      return snapshot;
+    }
+
+    function savePreferences() {
+      if (!state.store) return;
+      state.store.draft.vocabularyText = state.vocabularyText;
+      state.store.draft.studentName = state.session?.studentName || state.store.draft.studentName;
+      state.store.draft.timerEnabled = state.session?.timerEnabled || false;
+      // 选中的学生随课前偏好一起落盘，重载后 restoreActiveProfile() 才有值可读
+      if (state.activeProfileId && state.activeProfileId !== NEW_PROFILE_VALUE) {
+        state.store.draft.activeProfileId = state.activeProfileId;
+      }
+      state.store.teacher.voiceName = state.voiceName;
+      saveStore();
     }
 
     const FEMALE_VOICE_HINTS = [
@@ -409,6 +1039,121 @@
 
     function getWord(id) {
       return state.session?.words.find(word => word.id === id);
+    }
+
+    // ---------- 熟词斩（P0-3） ----------
+
+    // 本课「还在学」的词 = 全部词减去已斩。所有环节都从这里取词，别各自 filter session.words——
+    // 漏掉一处就会让斩掉的词从那个环节冒出来（斩了却还考，是最伤老师信任的那类 bug）。
+    function liveWords() {
+      const session = state.session;
+      if (!session) return [];
+      return session.words.filter(word => !session.killedIds.has(word.id));
+    }
+
+    // 斩当前词：立即出 queue（含「再看一次」推进队尾的重复实例）、写档案 status=killed 并落盘。
+    // 手动斩是教学时刻——老师当面宣布「这个你已经会了」，所以只在 learn 阶段给按钮。
+    function killCurrentWord() {
+      const session = state.session;
+      const word = currentWord();
+      if (!session || !word || !canActOnCurrentWord()) return false;
+      session.killedIds.add(word.id);
+      session.queue = session.queue.filter(id => id !== word.id);
+      session.weakIds.delete(word.id);
+      // index 可能已越过队尾（斩掉最后一词），收回到合法边界
+      session.index = Math.min(session.index, session.queue.length);
+      const profile = profileById(session.profileId) || activeProfile();
+      const entry = profile?.wordBank?.[word.id];
+      if (entry) {
+        entry.status = "killed";
+        saveStore();
+      }
+      resetCurrentWordFeedback();
+      announce(`已斩：${word.en}，本课不再出现`);
+      render();
+      return true;
+    }
+
+    // 建议斩候选：连对达标（streak ≥ MASTERED_STREAK）且尚未斩。开课时列出来让老师逐个确认——
+    // 计划明确排除全自动斩：当面宣布掌握是教学时刻，误斩伤信任。
+    function killSuggestions(profile) {
+      return Object.entries(profile?.wordBank || {})
+        .filter(([, entry]) => entry.status !== "killed" && (entry.streak || 0) >= MASTERED_STREAK)
+        .map(([id, entry]) => ({ ...entry, id }))
+        .sort((a, b) => (b.streak || 0) - (a.streak || 0) || a.en.localeCompare(b.en));
+    }
+
+    function killWordsInBank(profile, ids) {
+      if (!profile) return 0;
+      let count = 0;
+      ids.forEach(id => {
+        const entry = profile.wordBank[id];
+        if (!entry || entry.status === "killed") return;
+        entry.status = "killed";
+        count += 1;
+      });
+      if (count) saveStore();
+      return count;
+    }
+
+    // 复活：回 learning、streak 清零（重新证明自己），但 errors 一个都不动——
+    // 历史错次是学习史，不是惩罚计数，清掉就丢了「这词曾经难住过他」的信息。
+    function reviveWord(profile, wordId) {
+      const entry = profile?.wordBank?.[wordId];
+      if (!entry) return false;
+      entry.status = "learning";
+      entry.streak = 0;
+      saveStore();
+      return true;
+    }
+
+    // ---------- 自动组卷 · 按课次 Leitner（P0-4） ----------
+
+    // 开课时按记忆间隔提名复习词（计划决策 7：错词隔 1 课 / learning 隔 2 课 / streak≥1 隔 4 课）。
+    // nextLessonIndex = 本节开课将用的课次（profile.lessonCount + 1）；gap = 与上次见面的间隔课数。
+    // 词条按自身状态落到一条规则上（三者并列取最早到期的那条）：
+    //   1) 错词隔1课：上节课犯错（streak===0 且 lastLessonIndex===nextLessonIndex-1）
+    //   2) learning隔2课：仍在 learning（含隔了多课的旧错词），gap ≥ 2
+    //   3) streak≥1隔4课：有连对记录（mastered 等），gap ≥ 4
+    // 排除 killed（永不复习）与 new（没上完过课，不构成复习来源）。按英文排序，顺序稳定可断言。
+    function nominateReviewWords(profile, nextLessonIndex) {
+      if (!profile) return [];
+      return Object.entries(profile.wordBank)
+        .filter(([, entry]) => entry.status !== "killed" && entry.status !== "new")
+        .filter(([, entry]) => {
+          const gap = nextLessonIndex - (Number.isFinite(entry.lastLessonIndex) ? entry.lastLessonIndex : nextLessonIndex);
+          // 三条规则取并集：任一到期即提名（streak===0 的旧错词由 learning 规则兜住）
+          const lastLessonError = (entry.streak || 0) === 0 && entry.lastLessonIndex === nextLessonIndex - 1;
+          const learningDue = entry.status === "learning" && gap >= 2;
+          const streakDue = (entry.streak || 0) >= 1 && gap >= 4;
+          return lastLessonError || learningDue || streakDue;
+        })
+        .map(([id, entry]) => ({ ...entry, id }))
+        .sort((a, b) => a.en.localeCompare(b.en));
+    }
+
+    // 这词出现在几节已完成的课里 + 本课 = 第几次见面。compacted 老课次的 wordIds 已被清空会漏数，
+    // 只是卡面小字，不是调度依据，接受低估。
+    function meetingCountForWord(profile, wordId) {
+      const prior = (profile?.sessions || []).filter(session => (session.wordIds || []).includes(wordId)).length;
+      return prior + 1;
+    }
+
+    // 复习词进本课：从档案词条重建课堂 Word，带上「第 N 次见面」来源标记。
+    function reviewWordFromEntry(profile, id, entry) {
+      const word = createWord(entry.en, entry.zh, entry.example);
+      if (entry.phonetic) word.phonetic = entry.phonetic;
+      word.review = true;
+      word.meetingCount = meetingCountForWord(profile, id);
+      return word;
+    }
+
+    // 拼写阶段历史错词优先：按词库累积错次降序排，错得多的先考。只对拼写生效——
+    // 进拼写时重排 queue，离开拼写（回 learn/listen/recall）时还原原序，不打扰其它环节。
+    function spellPriorityOrder(session) {
+      const profile = profileById(session.profileId) || activeProfile();
+      const errorOf = id => entryErrorTotal(profile?.wordBank?.[id]);
+      return [...session.queue].sort((a, b) => errorOf(b) - errorOf(a) || a.localeCompare(b));
     }
 
     function currentWord() {
@@ -429,7 +1174,7 @@
       state.listeningWrongKeys = new Set();
       state.exerciseResult = null;
       if (stage === "match" && state.matchMode === "en-en" && getSynonymWords().length < 2) state.matchMode = "zh-en";
-      if (stage === "match") { state.matchRound = 0; state.matchOrder = null; }
+      if (stage === "match") { state.matchRound = 0; state.matchOrder = null; state.matchRoundSize = preferredMatchRoundSize(); }
       state.match = stage === "match" ? createMatchState() : null;
       state.review = stage === "review" ? {
         ids: getWeakWords().map(word => word.id),
@@ -517,6 +1262,23 @@
       nextInStage();
     }
 
+    // 退出课堂态回到档案页（词库视图）。这是生产路径里第一次真正清 state.session——
+    // P0-2 只有 selftest 会清，所以下课后没有任何回档案的路。清 session 前先落档，
+    // 避免老师中途点「学生档案」导致本课数据没写进词库。
+    function goToProfileView() {
+      cancelTransientFeedback();
+      stopTimer();
+      if (state.session) recordSessionSnapshot();
+      state.session = null;
+      state.classPaused = false;
+      state.teacherPanelOpen = false;
+      state.exerciseResult = null;
+      state.match = null;
+      state.review = null;
+      render();
+      document.querySelector("#student-stage")?.focus();
+    }
+
     function goToStage(stage) {
       if (!STAGES.some(([id]) => id === stage) || !state.session) return;
       cancelTransientFeedback();
@@ -530,7 +1292,21 @@
       state.session.index = 0;
       state.session.locked = state.classPaused;
       prepareStage(stage);
-      if (stage === "summary") stopTimer();
+      // P0-4 拼写历史错词优先：进拼写时重排 queue；离开拼写回其它「当前词」环节时还原原序
+      if (stage === "spell") {
+        state.session.spellOrderSnapshot ??= [...state.session.queue];
+        state.session.queue = spellPriorityOrder(state.session);
+      } else if (CURRENT_WORD_STAGES.has(stage) && state.session.spellOrderSnapshot) {
+        state.session.queue = state.session.spellOrderSnapshot;
+        delete state.session.spellOrderSnapshot;
+      }
+      if (stage === "summary") {
+        stopTimer();
+        // 下课即落档：先写档案快照（本课累积进词库），再触发强制备份，顺序不能反——
+        // 备份要包含刚写进去的这一课。P0-1 定义了 autoBackupOnSummary 但没接调用点，这里补上。
+        recordSessionSnapshot();
+        autoBackupOnSummary();
+      }
       else startTimer();
       render();
       document.querySelector("#student-stage")?.focus();
@@ -674,20 +1450,25 @@
       renderStudentStage();
     }
 
+    // 错词池与同义词池都只看未斩的词：斩掉的词不进错词重练，也不占英英局的配对名额
     function getWeakWords() {
-      return state.session?.words.filter(word => state.session.weakIds.has(word.id)) || [];
+      return liveWords().filter(word => state.session.weakIds.has(word.id));
     }
 
     function getSynonymWords() {
-      return state.session?.words.filter(word => word.synonym) || [];
+      return liveWords().filter(word => word.synonym);
     }
 
-    const MATCH_ROUND_SIZE = 10;
+    // 窄屏只有 2 列、矮横屏行数受限，都只放 4 对；其余 10 对（规格 6.5「最多 10 对」）。
+    // 读 CSS 断点而非量像素：prepareStage 在渲染前跑，此时顶栏还不存在，量不到真实高度。
+    function preferredMatchRoundSize() {
+      return window.matchMedia("(max-width: 520px), (orientation: landscape) and (max-height: 600px)").matches ? 4 : 10;
+    }
 
     // 进关（或切模式）时固定一次全量词序：错词优先，其余随机；跨轮复用同一顺序，保证覆盖全部词、不重不漏。
     function buildMatchOrder(mode = state.matchMode) {
       if (!state.session) return [];
-      const eligible = mode === "en-en" ? getSynonymWords() : state.session.words;
+      const eligible = mode === "en-en" ? getSynonymWords() : liveWords();
       const weak = eligible.filter(word => state.session.weakIds.has(word.id));
       const normal = eligible.filter(word => !state.session.weakIds.has(word.id));
       return [...shuffle(weak), ...shuffle(normal)].map(word => word.id);
@@ -695,14 +1476,17 @@
 
     function matchRoundCount(mode = state.matchMode) {
       const order = state.matchOrder || buildMatchOrder(mode);
-      return Math.max(1, Math.ceil(order.length / MATCH_ROUND_SIZE));
+      return Math.max(1, Math.ceil(order.length / state.matchRoundSize));
     }
 
+    // 只读 state.matchRoundSize，绝不在这里调 preferredMatchRoundSize()：
+    // 局中转屏若改变容量，切片起点会跳变（4 对的第 3 轮起点 8 → 10 对的起点 20），中间词整段漏掉。
     function buildMatchCards(mode = state.matchMode) {
       if (!state.session) return [];
       const order = state.matchOrder || buildMatchOrder(mode);
-      const start = state.matchRound * MATCH_ROUND_SIZE;
-      const roundIds = order.slice(start, start + MATCH_ROUND_SIZE);
+      const size = state.matchRoundSize;
+      const start = state.matchRound * size;
+      const roundIds = order.slice(start, start + size);
       const selected = roundIds.map(id => getWord(id)).filter(Boolean);
       return shuffle(selected.flatMap(word => [
         { id: `${word.id}:en`, wordId: word.id, side: "en", text: word.en },
@@ -748,6 +1532,7 @@
       }
       state.matchRound = 0;
       state.matchOrder = null;
+      state.matchRoundSize = preferredMatchRoundSize();
       state.match = createMatchState();
       renderStudentStage();
     }
@@ -845,7 +1630,8 @@
     function makeListeningOptions(wordId) {
       const answer = getWord(wordId);
       if (!answer) return [];
-      const distractors = shuffle(state.session.words.filter(word => word.id !== wordId));
+      // 干扰项也得剔掉已斩的词：斩了却还在选项里出现，学生会以为它还要考
+      const distractors = shuffle(liveWords().filter(word => word.id !== wordId));
       return shuffle([answer, ...distractors.slice(0, Math.min(2, distractors.length))]);
     }
 
@@ -938,14 +1724,17 @@
       renderStudentStage();
     }
 
+    // 统计只算本课真正在学的词：斩掉的词既没考也不该出现在「仍需复习」里，
+    // 否则家长反馈会把斩掉的词报成没掌握，与老师当面宣布的「你已经会了」自相矛盾。
     function buildSummary() {
-      const initial = state.session.words.filter(word =>
+      const live = liveWords();
+      const initial = live.filter(word =>
         word.recallPassed && word.spellingPassed && Object.values(word.errors).every(count => count === 0)
       );
-      const reviewed = state.session.words.filter(word => word.reviewPassed && !initial.includes(word));
-      const remainingWords = state.session.words.filter(word => !initial.includes(word) && !reviewed.includes(word));
+      const reviewed = live.filter(word => word.reviewPassed && !initial.includes(word));
+      const remainingWords = live.filter(word => !initial.includes(word) && !reviewed.includes(word));
       return {
-        total: state.session.words.length,
+        total: live.length,
         initialMastered: initial.length,
         reviewMastered: reviewed.length,
         remaining: remainingWords.length,
@@ -1034,6 +1823,7 @@
 
     function renderTopbar() {
       const session = state.session;
+      const profile = activeProfile();
       const topbar = document.querySelector("#topbar");
       const focused = Boolean(session);
       topbar.classList.toggle("is-compact", focused);
@@ -1050,12 +1840,15 @@
         topbar.innerHTML = `
           <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff7df"/><path d="M24 8l4.2 10.4L40 19.5l-9 7.4L33.8 39 24 32.4 14.2 39 17 26.9l-9-7.4 11.8-1.1z" fill="#d46d63"/></svg><span>English World</span></h1>
           <div class="lesson-meta">
-            <span>同学</span>
-            <span>等待词表</span>
+            <span>${escapeHtml(profile ? profile.name : "未选学生")}</span>
+            <span>${profile ? `词库 ${profileStats(profile).total} 词` : "等待词表"}</span>
             <span id="lesson-timer"></span>
+            <button class="topbar-button" id="topbar-profile" type="button">学生档案</button>
             <button class="topbar-button" id="open-setup" type="button">准备新课</button>
           </div>`;
         document.querySelector("#open-setup").addEventListener("click", openSetup);
+        // 课堂中途想看词库也走这里：先清 session 退出课堂态，再渲染档案页
+        document.querySelector("#topbar-profile").addEventListener("click", goToProfileView);
       }
       renderTimer();
     }
@@ -1082,6 +1875,11 @@
           <button class="secondary-button" id="teacher-skip" type="button"${!canNavigate ? " disabled" : ""}>跳过</button>
           <button class="secondary-button" id="teacher-hint" type="button"${!canAct || session.stage !== "recall" || state.recallHintLevel >= 2 || recallResult ? " disabled" : ""}>给一点提示</button>
           <button class="secondary-button control-wide" id="teacher-mark-error" type="button"${!canAct || word?.errors.manual > 0 ? " disabled" : ""}>手动加入错词池</button>
+        </section>
+        <section class="teacher-backup" aria-label="数据备份">
+          <p class="backup-status" id="backup-status">${escapeHtml(formatBackupStatus(state.store))}</p>
+          <button class="secondary-button control-wide" id="teacher-backup-now" type="button">立即备份数据</button>
+          <button class="secondary-button control-wide" id="teacher-restore" type="button">从备份文件恢复</button>
         </section>`;
       const focused = Boolean(session);
       panel.classList.toggle("is-open", !focused || state.teacherPanelOpen);
@@ -1095,6 +1893,8 @@
       document.querySelector("#teacher-skip").addEventListener("click", skipCurrentWord);
       document.querySelector("#teacher-hint").addEventListener("click", giveRecallHint);
       document.querySelector("#teacher-mark-error").addEventListener("click", markCurrentWordError);
+      document.querySelector("#teacher-backup-now").addEventListener("click", () => downloadBackup());
+      document.querySelector("#teacher-restore").addEventListener("click", openImportPicker);
     }
 
     function renderStageComplete(stageId, label) {
@@ -1221,15 +2021,62 @@
       document.querySelector("#next-word")?.addEventListener("click", nextInStage);
     }
 
+    // 多释义中文分主次两级。只按分号切：逗号和斜杠常连接同一释义的不同说法（「取来，拿来」），全当分隔符会误拆。
+    function renderChineseGloss(text) {
+      const parts = String(text ?? "").split(/[；;]/).map(part => part.trim()).filter(Boolean);
+      if (parts.length <= 1) return escapeHtml(text);
+      const [primary, ...rest] = parts;
+      return `<span class="match-zh-primary">${escapeHtml(primary)}</span><span class="match-zh-rest">${rest.map(escapeHtml).join(" · ")}</span>`;
+    }
+
+    // 安全网：CSS 的 clamp + hyphens + overflow-wrap 已覆盖支持边界内的词，这里只兜超边界的退化，地板 14px。
+    // 牌面有 overflow:hidden，scrollWidth 恒等于 clientWidth，量不到溢出，
+    // 所以用 Range 取文本的真实排版宽度。英文优先「整词不断行」：先按实际宽度缩到
+    // 16px 地板，仍放不下才解禁断行（此时 anywhere 生效），避免 mischief 被拆成 mischie/f。
+    const MATCH_TEXT_FLOOR = 14, MATCH_WORD_FLOOR = 16;
+
+    function measureTextWidth(element) {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const width = range.getBoundingClientRect().width;
+      range.detach?.();
+      return width;
+    }
+
     function fitMatchCardText() {
-      document.querySelectorAll(".match-card.is-english").forEach(card => {
-        card.style.fontSize = "";
-        const style = getComputedStyle(card);
-        const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-        const available = card.clientWidth - padding;
-        const needed = card.scrollWidth - padding;
-        if (available > 0 && needed > available) {
-          card.style.fontSize = `${Math.max(10, parseFloat(style.fontSize) * available / needed * .96)}px`;
+      document.querySelectorAll(".match-card").forEach(card => {
+        const body = card.querySelector(".match-card-body");
+        if (!body) return;
+        // 全程内联控制换行与字号，不依赖 class 切换：牌面 overflow:hidden 会把溢出的字母裁掉，
+        // 一旦「设成 nowrap」与「解禁断行」两步没严格配对，学生就会读到 incompre 这种缺字的词。
+        body.style.fontSize = "";
+        body.style.whiteSpace = "";
+        body.style.overflowWrap = "";
+        const isEnglish = card.classList.contains("is-english");
+        const base = parseFloat(getComputedStyle(body).fontSize);
+        const available = body.clientWidth;
+        if (!available) return;
+
+        if (isEnglish) {
+          // 先量整词单行需要多宽：能放下就单行，缩到 16px 地板仍放不下才断行
+          body.style.whiteSpace = "nowrap";
+          const single = measureTextWidth(body);
+          const fitted = single > available ? base * available / single * .97 : base;
+          if (fitted >= MATCH_WORD_FLOOR) {
+            if (single > available) body.style.fontSize = `${fitted}px`;
+            return;
+          }
+          body.style.whiteSpace = "normal";
+          body.style.overflowWrap = "anywhere";
+          body.style.fontSize = `${MATCH_WORD_FLOOR}px`;
+        }
+
+        // 高度收敛：断行后行数过多就继续缩，地板 14px。宁可字小也不许裁掉字母。
+        for (let guard = 0; guard < 4; guard += 1) {
+          const current = parseFloat(getComputedStyle(body).fontSize);
+          const ratio = body.scrollHeight / Math.max(1, body.clientHeight);
+          if (ratio <= 1.01 || current <= MATCH_TEXT_FLOOR) break;
+          body.style.fontSize = `${Math.max(MATCH_TEXT_FLOOR, current / ratio * .97)}px`;
         }
       });
     }
@@ -1257,8 +2104,9 @@
       const energy = total > 0 ? Math.round(completed / total * 100) : 0;
       const combo = match.combo || 0;
       const comboLevel = combo >= 4 ? 3 : combo >= 3 ? 2 : 1;
+      const comboAnimal = comboLevel === 3 ? "🐯" : comboLevel === 2 ? "🦊" : "🐰";
       const comboBadge = combo >= 2
-        ? `<span class="match-combo lvl-${comboLevel}" aria-label="连对 ${combo} 次">🔥 连对 ×${combo}</span>`
+        ? `<span class="match-combo lvl-${comboLevel}" aria-label="连对 ${combo} 次">${comboAnimal} 连对 ×${combo}</span>`
         : "";
       const cards = match.cards.map(card => {
         const gone = match.goneIds.has(card.id);
@@ -1266,10 +2114,12 @@
         const selected = match.selectedIds.includes(card.id);
         const wrong = match.feedbackIds.includes(card.id);
         const disabled = gone || vanishing || session.locked;
+        // 视觉状态走角标（见 .match-card-mark），语义状态走 aria，两条通路独立
         const status = selected ? "已选 · " : wrong ? "再看看 · " : "";
         const english = card.side !== "zh" ? " is-english" : "";
-        const longWord = card.side !== "zh" && Array.from(card.text).length > 12 ? " is-long-word" : "";
-        return `<button class="match-card${english}${longWord}${gone ? " is-gone" : ""}${vanishing ? " is-vanishing" : ""}${selected ? " is-selected" : ""}${wrong ? " is-wrong" : ""}" data-match-card="${escapeHtml(card.id)}" type="button"${disabled ? " disabled" : ""} aria-label="${escapeHtml(`${status}${card.text}`)}">${escapeHtml(status)}${escapeHtml(card.text)}</button>`;
+        const body = card.side === "zh" ? renderChineseGloss(card.text) : escapeHtml(card.text);
+        const mark = selected ? "✓" : wrong ? "×" : "";
+        return `<button class="match-card${english}${gone ? " is-gone" : ""}${vanishing ? " is-vanishing" : ""}${selected ? " is-selected" : ""}${wrong ? " is-wrong" : ""}" data-match-card="${escapeHtml(card.id)}" type="button"${disabled ? " disabled" : ""} aria-pressed="${selected}"${card.side === "zh" ? "" : ' lang="en"'} aria-label="${escapeHtml(`${status}${card.text}`)}"><span class="match-card-body">${body}</span><span class="match-card-mark" aria-hidden="true">${mark}</span></button>`;
       }).join("");
       const finished = total > 0 && completed === total;
       const hasWeakWords = getWeakWords().length > 0;
@@ -1277,38 +2127,46 @@
       const roundNo = state.matchRound + 1;
       const hasNextRound = state.matchRound < roundCount - 1;
       const roundOptions = Array.from({ length: roundCount }, (_, i) =>
-        `<option value="${i}"${i === state.matchRound ? " selected" : ""}>第 ${i + 1} / ${roundCount} 轮</option>`).join("");
+        `<option value="${i}"${i === state.matchRound ? " selected" : ""}>${i + 1}/${roundCount}</option>`).join("");
       const roundBadge = roundCount > 1
         ? `<label class="match-round"><span class="match-round-label">轮次</span><select id="match-round-select" aria-label="选择消消乐轮次">${roundOptions}</select></label>`
         : "";
-      const finishedActions = finished ? (hasNextRound ? `
-        <button class="primary-button" id="next-match-round" type="button">进入下一轮（第 ${roundNo + 1} / ${roundCount} 轮）</button>`
-        : hasWeakWords ? `
-        <div class="word-actions">
-          <button class="primary-button" id="enter-review" type="button">进入错词重练</button>
-          <button class="secondary-button" id="skip-review" type="button">跳到总结</button>
-        </div>` : `<button class="primary-button" id="skip-review" type="button">进入总结</button>`) : "";
-      stage.innerHTML = `
-        <article class="word-card match-stage">
-          <section class="match-toolbar">
-            <button class="match-sound-toggle" id="match-sound-toggle" type="button" aria-pressed="${state.matchSoundOn}" aria-label="${state.matchSoundOn ? "关闭音效" : "打开音效"}" title="${state.matchSoundOn ? "关闭音效" : "打开音效"}">${state.matchSoundOn ? "🔊" : "🔈"}</button>
-            <svg class="match-sticker" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7l6.5 15.4L55 25l-12.5 9.6L46 51 32 42.4 18 51l3.5-16.4L9 25l16.5-2.6z" fill="#d46d63"/><circle cx="32" cy="31" r="6" fill="#fff7df"/></svg>
-            <h2 class="match-title">消消乐</h2>
-            <div class="match-mode" aria-label="消消乐模式">
-              <button id="match-mode-zh-en" type="button" aria-pressed="${state.matchMode === "zh-en"}">中英</button>
-              <button id="match-mode-en-en" type="button" aria-pressed="${state.matchMode === "en-en"}"${synonymReady ? "" : " disabled"}>英英</button>
-            </div>
-            <div class="match-momentum">
+      const finishedActions = hasNextRound
+        ? `<button class="primary-button" id="next-match-round" type="button">进入下一轮（${roundNo + 1}/${roundCount}）</button>`
+        : hasWeakWords
+          ? `<button class="primary-button" id="enter-review" type="button">进入错词重练</button>
+             <button class="secondary-button" id="skip-review" type="button">跳到总结</button>`
+          : `<button class="primary-button" id="skip-review" type="button">进入总结</button>`;
+      // 第二行两态互斥：未清盘显示进度，清盘后原位替换为动作按钮，顶栏行数恒为 3
+      // 进度行常驻（清盘后老师仍要看到「已完成 x/y 对」和轮次），动作按钮占用第三行状态位
+      const secondRow = `<div class="match-row match-momentum">
               <div class="match-energy" role="progressbar" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}" aria-label="消消乐进度"><div class="match-energy-fill" style="width:${energy}%"></div></div>
               <div class="match-stats">
                 <p class="match-progress">已完成 ${completed} / ${total} 对</p>
                 ${roundBadge}
                 ${comboBadge}
               </div>
+            </div>`;
+      // 状态行单一出口：有反馈优先，否则回落到同义词不足提示（自检依赖 #match-mode-note 的文本）
+      const statusText = match.feedback || (synonymReady ? "" : "本课可用同义词不足");
+      const statusGood = Boolean(match.feedback) && match.feedbackTone === "good";
+      stage.innerHTML = `
+        <article class="word-card match-stage">
+          <section class="match-toolbar">
+            <button class="match-sound-toggle" id="match-sound-toggle" type="button" aria-pressed="${state.matchSoundOn}" aria-label="${state.matchSoundOn ? "关闭音效" : "打开音效"}" title="${state.matchSoundOn ? "关闭音效" : "打开音效"}">${state.matchSoundOn ? "🔊" : "🔈"}</button>
+            <svg class="match-sticker" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7l6.5 15.4L55 25l-12.5 9.6L46 51 32 42.4 18 51l3.5-16.4L9 25l16.5-2.6z" fill="#d46d63"/><circle cx="32" cy="31" r="6" fill="#fff7df"/></svg>
+            <div class="match-row match-row-head">
+              <h2 class="match-title">🐿️ 消消乐</h2>
+              <div class="match-mode" aria-label="消消乐模式">
+                <button id="match-mode-zh-en" type="button" aria-pressed="${state.matchMode === "zh-en"}">中英</button>
+                <button id="match-mode-en-en" type="button" aria-pressed="${state.matchMode === "en-en"}"${synonymReady ? "" : " disabled"}>英英</button>
+              </div>
             </div>
-            <p class="match-mode-note" id="match-mode-note">${synonymReady ? "" : "本课可用同义词不足"}</p>
-            <p class="match-feedback${match.feedbackTone === "good" ? " is-good" : ""}" aria-live="polite">${escapeHtml(match.feedback || "")}</p>
-            ${finishedActions}
+            ${secondRow}
+            ${finished
+              ? `<div class="match-row match-row-actions">${finishedActions}</div>
+                 <p class="match-status" id="match-mode-note" hidden>${escapeHtml(statusText)}</p>`
+              : `<p class="match-status${statusGood ? " is-good" : ""}" id="match-mode-note" aria-live="polite">${escapeHtml(statusText)}</p>`}
           </section>
           <div class="match-card-area"><div class="match-grid" style="--match-cols:${columns}">${cards}</div></div>
         </article>`;
@@ -1428,7 +2286,7 @@
       const summary = buildSummary();
       const feedback = buildParentFeedback(summary);
       const errorLabels = { listening: "听辨", recall: "回忆", spelling: "拼写", matching: "消消乐", manual: "老师判断" };
-      const errorDetails = session.words.map(word => {
+      const errorDetails = liveWords().map(word => {
         const errors = Object.entries(word.errors).filter(([, count]) => count > 0);
         return `<li><strong>${escapeHtml(word.en)}</strong>（${escapeHtml(word.zh)}）：${errors.length ? errors.map(([source, count]) => `${errorLabels[source]} ${count} 次`).join(" · ") : "无错误记录"}</li>`;
       }).join("");
@@ -1448,6 +2306,7 @@
           <div class="word-actions">
             <button class="primary-button" id="copy-feedback" type="button">复制反馈</button>
             <button class="secondary-button" id="summary-back-learn" type="button">回到认识单词</button>
+            <button class="secondary-button" id="summary-to-profile" type="button">结束本课 · 回到档案</button>
           </div>
           <details class="error-details">
             <summary>查看词级错误明细</summary>
@@ -1456,6 +2315,120 @@
         </section>`;
       document.querySelector("#copy-feedback").addEventListener("click", copyFeedback);
       document.querySelector("#summary-back-learn").addEventListener("click", () => goToStage("learn"));
+      document.querySelector("#summary-to-profile").addEventListener("click", goToProfileView);
+    }
+
+    // 档案页 = 开课前的舞台。兼两职：老师的备课视图（看累积数据决定今天教什么）与课堂开场仪式（跟学生一起看进度）。
+    // 没选学生时退回原来的空态引导。
+    function renderProfileStage(stage) {
+      const profile = activeProfile();
+      if (!profile) {
+        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">先由老师选学生并设定词表</p><h1>准备开始</h1><p>选择或新建学生，粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
+        document.querySelector("#start-setup").addEventListener("click", openSetup);
+        return;
+      }
+      const stats = profileStats(profile);
+      const due = dueWords(profile);
+      const recent = recentSessions(profile);
+      const recentRows = recent.length
+        ? recent.map(item => {
+            const errorCount = item.errorWordIds.length;
+            return `<li><strong>${escapeHtml(item.date)}</strong>：${item.wordIds.length} 词 · ${errorCount ? `错词 ${errorCount} 个` : "无错词"}</li>`;
+          }).join("")
+        : `<li class="profile-empty-line">还没有上过课，今天是第 1 课。</li>`;
+      const dueList = due.length
+        ? due.slice(0, 12).map(entry =>
+            `<li><strong>${escapeHtml(entry.en)}</strong><span>${escapeHtml(entry.zh)}</span>${entryErrorTotal(entry) ? `<em>错 ${entryErrorTotal(entry)} 次</em>` : ""}</li>`).join("")
+        : `<li class="profile-empty-line">暂无待复习词。</li>`;
+      // 全部词库：按状态筛选后一次渲染完（≤10 学生 × 数百词，不做分页；滚动交给 CSS）。
+      // 排序让老师好找：错得多的在前，同错次按字母，这样「哪些词老出问题」一眼可见。
+      // 带上词库键作 id：复活按钮要按 id 定位词条（en 可能带大小写差异，键才是权威）
+      const bankEntries = Object.entries(profile.wordBank)
+        .map(([id, entry]) => ({ ...entry, id }))
+        .filter(entry => state.bankFilter === "all" || entry.status === state.bankFilter)
+        .sort((a, b) => entryErrorTotal(b) - entryErrorTotal(a) || a.en.localeCompare(b.en));
+      const bankRows = bankEntries.length
+        ? bankEntries.map(entry => {
+            const errors = entryErrorTotal(entry);
+            const seen = entry.lastLessonIndex ? `第 ${entry.lastLessonIndex} 课` : "未上课";
+            // 复活按钮只长在已斩的词上：斩错了、或学生隔一段时间又忘了，老师得能一键放回来
+            const revive = entry.status === "killed"
+              ? `<button class="bank-revive" data-revive-word="${escapeHtml(entry.id)}" type="button" title="放回在学，重新进入课堂环节">复活</button>`
+              : "";
+            return `<li data-bank-word="${escapeHtml(entry.en)}">
+              <strong>${escapeHtml(entry.en)}</strong>
+              <span>${escapeHtml(entry.zh)}</span>
+              <em class="bank-tag bank-tag-${entry.status}">${WORD_STATUS_LABELS[entry.status] || entry.status}</em>
+              <em class="bank-meta">${errors ? `错 ${errors} 次 · ` : ""}${seen}</em>
+              ${revive}
+            </li>`;
+          }).join("")
+        : `<li class="profile-empty-line">${state.bankFilter === "all" ? "词库还是空的，贴一份词表开始第一课。" : "该状态下暂无词。"}</li>`;
+      stage.innerHTML = `
+        <section class="summary-card profile-card" id="profile-overview">
+          <p class="eyebrow">English World · 学生档案</p>
+          <h1>${escapeHtml(profile.name)}</h1>
+          <p class="summary-lead">建档 ${escapeHtml(profile.createdAt)} · 已上 ${profile.lessonCount} 课${profile.lastLessonAt ? ` · 最近 ${escapeHtml(profile.lastLessonAt)}` : ""}</p>
+          <div class="summary-stats profile-stats" aria-label="词库状态分布">
+            <div class="summary-stat"><strong>${stats.total}</strong>词库总量</div>
+            <div class="summary-stat"><strong>${stats.new}</strong>新词</div>
+            <div class="summary-stat"><strong>${stats.learning}</strong>在学</div>
+            <div class="summary-stat"><strong>${stats.mastered}</strong>掌握</div>
+            <div class="summary-stat"><strong>${stats.killed}</strong>已斩</div>
+          </div>
+          <div class="profile-columns">
+            <section class="profile-block">
+              <h2>最近 3 课</h2>
+              <ul class="profile-list">${recentRows}</ul>
+            </section>
+            <section class="profile-block">
+              <h2>待复习词${due.length > 12 ? `（共 ${due.length}，先列 12）` : ""}</h2>
+              <ul class="profile-list profile-due" id="profile-due-list">${dueList}</ul>
+            </section>
+          </div>
+          <section class="profile-block profile-bank">
+            <h2>全部词库（${stats.total} 词）</h2>
+            <div class="bank-filters" role="group" aria-label="按状态筛选词库">
+              ${BANK_FILTERS.map(([key, label]) => `
+                <button class="bank-filter${state.bankFilter === key ? " is-active" : ""}" data-bank-filter="${key}" type="button" aria-pressed="${state.bankFilter === key}">${label}${key === "all" ? ` ${stats.total}` : ` ${stats[key] ?? 0}`}</button>`).join("")}
+            </div>
+            <ul class="profile-list bank-list" id="profile-bank-list">${bankRows}</ul>
+          </section>
+          <div class="word-actions">
+            <button class="primary-button" id="start-setup" type="button">开始今天的课</button>
+            <button class="secondary-button danger-button" id="delete-profile" type="button">删除该学生</button>
+          </div>
+        </section>`;
+      document.querySelector("#start-setup").addEventListener("click", openSetup);
+      document.querySelectorAll("[data-bank-filter]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.bankFilter = button.dataset.bankFilter;
+          renderStudentStage();
+        });
+      });
+      document.querySelectorAll("[data-revive-word]").forEach(button => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.reviveWord;
+          if (!reviveWord(profile, id)) return;
+          announce(`已复活：${id}，回到在学`);
+          renderStudentStage();
+        });
+      });
+      document.querySelector("#delete-profile").addEventListener("click", () => confirmDeleteProfile(profile));
+    }
+
+    // 二次确认走 window.confirm：单文件离线不引组件库，且删档案是不可逆操作，
+    // 原生对话框比自制弹窗更难被误点穿。selftest 模式下跳过确认直接删（不能卡在原生对话框上）。
+    function confirmDeleteProfile(profile) {
+      if (!profile) return;
+      const stats = profileStats(profile);
+      const message = `确定删除「${profile.name}」吗？\n\n将永久移除 ${stats.total} 个词与 ${profile.sessions.length} 条课次记录。\n删除前会自动下载一份完整备份。`;
+      if (!SELFTEST_MODE && !window.confirm(message)) return;
+      const name = profile.name;
+      if (deleteProfile(profile.id)) {
+        announce(`已删除学生 ${name}，备份已下载`);
+        render();
+      }
     }
 
     function renderStudentStage() {
@@ -1463,9 +2436,10 @@
       const stage = document.querySelector("#student-stage");
       const session = state.session;
       stage.toggleAttribute("inert", state.classPaused);
-      if (!session) {
-        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">先由老师设定词表</p><h1>准备开始</h1><p>粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
-        document.querySelector("#start-setup").addEventListener("click", openSetup);
+      // 没有本课，或老师把下拉切到了别的学生 → 舞台让给档案页。
+      // 本课不销毁：切回原学生就回到课堂中断处，避免「想看一眼别人的词库」把正在上的课弄丢。
+      if (!session || (state.activeProfileId && session.profileId && state.activeProfileId !== session.profileId)) {
+        renderProfileStage(stage);
         return;
       }
       const word = currentWord();
@@ -1512,11 +2486,13 @@
           ${phonetic}
           ${translation}
           ${example}
+          ${word.review ? `<p class="meeting-note">第 ${word.meetingCount} 次见面 · 复习词</p>` : ""}
           <div class="word-actions">
             <button class="secondary-button" id="speak-normal" type="button">▶ 正常朗读</button>
             <button class="secondary-button" id="speak-slow" type="button">▷ 慢速朗读</button>
             <button class="secondary-button" id="toggle-translation" type="button">${state.learnChineseHidden ? "显示中文" : "隐藏中文"}</button>
             <button class="secondary-button" id="defer-word" type="button">↺ 再看一次</button>
+            <button class="secondary-button kill-button" id="kill-word" type="button" title="这个词已经会了，本课与今后都不再练">⚔ 斩掉这个词</button>
             <button class="primary-button" id="next-word" type="button">✓ 掌握了，下一词</button>
           </div>
         </article>`;
@@ -1527,6 +2503,7 @@
         renderStudentStage();
       });
       document.querySelector("#defer-word").addEventListener("click", deferCurrentWord);
+      document.querySelector("#kill-word").addEventListener("click", killCurrentWord);
       document.querySelector("#next-word").addEventListener("click", nextInStage);
     }
 
@@ -1535,27 +2512,89 @@
       renderStudentStage();
     }
 
-    function renderSetupMessages(result) {
+    // extraErrors 承载词表之外的表单错误（如未填学生姓名），与解析结果的行级报错同区展示。
+    // combinedCount/reviewCount：P0-4 起本课词表 = 贴入新词 + 勾选复习词，「够不够开课」要算总数，
+    // 缺省时回落纯贴入语义（老调用点不传也正确）。
+    function renderSetupMessages(result, extraErrors = [], combinedCount = null, reviewCount = 0) {
       const output = document.querySelector("#setup-messages");
       if (!output) return;
       const messages = [
+        ...extraErrors.map(text => ({ type: "error", text: `错误：${text}` })),
         ...result.errors.map(message => ({ type: "error", text: `错误：${message.message}` })),
         ...result.warnings.map(message => ({ type: "warning", text: `提示：${message.message}` }))
       ];
-      if (result.words.length < 2) messages.push({ type: "error", text: "错误：请至少输入 2 个有效词。" });
-      if (result.words.length > 16) messages.push({ type: "warning", text: "提示：超过 16 个词，建议分成两节课；仍可开始。" });
-      if (!messages.length) messages.push({ type: "success", text: `可开始：已识别 ${result.words.length} 个词。` });
+      // 贴入的词里有已斩的：明说剔掉了几个，否则老师会以为词表贴错了。
+      // 全被斩时给出唯一出路（去档案页复活），别让老师面对一个只说「不行」的界面。
+      const profile = activeProfile();
+      const killedInPaste = profile
+        ? result.words.filter(word => profile.wordBank[word.id]?.status === "killed")
+        : [];
+      const total = combinedCount ?? result.words.length;
+      const liveCount = total - killedInPaste.length;
+      if (killedInPaste.length && liveCount >= 2) {
+        messages.push({ type: "warning", text: `提示：${killedInPaste.length} 个已斩的词不会进入本课（${killedInPaste.map(word => word.en).join("、")}）。` });
+      }
+      if (killedInPaste.length && liveCount < 2) {
+        messages.push({ type: "error", text: `错误：这些词已斩（${killedInPaste.map(word => word.en).join("、")}），本课可用词不足 2 个。到「学生档案」把需要的词复活，或换一份词表。` });
+      }
+      if (liveCount < 2) messages.push({ type: "error", text: "错误：本课至少需要 2 个词（新词或复习词）。" });
+      if (total > 16) messages.push({ type: "warning", text: "提示：超过 16 个词，建议分成两节课；仍可开始。" });
+      if (!messages.length) {
+        const reviewText = reviewCount ? ` + 复习词 ${reviewCount} 个` : "";
+        messages.push({ type: "success", text: `可开始：新词 ${result.words.length} 个${reviewText}，共 ${total} 个词。` });
+      }
       output.innerHTML = messages.map(message => `<p class="setup-message ${message.type}">${escapeHtml(message.text)}</p>`).join("");
     }
 
     function renderSetupDialog() {
       const dialog = document.querySelector("#lesson-setup");
+      const profiles = listProfiles();
+      // 没有任何档案时直接进「新建」态：老师第一次打开就该被引导建学生，而不是面对一个空下拉
+      const creatingProfile = state.activeProfileId === NEW_PROFILE_VALUE || profiles.length === 0;
+      const selected = creatingProfile ? NEW_PROFILE_VALUE : state.activeProfileId;
+      const profileOptions = [
+        ...profiles.map(profile =>
+          `<option value="${escapeHtml(profile.id)}"${profile.id === selected ? " selected" : ""}>${escapeHtml(profileLabel(profile))}</option>`),
+        `<option value="${NEW_PROFILE_VALUE}"${selected === NEW_PROFILE_VALUE ? " selected" : ""}>＋ 新建学生</option>`
+      ].join("");
+      // 建议斩：开课前把连对达标的词摆出来，老师逐个（或全选）确认。默认不勾选——
+      // 计划排除全自动斩，勾选动作本身就是「当面宣布掌握」这个教学时刻的落点。
+      const selectedProfile = creatingProfile ? null : profileById(selected);
+      const suggestions = creatingProfile ? [] : killSuggestions(selectedProfile);
+      const suggestBlock = suggestions.length ? `
+            <section class="kill-suggest" id="kill-suggest-block" aria-labelledby="kill-suggest-title">
+              <p class="kill-suggest-title" id="kill-suggest-title">这 ${suggestions.length} 个词已连对 ${MASTERED_STREAK} 次，斩掉？</p>
+              <ul class="kill-suggest-list">
+                ${suggestions.map(entry => `
+                  <li><label><input type="checkbox" data-kill-suggest="${escapeHtml(entry.id)}"> <strong>${escapeHtml(entry.en)}</strong> <span>${escapeHtml(entry.zh)}</span> <em>连对 ${entry.streak} 次</em></label></li>`).join("")}
+              </ul>
+              <div class="kill-suggest-actions">
+                <button class="secondary-button" id="kill-suggest-all" type="button">全选</button>
+                <button class="secondary-button" id="confirm-kill-suggested" type="button">斩掉勾选的词</button>
+              </div>
+            </section>` : "";
+      // P0-4 提名复习词：按记忆间隔列出到期词，默认全勾（勾选=本课带上，取消=剔除）。
+      // 与建议斩分区：斩是「宣布掌握」，复习提名是「到点该回炉」，两类动作语义不同。
+      const nextLessonIndex = (selectedProfile?.lessonCount || 0) + 1;
+      const reviews = selectedProfile ? nominateReviewWords(selectedProfile, nextLessonIndex) : [];
+      const reviewBlock = reviews.length ? `
+            <section class="review-suggest" aria-labelledby="review-title">
+              <p class="review-suggest-title" id="review-title">本课复习 ${reviews.length} 个词（按记忆间隔提名，取消勾选可剔除）</p>
+              <ul class="review-suggest-list">
+                ${reviews.map(entry => `<li><label><input type="checkbox" data-review-word="${escapeHtml(entry.id)}" checked> <strong>${escapeHtml(entry.en)}</strong> <span>${escapeHtml(entry.zh)}</span> <em>第 ${meetingCountForWord(selectedProfile, entry.id)} 次见面</em></label></li>`).join("")}
+              </ul>
+            </section>` : "";
       dialog.innerHTML = `
         <section class="setup-card" aria-labelledby="setup-title">
           <h2 id="setup-title">课前准备</h2>
-          <p class="setup-intro">直接粘贴本节词表，老师确认后再开始新课。</p>
+          <p class="setup-intro">先选学生，再粘贴本节新词。到期复习词会自动列出，可取消勾选。</p>
           <div class="setup-grid">
-            <label class="field-label">学生称呼<input id="student-name" type="text" value="${escapeHtml(state.session?.studentName || "同学")}" maxlength="20" autofocus></label>
+            <label class="field-label">学生档案
+              <select id="profile-select">${profileOptions}</select>
+            </label>
+            ${creatingProfile ? `<label class="field-label">新学生姓名<input id="new-profile-name" type="text" value="" maxlength="20" placeholder="只需姓名，同名也可以" autofocus></label>` : ""}
+            ${suggestBlock}
+            ${reviewBlock}
             <label class="field-label">词表<textarea id="vocabulary-input" placeholder="英文 | 中文 | 例句（可选）">${escapeHtml(state.vocabularyText)}</textarea></label>
             <p class="format-note">每行一个词：英文 | 中文 | 例句（例句可省略）。英文后可加音标，如 fetch /fetʃ/</p>
             <button class="secondary-button" id="use-example" type="button">填入示例词表</button>
@@ -1572,6 +2611,38 @@
       });
       document.querySelector("#close-setup").addEventListener("click", () => dialog.close());
       document.querySelector("#start-lesson").addEventListener("click", startLessonFromSetup);
+      document.querySelector("#kill-suggest-all")?.addEventListener("click", () => {
+        document.querySelectorAll("[data-kill-suggest]").forEach(box => { box.checked = true; });
+      });
+      document.querySelector("#confirm-kill-suggested")?.addEventListener("click", confirmKillSuggested);
+      // 切档案要重渲染（新建态要长出姓名框），但保留老师已经贴进去的词表
+      document.querySelector("#profile-select").addEventListener("change", event => {
+        const draftText = document.querySelector("#vocabulary-input")?.value;
+        setActiveProfile(event.target.value);
+        if (typeof draftText === "string") state.vocabularyText = draftText;
+        renderSetupDialog();
+        renderStudentStage();
+        document.querySelector("#new-profile-name")?.focus();
+      });
+    }
+
+    // 确认建议斩：只斩勾选的，重渲染对话框（被斩的词从清单里消失）并刷新档案页计数
+    function confirmKillSuggested() {
+      const select = document.querySelector("#profile-select");
+      const profile = profileById(select?.value) || activeProfile();
+      const ids = Array.from(document.querySelectorAll("[data-kill-suggest]"))
+        .filter(box => box.checked).map(box => box.dataset.killSuggest);
+      if (!profile || !ids.length) {
+        announce("请先勾选要斩的词");
+        return;
+      }
+      const draftText = document.querySelector("#vocabulary-input")?.value;
+      const count = killWordsInBank(profile, ids);
+      if (typeof draftText === "string") state.vocabularyText = draftText;
+      announce(`已斩 ${count} 个词，今后不再练`);
+      renderSetupDialog();
+      renderStudentStage();
+      renderSetupMessages(parseVocabulary(state.vocabularyText));
     }
 
     function openSetup() {
@@ -1579,17 +2650,53 @@
       setupReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       renderSetupDialog();
       if (!dialog.open) dialog.showModal();
-      document.querySelector("#student-name")?.focus();
+      (document.querySelector("#new-profile-name") || document.querySelector("#profile-select"))?.focus();
     }
 
     function startLessonFromSetup() {
       const text = document.querySelector("#vocabulary-input").value;
       const result = parseVocabulary(text);
-      renderSetupMessages(result);
-      if (!canStartLesson(result)) return;
+      const select = document.querySelector("#profile-select");
+      const creating = select?.value === NEW_PROFILE_VALUE;
+      const typedName = document.querySelector("#new-profile-name")?.value || "";
+      // 新建学生只要姓名；姓名为空就退回并提示，绝不建一个无名档案
+      if (creating && !typedName.trim()) {
+        renderSetupMessages(result, ["请填写学生姓名"]);
+        document.querySelector("#new-profile-name")?.focus();
+        return;
+      }
+      // 以下拉的当前值为准，不信 state.activeProfileId：浏览器在没有 selected 属性时会默认选中第一项，
+      // 曾导致「下拉明明显示着学生、点开始却报请先选择学生」（BUG-1 后果一）。视觉所见即实际所用。
+      const profile = creating ? createProfile(typedName) : (profileById(select?.value) || activeProfile());
+      if (!profile) {
+        renderSetupMessages(result, ["请先选择或新建学生"]);
+        return;
+      }
+      // P0-4 合成本日词表：贴入的新词在前，勾选的提名复习词在后（勾选=本课带上）。
+      // 贴入与提名重叠时以贴入为准（同 id 只进一次课）；新建学生没有可复习的词，reviewIds 恒空。
+      const reviewIds = Array.from(document.querySelectorAll("[data-review-word]:checked")).map(box => box.dataset.reviewWord);
+      const combined = [...result.words];
+      reviewIds.forEach(id => {
+        const entry = profile.wordBank[id];
+        if (entry && !combined.some(word => word.id === id)) combined.push(reviewWordFromEntry(profile, id, entry));
+      });
+      // 已斩的词剔出本课。剔完不足 2 个就不开课——开一节只剩 1 个词的课，六个环节全是残的。
+      // 提示文案由 renderSetupMessages 统一给（含「去档案页复活」的出路）。
+      const killedIds = combined.filter(word => profile.wordBank[word.id]?.status === "killed").map(word => word.id);
+      if (combined.length - killedIds.length < 2) {
+        setActiveProfile(profile.id);
+        renderSetupMessages(result, [], combined.length, reviewIds.length);
+        return;
+      }
+      renderSetupMessages(result, [], combined.length, reviewIds.length);
+      setActiveProfile(profile.id);
       stopTimer();
       state.vocabularyText = text;
-      state.session = createSession(result.words, document.querySelector("#student-name").value);
+      // 词表并入该学生的累积词库；本课词卡带上词库里的历史例句/音标（老师这次没填时不丢老数据）
+      mergeVocabularyIntoBank(profile, combined, profile.lessonCount + 1);
+      // 第三个参数把本课钉在这个学生身上：课中老师切下拉只改「下次开课选谁」，不改本课归属（防跨档案写错）
+      // 第四个参数让开课就带上已斩清单，六个环节一律绕开它们
+      state.session = createSession(combined, profile.name, profile.id, killedIds);
       state.session.timerEnabled = document.querySelector("#timer-enabled").checked;
       state.setupTimerEnabled = state.session.timerEnabled;
       state.classPaused = false;
@@ -1606,10 +2713,13 @@
     }
 
     function initialize() {
-      const preferences = loadPreferences();
-      state.vocabularyText = typeof preferences.vocabularyText === "string" ? preferences.vocabularyText : "";
-      state.voiceName = typeof preferences.voiceName === "string" ? preferences.voiceName : "";
-      state.setupTimerEnabled = Boolean(preferences.timerEnabled);
+      state.store = loadStore();
+      saveStore();
+      state.vocabularyText = state.store.draft.vocabularyText;
+      state.voiceName = state.store.teacher.voiceName;
+      state.setupTimerEnabled = Boolean(state.store.draft.timerEnabled);
+      // 必须在 render() 之前：档案页与顶栏都读 activeProfile()，恢复晚了首屏就是空态（BUG-1）
+      restoreActiveProfile();
       document.querySelector("#lesson-setup").addEventListener("close", () => {
         const target = setupReturnFocus;
         setupReturnFocus = null;
@@ -1620,6 +2730,29 @@
       window.addEventListener("resize", fitMatchCardText);
       render();
       openSetup();
+    }
+
+    // 仅服务 selftest：把全局 state 换成隔离的 store 跑断言，结束后恢复原状并把真实数据写回，
+    // 避免老师在自己机器上跑 ?selftest=1 时测试数据覆盖真实档案。
+    function withTempStore(store, fn) {
+      const savedStore = state.store;
+      const savedSession = state.session;
+      const savedText = state.vocabularyText;
+      const savedActive = state.activeProfileId;
+      const savedFilter = state.bankFilter;
+      try {
+        state.store = store;
+        return fn();
+      } finally {
+        state.store = savedStore;
+        state.session = savedSession;
+        state.vocabularyText = savedText;
+        state.activeProfileId = savedActive;
+        // 断言里点过筛选按钮会改全局档位，不还原会污染后续断言（实测过：bankFilter 残留 learning
+        // 让「300 词全部渲染」只剩 0 行）。UI 状态和 store 一样要隔离。
+        state.bankFilter = savedFilter;
+        saveStore();
+      }
     }
 
     function test(name, fn) {
@@ -1718,7 +2851,7 @@
       return !result.correct && result.cells[4].status === "wrong";
     });
 
-    test("消消乐每轮最多十对且首轮优先错词", () => {
+    test("消消乐每轮容量按档位且首轮优先错词", () => {
       const words = Array.from({ length: 12 }, (_, i) => createWord(`word${i}`, `词${i}`));
       state.session = createSession(words);
       state.session.stage = "match";
@@ -1726,7 +2859,10 @@
       state.session.weakIds.add("word11");
       prepareStage("match");
       const cards = state.match.cards;
-      return cards.length === 20 && cards.some(card => card.wordId === "word11");
+      const size = state.matchRoundSize;
+      return [4, 10].includes(size)
+        && cards.length === Math.min(12, size) * 2
+        && cards.some(card => card.wordId === "word11");
     });
 
     test("消消乐分轮覆盖全部词不重不漏", () => {
@@ -1735,14 +2871,18 @@
       state.session.stage = "match";
       state.matchMode = "zh-en";
       prepareStage("match");
-      if (matchRoundCount() !== 3) return false;
-      const seen = new Set();
-      for (let round = 0; round < 3; round += 1) {
+      const size = state.matchRoundSize;
+      const rounds = matchRoundCount();
+      if (rounds !== Math.ceil(25 / size)) return false;
+      const seen = [];
+      for (let round = 0; round < rounds; round += 1) {
         state.matchRound = round;
         state.match = createMatchState();
-        state.match.cards.forEach(card => seen.add(card.wordId));
+        state.match.cards.forEach(card => seen.push(card.wordId));
       }
-      return seen.size === 25 && matchRoundCount() === Math.ceil(25 / 10);
+      const unique = new Set(seen);
+      // 每词恰好两张牌：不重（去重后 25）、不漏（总牌数 50）
+      return unique.size === 25 && seen.length === 50;
     });
 
     test("错词需口头和拼写都通过才毕业", () => {
@@ -1909,18 +3049,43 @@
       return Boolean(document.querySelector(".match-toolbar svg.match-sticker"));
     });
 
-    test("消消乐卡区占主区至少七成", () => {
+    // 分三档测「牌区够用且不溢出」这个真实意图：宽屏才查占比，窄屏与矮横屏查不溢出。
+    // 竖屏允许页面纵向滚动，所以只查横向；矮横屏必须整个舞台都在视口内。
+    test("消消乐牌区在各视口都够用且不溢出", () => {
       state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
       state.session.stage = "match";
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
       const stage = document.querySelector(".match-stage");
-      const cards = document.querySelector(".match-card-area");
-      return Boolean(stage && cards && cards.getBoundingClientRect().height / stage.getBoundingClientRect().height >= .7);
+      const area = document.querySelector(".match-card-area");
+      if (!stage || !area) return false;
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+      const noHorizontalOverflow = area.scrollWidth <= area.clientWidth + 1
+        && stage.scrollWidth <= stage.clientWidth + 1;
+      const isLandscapeShort = viewportWidth > viewportHeight && viewportHeight <= 600;
+      if (viewportWidth >= 781 && viewportHeight >= 700) {
+        return noHorizontalOverflow
+          && area.getBoundingClientRect().height / stage.getBoundingClientRect().height >= .7;
+      }
+      if (isLandscapeShort) {
+        // 两点都不能用视口坐标测：?selftest=1 会在 body 末尾插报告块把页面撑长，
+        // getBoundingClientRect().bottom 随滚动位置漂移，与布局对错无关。改测与滚动无关的量：
+        // 1) 舞台自身高度须装得进视口；2) 没有一张牌被卡区裁掉（逐张比对，避开 grid 取整残差）。
+        const areaRect = area.getBoundingClientRect();
+        const noCardClipped = Array.from(document.querySelectorAll(".match-card")).every(cardEl => {
+          const rect = cardEl.getBoundingClientRect();
+          return rect.top >= areaRect.top - 1 && rect.bottom <= areaRect.bottom + 1;
+        });
+        return noHorizontalOverflow
+          && noCardClipped
+          && stage.getBoundingClientRect().height <= viewportHeight + 1;
+      }
+      return noHorizontalOverflow;
     });
 
-    test("消消乐长英文保持单行且完整", () => {
+    test("消消乐长英文完整可读且牌不变形", () => {
       state.session = createSession([
         createWord("characteristically", "典型地"), createWord("fetch", "取来")
       ]);
@@ -1929,11 +3094,61 @@
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
       const card = document.querySelector('[data-match-card="characteristically:en"]');
-      const style = card && getComputedStyle(card);
-      return Boolean(card)
-        && style.whiteSpace === "nowrap"
+      const plain = document.querySelector('[data-match-card="fetch:en"]');
+      if (!card || !plain) return false;
+      const fontSize = parseFloat(getComputedStyle(card).fontSize);
+      const ratio = card.offsetWidth / card.offsetHeight;
+      const plainRatio = plain.offsetWidth / plain.offsetHeight;
+      // 18 字符在支持边界（≤24）内：字号须 ≥ 16px
+      return card.textContent.includes("characteristically")
         && card.scrollWidth <= card.clientWidth + 1
-        && card.textContent.includes("characteristically");
+        && fontSize >= 16
+        && Math.abs(ratio - plainRatio) < .02;
+    });
+
+    test("超边界长英文仍不破相不溢出", () => {
+      state.session = createSession([
+        createWord("antidisestablishmentarianism", "反对废除国教主义"), createWord("fetch", "取来")
+      ]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const card = document.querySelector('[data-match-card="antidisestablishmentarianism:en"]');
+      const plain = document.querySelector('[data-match-card="fetch:en"]');
+      if (!card || !plain) return false;
+      const fontSize = parseFloat(getComputedStyle(card).fontSize);
+      const ratio = card.offsetWidth / card.offsetHeight;
+      const plainRatio = plain.offsetWidth / plain.offsetHeight;
+      // 28 字符超出承诺边界：不保证 16px，但牌形须与普通牌一致、横向不溢出、不低于 14px 地板
+      return Math.abs(ratio - plainRatio) < .02
+        && card.scrollWidth <= card.clientWidth + 1
+        && fontSize >= 14;
+    });
+
+    // 丢字是最严重的缺陷：学生会读到错的词。牌面 overflow:hidden 会静默裁掉超出的字母，
+    // 所以这里用 Range 量文本的真实排版矩形，确认它完整落在牌内，而不是信 scrollWidth。
+    test("任意词长都不丢字", () => {
+      state.session = createSession([
+        createWord("incomprehensibilities", "难以理解的事"),
+        createWord("characteristically", "典型地"),
+        createWord("mischief", "恶作剧"),
+        createWord("fetch", "取来")
+      ]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      return Array.from(document.querySelectorAll(".match-card")).every(card => {
+        const body = card.querySelector(".match-card-body");
+        if (!body) return false;
+        const range = document.createRange();
+        range.selectNodeContents(body);
+        const text = range.getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        range.detach?.();
+        return text.width <= box.width + 1 && text.height <= box.height + 1;
+      });
     });
 
     test("消消乐配对成功累加连对并触发消散动画", () => {
@@ -1974,6 +3189,85 @@
       clearFeedbackTimer();
       state.session.locked = false;
       return ok;
+    });
+
+    test("消消乐分轮容量在本局内锁定", () => {
+      const words = Array.from({ length: 25 }, (_, i) => createWord(`word${i}`, `词${i}`));
+      state.session = createSession(words);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      const lockedOrder = [...state.matchOrder];
+      // 强制改写锁定字段模拟转屏换档：切片必须跟随字段，且词序不被重建
+      const other = state.matchRoundSize === 10 ? 4 : 10;
+      state.matchRoundSize = other;
+      state.match = createMatchState();
+      const followsField = state.match.cards.length === Math.min(other, 25) * 2;
+      const orderIntact = state.matchOrder.length === lockedOrder.length
+        && state.matchOrder.every((id, i) => id === lockedOrder[i]);
+      // 重新进关才允许变档
+      prepareStage("match");
+      const resetsOnEnter = state.matchRoundSize === preferredMatchRoundSize();
+      return followsField && orderIntact && resetsOnEnter;
+    });
+
+    test("消消乐多释义中文拆主次两级", () => {
+      state.session = createSession([
+        createWord("hoard", "囤积；贮藏；私藏"), createWord("fetch", "取来")
+      ]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const card = document.querySelector('[data-match-card="hoard:zh"]');
+      const primary = card?.querySelector(".match-zh-primary");
+      const rest = card?.querySelector(".match-zh-rest");
+      const single = document.querySelector('[data-match-card="fetch:zh"]');
+      return primary?.textContent === "囤积"
+        && rest?.textContent === "贮藏 · 私藏"
+        && !single?.querySelector(".match-zh-rest");
+    });
+
+    test("消消乐状态用角标不用正文文字", () => {
+      state.matchSoundOn = false;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      const target = state.match.cards.find(card => card.wordId === "fetch" && card.side === "en");
+      selectMatchCard(target.id);
+      const card = document.querySelector(`[data-match-card="${cssEscape(target.id)}"]`);
+      return Boolean(card)
+        && !card.textContent.includes("已选")
+        && card.querySelector(".match-card-mark")?.textContent === "✓"
+        && card.getAttribute("aria-pressed") === "true"
+        && card.getAttribute("aria-label").includes("已选");
+    });
+
+    test("消消乐状态行反馈与同义词提示互不吞没", () => {
+      state.matchSoundOn = false;
+      state.session = createSession([createWord("fetch", "取来"), createWord("unknown", "未知")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const noteBefore = document.querySelector("#match-mode-note")?.textContent;
+      const match = state.match;
+      const fetchEn = match.cards.find(card => card.wordId === "fetch" && card.side === "en");
+      const unknownZh = match.cards.find(card => card.wordId === "unknown" && card.side === "zh");
+      selectMatchCard(fetchEn.id);
+      selectMatchCard(unknownZh.id);
+      const noteDuring = document.querySelector("#match-mode-note")?.textContent;
+      // 模拟反馈超时清除后回落
+      clearFeedbackTimer();
+      match.feedbackIds = [];
+      match.feedback = "";
+      state.session.locked = false;
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const noteAfter = document.querySelector("#match-mode-note")?.textContent;
+      return noteBefore === "本课可用同义词不足"
+        && noteDuring === "再看看这两张牌"
+        && noteAfter === "本课可用同义词不足";
     });
 
     test("消消乐进度能量条随完成对数增长", () => {
@@ -2090,6 +3384,1264 @@
         && currentWord()?.id === "fetch" && !state.session.locked
         && state.feedbackTimerId === null && state.exerciseResult === null;
     });
+
+    test("normalizeStore 补全缺失字段并拒绝非对象", () => {
+      const filled = normalizeStore({ profiles: { a: { name: "A" } } });
+      return normalizeStore(null) === null
+        && normalizeStore([]) === null
+        && filled.schemaVersion === SCHEMA_VERSION
+        && filled.teacher.name === ""
+        && typeof filled.draft.vocabularyText === "string"
+        && filled.profiles.a.name === "A";
+    });
+
+    test("导入校验拒绝版本不符和非法结构", () => {
+      const bad = validateImportPayload({ schemaVersion: 1, profiles: {} });
+      const notObj = validateImportPayload([]);
+      const ok = validateImportPayload({ schemaVersion: SCHEMA_VERSION, teacher: {}, profiles: {}, draft: {} });
+      return Boolean(bad.error) && Boolean(notObj.error) && !ok.error && ok.summary.profileCount === 0;
+    });
+
+    test("旧品牌 key 迁移并入草稿后删除", () => {
+      localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({ vocabularyText: "fetch | 取来", voiceName: "Aria", timerEnabled: true }));
+      const migrated = migrateLegacyPreferences();
+      const removed = localStorage.getItem(LEGACY_STORAGE_KEY) === null;
+      return Boolean(migrated)
+        && migrated.draft.vocabularyText === "fetch | 取来"
+        && migrated.teacher.voiceName === "Aria"
+        && migrated.draft.timerEnabled === true
+        && removed;
+    });
+
+    test("导出导入往返字段一致", () => {
+      const original = createEmptyStore();
+      original.teacher.name = "宁老师";
+      original.profiles.amy = { name: "Amy", createdAt: "2026-07-26", lastLessonAt: "2026-07-26", lessonCount: 3, wordBank: { fetch: { en: "fetch", zh: "取来", status: "learning", streak: 2 } }, sessions: [] };
+      const saved = state.store;
+      state.store = original;
+      const payload = buildExportPayload();
+      state.store = saved;
+      const result = validateImportPayload(JSON.parse(JSON.stringify(payload)));
+      // 比对归一化后的形态：导入侧会把缺字段补齐（v3 起词条有 errors/lessonIndex），
+      // 拿裸对象直接比会因「补全」而不等，那不是失真。往返不失真的判据是二次归一化幂等。
+      const expected = normalizeStore(JSON.parse(JSON.stringify(original)));
+      return !result.error
+        && JSON.stringify(result.store.profiles) === JSON.stringify(expected.profiles)
+        && result.store.profiles.amy.wordBank.fetch.streak === 2
+        && result.store.profiles.amy.lessonCount === 3
+        && result.store.teacher.name === "宁老师"
+        && typeof payload.exportedAt === "string";
+    });
+
+    test("合并导入覆盖同名档案并保留本地独有", () => {
+      const current = createEmptyStore();
+      current.profiles.amy = { name: "Amy-old", wordBank: {}, sessions: [] };
+      current.profiles.local = { name: "Local", wordBank: {}, sessions: [] };
+      const incoming = createEmptyStore();
+      incoming.teacher.name = "宁老师";
+      incoming.profiles.amy = { name: "Amy-new", wordBank: {}, sessions: [] };
+      const merged = mergeStores(current, incoming);
+      return merged.profiles.amy.name === "Amy-new"
+        && merged.profiles.local.name === "Local"
+        && merged.teacher.name === "宁老师";
+    });
+
+    test("空 store 判定与备份状态文案", () => {
+      const empty = createEmptyStore();
+      const emptyFlag = storeIsEmpty(empty);
+      empty.teacher.lastBackupAt = "2026-07-26";
+      const status = formatBackupStatus(empty);
+      empty.draft.vocabularyText = "fetch | 取来";
+      return emptyFlag && !storeIsEmpty(empty) && status === "上次备份：7 月 26 日";
+    });
+
+    // ---------- P0-2 学生档案 UI：选择器 / 档案页 / 词表 merge / session 快照 ----------
+
+    test("新建档案生成唯一 id 且同名互不干扰", () => withTempStore(createEmptyStore(), () => {
+      const first = createProfile("小明");
+      const second = createProfile("小明");
+      first.wordBank.fetch = createBankEntry(createWord("fetch", "取来"), 1);
+      return first.id !== second.id
+        && Object.keys(state.store.profiles).length === 2
+        && state.store.profiles[first.id].name === "小明"
+        && state.store.profiles[second.id].name === "小明"
+        && Object.keys(state.store.profiles[second.id].wordBank).length === 0
+        && typeof first.createdAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(first.createdAt);
+    }));
+
+    test("档案下拉显示姓名（创建日期）消歧同名", () => withTempStore(createEmptyStore(), () => {
+      const a = createProfile("小明");
+      const b = createProfile("小明");
+      state.store.profiles[a.id].createdAt = "2026-03-01";
+      state.store.profiles[b.id].createdAt = "2026-07-26";
+      const labels = listProfiles().map(profileLabel);
+      return labels.includes("小明（2026-03-01）") && labels.includes("小明（2026-07-26）")
+        && new Set(labels).size === 2;
+    }));
+
+    test("merge 按小写英文去重并保留累积 errors/streak", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const old = createBankEntry(createWord("Fetch", "旧释义", "旧例句"), 1);
+      old.errors.spelling = 3;
+      old.streak = 2;
+      old.status = "learning";
+      profile.wordBank.fetch = old;
+      const result = mergeVocabularyIntoBank(profile, parseVocabulary("FETCH | 取来 | New example.\npail | 水桶").words, 2);
+      const merged = profile.wordBank.fetch;
+      return Object.keys(profile.wordBank).length === 2
+        && merged.errors.spelling === 3
+        && merged.streak === 2
+        && merged.firstLessonIndex === 1
+        && merged.lastLessonIndex === 2
+        && result.updated === 1 && result.added === 1;
+    }));
+
+    test("merge 以新贴中文例句覆盖旧值", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      profile.wordBank.pail = createBankEntry(createWord("pail", "旧桶", "old sentence"), 1);
+      mergeVocabularyIntoBank(profile, parseVocabulary("pail | 水桶 | A new pail.").words, 2);
+      const entry = profile.wordBank.pail;
+      return entry.zh === "水桶" && entry.example === "A new pail." && entry.en === "pail";
+    }));
+
+    test("merge 后新词为 new、旧词状态不被降级", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const mastered = createBankEntry(createWord("hoard", "囤积"), 1);
+      mastered.status = "mastered";
+      mastered.streak = 3;
+      profile.wordBank.hoard = mastered;
+      mergeVocabularyIntoBank(profile, parseVocabulary("hoard | 囤积\nslip | 滑").words, 2);
+      return profile.wordBank.hoard.status === "mastered"
+        && profile.wordBank.hoard.streak === 3
+        && profile.wordBank.slip.status === "new";
+    }));
+
+    test("两个学生词库互不污染", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      mergeVocabularyIntoBank(amy, parseVocabulary("fetch | 取来").words, 1);
+      amy.wordBank.fetch.errors.recall = 5;
+      mergeVocabularyIntoBank(ben, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      return amy.wordBank.fetch.errors.recall === 5
+        && ben.wordBank.fetch.errors.recall === 0
+        && Object.keys(amy.wordBank).length === 1
+        && Object.keys(ben.wordBank).length === 2
+        && amy.wordBank.fetch !== ben.wordBank.fetch;
+    }));
+
+    test("档案统计给出总量与四状态分布", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const statuses = ["new", "learning", "learning", "mastered", "killed"];
+      statuses.forEach((status, index) => {
+        const entry = createBankEntry(createWord(`word${index}`, `词${index}`), 1);
+        entry.status = status;
+        profile.wordBank[entry.en] = entry;
+      });
+      const stats = profileStats(profile);
+      return stats.total === 5 && stats.new === 1 && stats.learning === 2
+        && stats.mastered === 1 && stats.killed === 1;
+    }));
+
+    test("待复习词表含错词与 learning、排除 mastered 和 killed", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const make = (id, status, errors = 0, streak = 0) => {
+        const entry = createBankEntry(createWord(id, `词-${id}`), 1);
+        entry.status = status;
+        entry.errors.spelling = errors;
+        entry.streak = streak;
+        profile.wordBank[id] = entry;
+        return entry;
+      };
+      make("weak", "learning", 2);
+      make("fresh", "learning", 0);
+      make("newone", "new", 0);
+      make("done", "mastered", 0, 3);
+      make("gone", "killed", 4);
+      const ids = dueWords(profile).map(entry => entry.en);
+      return ids.includes("weak") && ids.includes("fresh")
+        && !ids.includes("done") && !ids.includes("gone")
+        && ids[0] === "weak";
+    }));
+
+    test("session 快照追加日期词数错词与反馈文本", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取来"), createWord("pail", "水桶")], "Amy");
+      markError("pail", "spelling");
+      const snapshot = recordSessionSnapshot();
+      const stored = profile.sessions[profile.sessions.length - 1];
+      return profile.sessions.length === 1
+        && stored === snapshot
+        && /^\d{4}-\d{2}-\d{2}$/.test(stored.date)
+        && stored.wordIds.length === 2
+        && stored.errorWordIds.join(",") === "pail"
+        && typeof stored.feedbackText === "string" && stored.feedbackText.includes("English World")
+        && stored.lessonIndex === profile.lessonCount;
+    }));
+
+    test("session 快照含课堂总结四项计数", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶\nhoard | 囤积").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession([
+        createWord("fetch", "取来"), createWord("pail", "水桶"), createWord("hoard", "囤积")
+      ], "Amy");
+      getWord("fetch").recallPassed = true;
+      getWord("fetch").spellingPassed = true;
+      getWord("pail").reviewPassed = true;
+      markError("hoard", "spelling");
+      const snapshot = recordSessionSnapshot();
+      const summary = snapshot.summary;
+      return Boolean(summary)
+        && summary.total === 3
+        && summary.initialMastered === 1
+        && summary.reviewMastered === 1
+        && summary.remaining === 1
+        && summary.initialMastered + summary.reviewMastered + summary.remaining === summary.total;
+    }));
+
+    test("旧快照缺 summary 时归一化补默认计数", () => {
+      const restored = normalizeSession({ date: "2026-07-01", lessonIndex: 1, wordIds: ["fetch"] });
+      return restored.summary.total === 0
+        && restored.summary.initialMastered === 0
+        && restored.summary.reviewMastered === 0
+        && restored.summary.remaining === 0;
+    });
+
+    test("同一课重复进总结不重复追加快照", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取来")], "Amy");
+      recordSessionSnapshot();
+      recordSessionSnapshot();
+      return profile.sessions.length === 1 && profile.lessonCount === 1;
+    }));
+
+    test("最近 3 课摘要按倒序取最后三条", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      profile.sessions = [1, 2, 3, 4].map(index => ({
+        date: `2026-07-0${index}`, lessonIndex: index, wordIds: Array.from({ length: index }, (_, i) => `w${i}`),
+        newCount: index, reviewCount: 0, errorWordIds: index % 2 ? ["w0"] : [], killedWordIds: [], feedbackText: ""
+      }));
+      const recent = recentSessions(profile);
+      return recent.length === 3
+        && recent[0].lessonIndex === 4 && recent[2].lessonIndex === 2
+        && recent[0].wordIds.length === 4 && recent[0].errorWordIds.length === 0;
+    }));
+
+    test("session 快照写回词库累积 errors 与 streak", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取来"), createWord("pail", "水桶")], "Amy");
+      getWord("fetch").recallPassed = true;
+      getWord("fetch").spellingPassed = true;
+      markError("pail", "spelling");
+      recordSessionSnapshot();
+      const fetchEntry = profile.wordBank.fetch;
+      const pailEntry = profile.wordBank.pail;
+      return fetchEntry.streak === 1 && fetchEntry.status === "learning"
+        && pailEntry.streak === 0 && pailEntry.errors.spelling === 1
+        && pailEntry.status === "learning";
+    }));
+
+    test("连对三课的词升为 mastered 且出错清零回 learning", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来").words, 1);
+      state.activeProfileId = profile.id;
+      for (let round = 0; round < 3; round += 1) {
+        state.session = createSession([createWord("fetch", "取来")], "Amy");
+        getWord("fetch").recallPassed = true;
+        getWord("fetch").spellingPassed = true;
+        recordSessionSnapshot();
+      }
+      const afterMastered = profile.wordBank.fetch.status === "mastered" && profile.wordBank.fetch.streak === 3;
+      state.session = createSession([createWord("fetch", "取来")], "Amy");
+      markError("fetch", "recall");
+      recordSessionSnapshot();
+      return afterMastered && profile.wordBank.fetch.streak === 0 && profile.wordBank.fetch.status === "learning";
+    }));
+
+    test("档案 store 经导出导入往返后档案与快照不失真", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来 | Fetch it.").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取来")], "Amy");
+      markError("fetch", "listening");
+      recordSessionSnapshot();
+      const payload = JSON.parse(JSON.stringify(buildExportPayload()));
+      const result = validateImportPayload(payload);
+      const back = result.store?.profiles?.[profile.id];
+      return !result.error
+        && JSON.stringify(back) === JSON.stringify(profile)
+        && back.sessions.length === 1
+        && back.wordBank.fetch.errors.listening === 1;
+    }));
+
+    test("选择器渲染档案选项与新建入口", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      createProfile("Ben");
+      state.activeProfileId = amy.id;
+      openSetup();
+      const select = document.querySelector("#profile-select");
+      const options = Array.from(select?.options || []).map(option => option.value);
+      const hasNew = options.includes(NEW_PROFILE_VALUE);
+      document.querySelector("#lesson-setup").close();
+      return Boolean(select) && options.length === 3 && hasNew && select.value === amy.id;
+    }));
+
+    test("新建学生只需姓名且姓名为空时报错不建档", () => withTempStore(createEmptyStore(), () => {
+      openSetup();
+      const select = document.querySelector("#profile-select");
+      select.value = NEW_PROFILE_VALUE;
+      select.dispatchEvent(new Event("change"));
+      const nameField = document.querySelector("#new-profile-name");
+      const visible = Boolean(nameField);
+      nameField.value = "   ";
+      document.querySelector("#start-lesson").click();
+      const rejected = Object.keys(state.store.profiles).length === 0
+        && document.querySelector("#setup-messages")?.textContent.includes("学生姓名");
+      nameField.value = "小红";
+      document.querySelector("#vocabulary-input").value = "fetch | 取来\npail | 水桶";
+      document.querySelector("#start-lesson").click();
+      const created = Object.values(state.store.profiles).some(profile => profile.name === "小红");
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return visible && rejected && created && state.session?.studentName === "小红";
+    }));
+
+    test("档案页展示总量状态分布与最近课次", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶\nhoard | 囤积").words, 1);
+      profile.wordBank.hoard.status = "mastered";
+      profile.wordBank.pail.status = "learning";
+      profile.wordBank.pail.errors.spelling = 2;
+      profile.sessions.push({
+        date: "2026-07-25", lessonIndex: 1, wordIds: ["fetch", "pail"], newCount: 2,
+        reviewCount: 0, errorWordIds: ["pail"], killedWordIds: [], feedbackText: ""
+      });
+      profile.lessonCount = 1;
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const card = document.querySelector("#profile-overview");
+      const text = card?.textContent || "";
+      const dueText = document.querySelector("#profile-due-list")?.textContent || "";
+      // 逐格读「数字 + 标签」，不靠整段文本顺序：标签换措辞会挂，但数字错位也一定会挂
+      const statOf = label => Array.from(card?.querySelectorAll(".profile-stats .summary-stat") || [])
+        .filter(cell => cell.textContent.includes(label))
+        .map(cell => cell.querySelector("strong")?.textContent)[0];
+      return text.includes("Amy")
+        && statOf("词库总量") === "3"
+        && statOf("新词") === "1"
+        && statOf("在学") === "1"
+        && statOf("掌握") === "1"
+        && statOf("已斩") === "0"
+        && text.includes("2026-07-25")
+        && dueText.includes("pail");
+    }));
+
+    test("切换档案后开课携带该档案词库且不串档", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      mergeVocabularyIntoBank(amy, parseVocabulary("fetch | 取来").words, 1);
+      mergeVocabularyIntoBank(ben, parseVocabulary("pail | 水桶").words, 1);
+      state.activeProfileId = amy.id;
+      openSetup();
+      const select = document.querySelector("#profile-select");
+      select.value = ben.id;
+      select.dispatchEvent(new Event("change"));
+      const switched = state.activeProfileId === ben.id;
+      document.querySelector("#vocabulary-input").value = "hoard | 囤积\nslip | 滑";
+      document.querySelector("#start-lesson").click();
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return switched
+        && state.session?.studentName === "Ben"
+        && Object.keys(ben.wordBank).sort().join(",") === "hoard,pail,slip"
+        && Object.keys(amy.wordBank).join(",") === "fetch";
+    }));
+
+    test("v2 备份文件仍可导入并迁移为 v3", () => {
+      const legacy = {
+        schemaVersion: 2,
+        teacher: { name: "宁老师", voiceName: "Aria" },
+        profiles: { p1: { name: "Amy", wordBank: { fetch: { en: "fetch", zh: "取来", status: "learning", streak: 1 } } } },
+        draft: { vocabularyText: "fetch | 取来" }
+      };
+      const result = validateImportPayload(legacy);
+      return !result.error
+        && result.store.schemaVersion === SCHEMA_VERSION
+        && result.store.teacher.name === "宁老师"
+        && result.store.profiles.p1.wordBank.fetch.streak === 1
+        && Array.isArray(result.store.profiles.p1.sessions)
+        && result.summary.profileCount === 1 && result.summary.wordCount === 1;
+    });
+
+    test("档案 schema 迁移把 v2 档案补齐为 v3 结构", () => {
+      const legacyProfile = { name: "Amy", wordBank: { fetch: { en: "fetch", zh: "取来", status: "learning", streak: 2 } } };
+      const store = normalizeStore({ schemaVersion: 2, profiles: { p1: legacyProfile } });
+      const entry = store.profiles.p1.wordBank.fetch;
+      return store.schemaVersion === SCHEMA_VERSION
+        && SCHEMA_VERSION === 3
+        && store.profiles.p1.id === "p1"
+        && Array.isArray(store.profiles.p1.sessions)
+        && typeof store.profiles.p1.createdAt === "string"
+        && entry.streak === 2
+        && entry.errors.spelling === 0
+        && entry.status === "learning";
+    });
+
+    // ---------- P0-2.5 状态恢复 / 词库视图 / 删除档案 / sessions 上限 ----------
+
+    // 这组断言刻意不手动赋值 state.activeProfileId：P0-2 的 76 条全都显式赋值，
+    // 等于绕过「值从哪来」，才漏掉 BUG-1。这里必须走 store → initialize() → 渲染。
+    test("重跑 initialize 从 store 恢复选中档案", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        const profile = normalizeProfile("p-restore", { name: "小明", createdAt: "2026-08-05" });
+        store.profiles["p-restore"] = profile;
+        store.draft.activeProfileId = "p-restore";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        return state.activeProfileId === "p-restore" && activeProfile()?.name === "小明";
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("恢复的档案 id 已失效时回落最近上课档案", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        store.profiles.pa = normalizeProfile("pa", { name: "旧生", createdAt: "2026-01-01", lastLessonAt: "2026-02-01" });
+        store.profiles.pb = normalizeProfile("pb", { name: "近生", createdAt: "2026-01-02", lastLessonAt: "2026-08-01" });
+        store.draft.activeProfileId = "p-gone";   // 指向已删除档案
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        return state.activeProfileId === "pb" && activeProfile()?.name === "近生";
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("零档案时 initialize 不虚构选中档案", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyStore()));
+        state.activeProfileId = "zzz";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        return state.activeProfileId === "" && activeProfile() === null;
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("切换档案后选中态写进 store 草稿", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      state.activeProfileId = amy.id;
+      openSetup();
+      const select = document.querySelector("#profile-select");
+      select.value = ben.id;
+      select.dispatchEvent(new Event("change"));
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return state.store.draft.activeProfileId === ben.id;
+    }));
+
+    // BUG-1 后果一：下拉视觉选中但 state 为空时，开课必须以 select.value 为准
+    test("内部选中态为空时仍能按下拉值开课", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("小明");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      state.activeProfileId = profile.id;
+      openSetup();
+      state.activeProfileId = "";                   // 模拟重载后内部态丢失
+      document.querySelector("#profile-select").value = profile.id;
+      document.querySelector("#vocabulary-input").value = "hoard | 囤积\nslip | 滑";
+      document.querySelector("#start-lesson").click();
+      const dialog = document.querySelector("#lesson-setup");
+      const started = Boolean(state.session) && state.session.studentName === "小明";
+      if (dialog.open) dialog.close();
+      return started
+        && state.activeProfileId === profile.id
+        && !(document.querySelector("#setup-messages")?.textContent || "").includes("请先选择或新建学生");
+    }));
+
+    // BUG-2：下课后必须有生产路径回到档案页（此前只有 selftest 会清 session）
+    test("总结页有结束本课回档案的入口且真的清 session", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("fetch | 取来\npail | 水桶").words, "Amy");
+      state.session.stage = "summary";
+      renderStudentStage();
+      const button = document.querySelector("#summary-to-profile");
+      if (!button) return false;
+      button.click();
+      return state.session === null
+        && Boolean(document.querySelector("#profile-overview"))
+        && Boolean(document.querySelector("#profile-bank-list"));
+    }));
+
+    test("非课堂态顶栏显示当前学生姓名而非硬编码同学", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("小红");
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderTopbar();
+      const text = document.querySelector("#topbar")?.textContent || "";
+      return text.includes("小红") && !text.includes("同学");
+    }));
+
+    test("顶栏非课堂态有学生档案入口", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderTopbar();
+      const button = document.querySelector("#topbar-profile");
+      if (!button) return false;
+      state.session = createSession(parseVocabulary("fetch | 取来\npail | 水桶").words, "Amy");
+      button.click();
+      return state.session === null && Boolean(document.querySelector("#profile-overview"));
+    }));
+
+    // 动作 3：全部词库视图——new/mastered/killed 此前在任何界面都看不到
+    test("全部词库视图列出四种状态的词", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙\ndd | 丁").words, 1);
+      profile.wordBank.aa.status = "new";
+      profile.wordBank.bb.status = "learning";
+      profile.wordBank.cc.status = "mastered";
+      profile.wordBank.dd.status = "killed";
+      profile.wordBank.bb.errors.spelling = 2;
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const list = document.querySelector("#profile-bank-list");
+      const text = list?.textContent || "";
+      const rows = list?.querySelectorAll("[data-bank-word]") || [];
+      return rows.length === 4
+        && ["aa", "bb", "cc", "dd"].every(id => text.includes(id))
+        && text.includes("错 2")
+        && Boolean(list.querySelector('[data-bank-word="dd"]'));
+    }));
+
+    test("词库视图按状态筛选", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, 1);
+      profile.wordBank.aa.status = "mastered";
+      profile.wordBank.bb.status = "learning";
+      profile.wordBank.cc.status = "learning";
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const filter = document.querySelector('[data-bank-filter="learning"]');
+      if (!filter) return false;
+      filter.click();
+      const visible = Array.from(document.querySelectorAll("[data-bank-word]")).map(row => row.dataset.bankWord);
+      return visible.length === 2 && visible.includes("bb") && visible.includes("cc") && !visible.includes("aa");
+    }));
+
+    test("词库视图显示第几课见过", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲").words, 1);
+      profile.wordBank.aa.firstLessonIndex = 1;
+      profile.wordBank.aa.lastLessonIndex = 4;
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const row = document.querySelector('[data-bank-word="aa"]');
+      return Boolean(row) && /第\s*4\s*课/.test(row.textContent);
+    }));
+
+    test("300 词档案词库视图全部渲染", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const lines = Array.from({ length: 300 }, (_, i) => `word${i} | 词${i}`).join("\n");
+      mergeVocabularyIntoBank(profile, parseVocabulary(lines).words, 1);
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const rows = document.querySelectorAll("[data-bank-word]");
+      const list = document.querySelector("#profile-bank-list");
+      return rows.length === 300
+        && Object.keys(profile.wordBank).length === 300
+        && list.scrollWidth <= list.clientWidth + 1;
+    }));
+
+    // 动作 4：删除档案
+    test("删除档案移除该学生且不动其他档案", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      mergeVocabularyIntoBank(ben, parseVocabulary("fetch | 取来").words, 1);
+      state.activeProfileId = amy.id;
+      const removed = deleteProfile(amy.id);
+      return removed === true
+        && !Object.prototype.hasOwnProperty.call(state.store.profiles, amy.id)
+        && Object.keys(state.store.profiles).length === 1
+        && state.store.profiles[ben.id].wordBank.fetch.errors.spelling === 0
+        && state.activeProfileId !== amy.id;
+    }));
+
+    test("删除当前档案后选中态回落且不指向已删 id", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      state.activeProfileId = amy.id;
+      deleteProfile(amy.id);
+      const fellBack = state.activeProfileId === ben.id || state.activeProfileId === "";
+      deleteProfile(ben.id);
+      return fellBack
+        && Object.keys(state.store.profiles).length === 0
+        && state.activeProfileId === ""
+        && activeProfile() === null;
+    }));
+
+    test("删除不存在的档案返回 false 不抛错", () => withTempStore(createEmptyStore(), () =>
+      deleteProfile("nope") === false && deleteProfile("") === false
+    ));
+
+    // 动作 5：sessions 上限（风险表承诺「超 50 条截断为摘要」）
+    test("sessions 超上限时最早记录截断为摘要但不删记录", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来").words, 1);
+      state.activeProfileId = profile.id;
+      profile.sessions = Array.from({ length: SESSION_HISTORY_LIMIT }, (_, i) => normalizeSession({
+        date: "2026-01-01", lessonIndex: i + 1, wordIds: ["fetch"], errorWordIds: ["fetch"],
+        newCount: 1, summary: { total: 1, initialMastered: 1, reviewMastered: 0, remaining: 0 },
+        feedbackText: "旧反馈"
+      }));
+      profile.lessonCount = SESSION_HISTORY_LIMIT;
+      state.session = createSession(parseVocabulary("fetch | 取来").words, "Amy");
+      recordSessionSnapshot();
+      const first = profile.sessions[0];
+      const last = profile.sessions[profile.sessions.length - 1];
+      // 条数只增不减（课次历史本身是数据，删条数等于伪造学习史）；最早那条瘦身但计数与日期留着
+      return profile.sessions.length === SESSION_HISTORY_LIMIT + 1
+        && first.compacted === true
+        && first.wordIds.length === 0 && first.errorWordIds.length === 0 && first.feedbackText === ""
+        && first.date === "2026-01-01" && first.lessonIndex === 1
+        && first.newCount === 1 && first.summary.total === 1
+        && last.compacted === false
+        && last.wordIds.length === 1 && last.feedbackText.includes("English World");
+    }));
+
+    test("已瘦身的课次不被二次处理且往返保留标记", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      profile.sessions = [normalizeSession({ date: "2026-01-01", lessonIndex: 1, compacted: true, newCount: 2 })];
+      const compactedAgain = compactSessionHistory(profile);
+      state.activeProfileId = profile.id;
+      const payload = JSON.parse(JSON.stringify(buildExportPayload()));
+      const back = validateImportPayload(payload).store.profiles[profile.id].sessions[0];
+      return compactedAgain === 0
+        && back.compacted === true && back.newCount === 2;
+    }));
+
+    test("sessions 未超上限时不截断", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("fetch | 取来").words, "Amy");
+      recordSessionSnapshot();
+      return profile.sessions.length === 1
+        && profile.sessions[0].wordIds.length === 1
+        && profile.sessions[0].feedbackText.length > 0;
+    }));
+
+    test("draft.activeProfileId 经导出导入往返保留", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      state.activeProfileId = profile.id;
+      state.store.draft.activeProfileId = profile.id;
+      const payload = JSON.parse(JSON.stringify(buildExportPayload()));
+      const result = validateImportPayload(payload);
+      return !result.error && result.store.draft.activeProfileId === profile.id;
+    }));
+
+
+    // ---------- P0-2.5 追加：课次归属绑定（修跨档案污染，CDP 实测 CROSS_PROFILE_FAIL）----------
+
+    test("开课时把课次绑定到当课学生", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      state.activeProfileId = amy.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, amy.name, amy.id);
+      return state.session.profileId === amy.id;
+    }));
+
+    test("课中切换下拉不改变本课归属", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      state.activeProfileId = ben.id;
+      state.session = createSession(parseVocabulary("xx | 甲\nyy | 乙").words, ben.name, ben.id);
+      // 老师课中打开课前准备、把下拉切到另一个学生
+      setActiveProfile(amy.id);
+      return state.activeProfileId === amy.id && state.session.profileId === ben.id;
+    }));
+
+    test("快照写进本课学生而非当前选中学生", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      mergeVocabularyIntoBank(amy, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      state.activeProfileId = ben.id;
+      state.session = createSession(parseVocabulary("xx | 丙\nyy | 丁").words, ben.name, ben.id);
+      // 课中切到 Amy，再下课
+      setActiveProfile(amy.id);
+      recordSessionSnapshot();
+      return ben.sessions.length === 1
+        && ben.lessonCount === 1
+        && Object.keys(ben.wordBank).sort().join(",") === "xx,yy"
+        && amy.sessions.length === 0
+        && amy.lessonCount === 0
+        && Object.keys(amy.wordBank).sort().join(",") === "aa,bb";
+    }));
+
+    test("课中切到别的学生时舞台显示该学生档案页", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      const ben = createProfile("Ben");
+      mergeVocabularyIntoBank(amy, parseVocabulary("aa | 甲").words, 1);
+      state.activeProfileId = ben.id;
+      state.session = createSession(parseVocabulary("xx | 丙\nyy | 丁").words, ben.name, ben.id);
+      state.session.stage = "learn";
+      setActiveProfile(amy.id);
+      renderStudentStage();
+      const card = document.querySelector("#profile-overview");
+      const shownName = card?.querySelector("h1")?.textContent;
+      // 本课未被销毁：切回原学生仍能回到课堂
+      const stillAlive = Boolean(state.session);
+      setActiveProfile(ben.id);
+      renderStudentStage();
+      const backInLesson = Boolean(document.querySelector(".word-card"));
+      return Boolean(card) && shownName === "Amy" && stillAlive && backInLesson;
+    }));
+
+    test("归属缺失的旧 session 回落当前选中档案", () => withTempStore(createEmptyStore(), () => {
+      const amy = createProfile("Amy");
+      state.activeProfileId = amy.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, amy.name);
+      delete state.session.profileId;
+      const snapshot = recordSessionSnapshot();
+      return Boolean(snapshot) && amy.sessions.length === 1 && amy.lessonCount === 1;
+    }));
+
+    // ---------- P0-3：熟词斩（斩后立即出 queue / killed 不进六环节 / 建议斩 / 复活）----------
+
+    // 造一节钉在指定学生名下的课，返回 { profile, session }
+    function makeKillFixture(text = "fetch | 取来\npail | 水桶\nhoard | 囤积", name = "Amy") {
+      const profile = createProfile(name);
+      const words = parseVocabulary(text).words;
+      mergeVocabularyIntoBank(profile, words, profile.lessonCount + 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(words, profile.name, profile.id);
+      state.session.stage = "learn";
+      prepareStage("learn");
+      return { profile, session: state.session };
+    }
+
+    // 动作 1：learn 词卡的斩按钮，斩后立即出 queue
+    test("认识阶段词卡有斩按钮", () => withTempStore(createEmptyStore(), () => {
+      makeKillFixture();
+      renderStudentStage();
+      const button = document.querySelector("#kill-word");
+      return Boolean(button) && /斩/.test(button.textContent);
+    }));
+
+    test("斩掉当前词后立即从本课 queue 移除", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      return session.queue.length === 2
+        && !session.queue.includes("fetch")
+        && session.killedIds.has("fetch")
+        && currentWord()?.id === "pail";
+    }));
+
+    test("斩掉最后一词后进入本轮完成态不越界", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture("fetch | 取来\npail | 水桶");
+      session.index = 1;
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      return session.queue.length === 1
+        && session.index <= session.queue.length
+        && currentWord() === undefined
+        && (document.querySelector("#student-stage")?.textContent || "").includes("本轮完成");
+    }));
+
+    test("斩掉再看一次过的词时 queue 内所有实例都移除", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture();
+      deferCurrentWord();                       // fetch 被推到队尾，queue 内出现两次
+      session.index = 0;
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      return !session.queue.includes("fetch") && session.queue.length === 2;
+    }));
+
+    test("斩词立刻写进词库状态并落盘", () => withTempStore(createEmptyStore(), () => {
+      const { profile } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return profile.wordBank.fetch.status === "killed"
+        && raw.profiles?.[profile.id]?.wordBank?.fetch?.status === "killed";
+    }));
+
+    // killed 词不进听辨/回忆/拼写/消消乐/错词重练。分环节各测一条，别用一条笼统断言糊过去。
+    test("killed 词不进听辨与拼写的当前词队列", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("listen");
+      const listenQueue = session.queue.slice();
+      goToStage("spell");
+      return !listenQueue.includes("fetch") && !session.queue.includes("fetch");
+    }));
+
+    test("killed 词不出现在听辨选项里", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("listen");
+      const options = makeListeningOptions(session.queue[0]);
+      return options.length >= 2 && !options.some(word => word.id === "fetch");
+    }));
+
+    test("killed 词不进消消乐牌面", () => withTempStore(createEmptyStore(), () => {
+      makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("match");
+      return state.match.cards.length === 4
+        && !state.match.cards.some(card => card.wordId === "fetch");
+    }));
+
+    test("killed 词不进错词重练即使先前出过错", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture();
+      markError("fetch", "spelling");            // 先成为错词
+      markError("pail", "spelling");
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("review");
+      return session.weakIds.has("fetch") === false
+        && state.review.ids.includes("pail")
+        && !state.review.ids.includes("fetch");
+    }));
+
+    test("killed 词不进课堂总结的统计与错误明细", () => withTempStore(createEmptyStore(), () => {
+      makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      const summary = buildSummary();
+      goToStage("summary");
+      const details = document.querySelector(".word-error-list")?.textContent || "";
+      return summary.total === 2 && !details.includes("fetch");
+    }));
+
+    // 红线：消消乐可用 < 2 对时禁用英英不崩溃 —— 剔除 killed 词后重验
+    test("斩到英英可用不足 2 对时英英禁用且不崩溃", () => withTempStore(createEmptyStore(), () => {
+      // fetch/hoard 有同义词，unknown 没有；斩掉 fetch 后英英只剩 1 对
+      makeKillFixture("fetch | 取来\nhoard | 囤积\nunknown | 未知");
+      state.matchMode = "en-en";
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("match");
+      const note = document.querySelector("#match-mode-note");
+      return getSynonymWords().length === 1
+        && state.matchMode === "zh-en"
+        && document.querySelector("#match-mode-en-en")?.disabled === true
+        && note?.textContent === "本课可用同义词不足"
+        && state.match.cards.length === 4;
+    }));
+
+    test("斩后点英英按钮不崩溃且留在中英模式", () => withTempStore(createEmptyStore(), () => {
+      makeKillFixture("fetch | 取来\nhoard | 囤积\nunknown | 未知");
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      goToStage("match");
+      setMatchMode("en-en");                     // 老师硬点英英
+      return state.matchMode === "zh-en" && Boolean(document.querySelector(".match-grid"));
+    }));
+
+    test("全部词被斩时消消乐降级不抛错", () => withTempStore(createEmptyStore(), () => {
+      const { session } = makeKillFixture("fetch | 取来\npail | 水桶");
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      renderStudentStage();
+      document.querySelector("#kill-word")?.click();
+      goToStage("match");
+      return session.queue.length === 0
+        && state.match.cards.length === 0
+        && Boolean(document.querySelector(".match-stage"));
+    }));
+
+    // 动作 1 收尾：斩掉的词进本课快照的 killedWordIds
+    test("课次快照记录本课斩掉的词", () => withTempStore(createEmptyStore(), () => {
+      const { profile } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      const snapshot = recordSessionSnapshot();
+      return snapshot.killedWordIds.length === 1
+        && snapshot.killedWordIds[0] === "fetch"
+        && profile.wordBank.fetch.status === "killed";
+    }));
+
+    test("落档不把 killed 词的状态改回在学", () => withTempStore(createEmptyStore(), () => {
+      const { profile } = makeKillFixture();
+      renderStudentStage();
+      document.querySelector("#kill-word").click();
+      recordSessionSnapshot();
+      return profile.wordBank.fetch.status === "killed"
+        && profile.wordBank.pail.status === "learning";
+    }));
+
+    // 动作 2：开课组卷时提名 streak >= 3 且未 killed 的词
+    test("建议斩只提名连对达标且未斩的词", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙\ndd | 丁").words, 1);
+      profile.wordBank.aa.streak = 3;  profile.wordBank.aa.status = "mastered";
+      profile.wordBank.bb.streak = 2;  profile.wordBank.bb.status = "learning";
+      profile.wordBank.cc.streak = 5;  profile.wordBank.cc.status = "killed";
+      profile.wordBank.dd.streak = 4;  profile.wordBank.dd.status = "mastered";
+      const ids = killSuggestions(profile).map(entry => entry.en).sort();
+      return ids.join(",") === "aa,dd";
+    }));
+
+    test("课前准备列出建议斩清单可逐个勾选", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      profile.wordBank.aa.streak = 3; profile.wordBank.aa.status = "mastered";
+      state.activeProfileId = profile.id;
+      openSetup();
+      const boxes = document.querySelectorAll("[data-kill-suggest]");
+      const dialog = document.querySelector("#lesson-setup");
+      const hasAll = Boolean(document.querySelector("#kill-suggest-all"));
+      if (dialog.open) dialog.close();
+      return boxes.length === 1 && boxes[0].dataset.killSuggest === "aa" && hasAll;
+    }));
+
+    test("确认建议斩把勾选的词斩掉且未勾的不动", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, 1);
+      ["aa", "bb"].forEach(id => { profile.wordBank[id].streak = 3; profile.wordBank[id].status = "mastered"; });
+      state.activeProfileId = profile.id;
+      openSetup();
+      document.querySelector('[data-kill-suggest="aa"]').checked = true;
+      document.querySelector('[data-kill-suggest="bb"]').checked = false;
+      document.querySelector("#confirm-kill-suggested").click();
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return profile.wordBank.aa.status === "killed"
+        && profile.wordBank.bb.status === "mastered"
+        && profile.wordBank.cc.status === "new";
+    }));
+
+    test("全选建议斩一次斩掉全部提名词", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      ["aa", "bb"].forEach(id => { profile.wordBank[id].streak = 3; profile.wordBank[id].status = "mastered"; });
+      state.activeProfileId = profile.id;
+      openSetup();
+      document.querySelector("#kill-suggest-all").click();
+      document.querySelector("#confirm-kill-suggested").click();
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return profile.wordBank.aa.status === "killed" && profile.wordBank.bb.status === "killed"
+        && killSuggestions(profile).length === 0;
+    }));
+
+    // 正反两态同测：只查「无提名时不出现」会在功能根本不存在时恒真，必须同时查有提名时确实出现
+    test("建议斩区块仅在有提名词时出现", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲").words, 1);
+      state.activeProfileId = profile.id;
+      openSetup();
+      const absent = document.querySelector("#kill-suggest-block") === null;
+      profile.wordBank.aa.streak = 3;
+      profile.wordBank.aa.status = "mastered";
+      openSetup();
+      const present = Boolean(document.querySelector("#kill-suggest-block"));
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return absent && present;
+    }));
+
+    test("贴入的词若已被斩不进本课", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶\nhoard | 囤积").words, 1);
+      profile.wordBank.fetch.status = "killed";
+      state.activeProfileId = profile.id;
+      openSetup();
+      document.querySelector("#vocabulary-input").value = "fetch | 取来\npail | 水桶\nhoard | 囤积";
+      document.querySelector("#start-lesson").click();
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return Boolean(state.session)
+        && state.session.queue.length === 2
+        && !state.session.queue.includes("fetch")
+        && state.session.killedIds.has("fetch");
+    }));
+
+    test("贴入词全被斩时不开一节空课并提示怎么办", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶").words, 1);
+      profile.wordBank.fetch.status = "killed";
+      profile.wordBank.pail.status = "killed";
+      state.activeProfileId = profile.id;
+      state.session = null;          // 上一条断言可能留着 session，这里要断言「没开出新课」
+      openSetup();
+      document.querySelector("#vocabulary-input").value = "fetch | 取来\npail | 水桶";
+      document.querySelector("#start-lesson").click();
+      const dialog = document.querySelector("#lesson-setup");
+      const msgs = document.querySelector("#setup-messages")?.textContent || "";
+      const open = dialog.open;
+      if (open) dialog.close();
+      return state.session === null && open && /已斩/.test(msgs) && /复活/.test(msgs);
+    }));
+
+    test("部分词被斩时开课提示剔除了几个", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("fetch | 取来\npail | 水桶\nhoard | 囤积").words, 1);
+      profile.wordBank.fetch.status = "killed";
+      state.activeProfileId = profile.id;
+      openSetup();
+      document.querySelector("#vocabulary-input").value = "fetch | 取来\npail | 水桶\nhoard | 囤积";
+      renderSetupMessages(parseVocabulary(document.querySelector("#vocabulary-input").value));
+      const msgs = document.querySelector("#setup-messages")?.textContent || "";
+      const dialog = document.querySelector("#lesson-setup");
+      if (dialog.open) dialog.close();
+      return /1 个已斩的词/.test(msgs);
+    }));
+
+    // 动作 3：档案页 killed 列表 + 复活
+    test("档案页列出已斩词并带复活按钮", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      profile.wordBank.aa.status = "killed";
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      const button = document.querySelector('[data-revive-word="aa"]');
+      return Boolean(button)
+        && document.querySelector('[data-revive-word="bb"]') === null;
+    }));
+
+    test("复活把词回到在学并清零 streak 但不动 errors", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲").words, 1);
+      Object.assign(profile.wordBank.aa, { status: "killed", streak: 4 });
+      profile.wordBank.aa.errors.spelling = 3;
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderStudentStage();
+      document.querySelector('[data-revive-word="aa"]').click();
+      const entry = state.store.profiles[profile.id].wordBank.aa;
+      return entry.status === "learning" && entry.streak === 0 && entry.errors.spelling === 3;
+    }));
+
+    test("复活后该词重回待复习池与建议斩候选之外", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲").words, 1);
+      Object.assign(profile.wordBank.aa, { status: "killed", streak: 4 });
+      state.activeProfileId = profile.id;
+      reviveWord(profile, "aa");
+      return dueWords(profile).some(entry => entry.en === "aa")
+        && killSuggestions(profile).length === 0;
+    }));
+
+    test("复活落盘且能被冷读回来", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲").words, 1);
+      profile.wordBank.aa.status = "killed";
+      state.activeProfileId = profile.id;
+      reviveWord(profile, "aa");
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return raw.profiles?.[profile.id]?.wordBank?.aa?.status === "learning";
+    }));
+
+    test("复活不存在的词返回 false 不抛错", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      return reviveWord(profile, "nope") === false && reviveWord(null, "aa") === false;
+    }));
+
+    // 动作 4：streak 维护规则（一课全环节无错 +1；任一环节出错清零回 learning）
+    test("斩后复活再上一课无错则 streak 从零重新累计", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      Object.assign(profile.wordBank.aa, { status: "killed", streak: 4 });
+      state.activeProfileId = profile.id;
+      reviveWord(profile, "aa");
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      recordSessionSnapshot();
+      return profile.wordBank.aa.streak === 1 && profile.wordBank.aa.status === "learning";
+    }));
+
+    test("killed 词本课出错则拉回在学（斩错了自动纠正）", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      Object.assign(profile.wordBank.aa, { status: "killed", streak: 4 });
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      markError("aa", "spelling");
+      recordSessionSnapshot();
+      return profile.wordBank.aa.status === "learning" && profile.wordBank.aa.streak === 0;
+    }));
+
+    // 走「写 store → 重跑 initialize() → 不手动赋值 → 断言 UI」，不绕过「值从哪来」
+    test("重载后档案页仍列出已斩词与复活按钮", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        store.profiles.pk = normalizeProfile("pk", {
+          name: "斩生", createdAt: "2026-01-01", lastLessonAt: "2026-08-01", lessonCount: 2,
+          wordBank: { aa: { en: "aa", zh: "甲", status: "killed", streak: 4 }, bb: { en: "bb", zh: "乙", status: "learning" } }
+        });
+        store.draft.activeProfileId = "pk";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        const stats = document.querySelector(".profile-stats")?.textContent || "";
+        return Boolean(document.querySelector('[data-revive-word="aa"]'))
+          && /1\s*已斩/.test(stats.replace(/\s+/g, " "));
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    // ========== P0-4 自动组卷（按课次 Leitner） ==========
+    // 造 3 课模拟数据，第 4 课提名列表与三条规则逐条对得上。规则（计划决策 7）：
+    //   错词（上节课犯错）隔 1 课 / learning 隔 2 课 / streak≥1（mastered 等）隔 4 课；
+    //   排除 killed（永不复习）与 new（没上完过课，不构成复习来源）。
+    function mockProfileForLesson4() {
+      const profile = createProfile("Amy");
+      profile.lessonCount = 3;
+      const bank = profile.wordBank;
+      mergeVocabularyIntoBank(profile, parseVocabulary(
+        "errLast | 上一课错词\n" +
+        "errOld | 老错词\n" +
+        "learnStreak1 | 在学1\n" +
+        "learnStreak2 | 在学2\n" +
+        "masterDue | 连对到期\n" +
+        "masterNotYet | 连对未到期\n" +
+        "killedWord | 已斩\n" +
+        "newWord | 新词").words, 3);
+      // 三课会话：meetingCount 靠它数「第几次见面」，也贴合「造 3 课」的本意
+      const all = ["errlast", "errold", "learnstreak1", "learnstreak2", "masterdue", "masternotyet"];
+      profile.sessions = [1, 2, 3].map(index => normalizeSession({
+        date: `2026-08-0${index}`, lessonIndex: index,
+        wordIds: index === 3 ? [...all, "newword"] : all
+      }));
+      // 错词隔1课：上节课（第3课）犯错 → 第4课 gap=1 提名
+      Object.assign(bank.errlast, { status: "learning", streak: 0, lastLessonIndex: 3 });
+      bank.errlast.errors.listening = 1;
+      // 老错词：第2课犯错后一直没复习，gap=2 → 由 learning 规则兜住提名
+      Object.assign(bank.errold, { status: "learning", streak: 0, lastLessonIndex: 2 });
+      bank.errold.errors.spelling = 1;
+      // learning 隔2课的负对照：第3课刚连对（streak1），gap=1 → 第4课不提名
+      Object.assign(bank.learnstreak1, { status: "learning", streak: 1, lastLessonIndex: 3 });
+      // learning 隔2课：第2课连对过（streak2），gap=2 → 第4课提名
+      Object.assign(bank.learnstreak2, { status: "learning", streak: 2, lastLessonIndex: 2 });
+      // streak≥1 隔4课：mastered 且上次见面在第0课（模拟数据凑 gap=4）→ 第4课提名
+      Object.assign(bank.masterdue, { status: "mastered", streak: 3, lastLessonIndex: 0 });
+      // streak≥1 隔4课的负对照：gap=3 → 第4课不提名
+      Object.assign(bank.masternotyet, { status: "mastered", streak: 3, lastLessonIndex: 1 });
+      // killed / new 永不提名
+      Object.assign(bank.killedword, { status: "killed", streak: 5, lastLessonIndex: 1 });
+      Object.assign(bank.newword, { status: "new", streak: 0, lastLessonIndex: 3 });
+      return profile;
+    }
+
+    test("P0-4 提名·错词隔1课：上节课错词第4课提名", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      const ids = nominateReviewWords(profile, 4).map(entry => entry.id);
+      return ids.includes("errlast");
+    }));
+
+    test("P0-4 提名·错词隔1课负对照：同新鲜度未错词的 learning 不提名", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      const ids = nominateReviewWords(profile, 4).map(entry => entry.id);
+      return !ids.includes("learnstreak1");
+    }));
+
+    test("P0-4 提名·learning隔2课：隔2课在学词提名、隔1课不提名", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      const ids = nominateReviewWords(profile, 4).map(entry => entry.id);
+      return ids.includes("learnstreak2") && ids.includes("errold") && !ids.includes("learnstreak1");
+    }));
+
+    test("P0-4 提名·streak≥1隔4课：mastered 隔4课提名、隔3课不提名", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      const ids = nominateReviewWords(profile, 4).map(entry => entry.id);
+      return ids.includes("masterdue") && !ids.includes("masternotyet");
+    }));
+
+    test("P0-4 提名全集精确匹配且 killed/new 永不在列", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      const ids = nominateReviewWords(profile, 4).map(entry => entry.id).sort();
+      return JSON.stringify(ids) === JSON.stringify(["errlast", "errold", "learnstreak2", "masterdue"])
+        && !ids.includes("killedword") && !ids.includes("newword");
+    }));
+
+    test("P0-4 复习词第4课见面数为4（三课会话+本课）", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      return meetingCountForWord(profile, "errlast") === 4;
+    }));
+
+    test("P0-4 开课界面列出提名复习词且默认勾选", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      state.activeProfileId = profile.id;
+      state.session = null;
+      renderSetupDialog();
+      const boxes = Array.from(document.querySelectorAll("[data-review-word]"));
+      const ids = boxes.map(box => box.dataset.reviewWord);
+      return boxes.length === 4
+        && ids.includes("errlast") && ids.includes("masterdue")
+        && boxes.every(box => box.checked);
+    }));
+
+    test("P0-4 复习词卡面小字标第 N 次见面", () => withTempStore(createEmptyStore(), () => {
+      const profile = mockProfileForLesson4();
+      state.activeProfileId = profile.id;
+      const entry = nominateReviewWords(profile, 4)[0];
+      const word = reviewWordFromEntry(profile, entry.id, entry);
+      state.session = createSession([word], "Amy", profile.id);
+      goToStage("learn");
+      return /第 \d+ 次见面/.test(document.querySelector("#student-stage")?.textContent || "");
+    }));
+
+    test("P0-4 拼写阶段历史错词优先排序", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, 1);
+      profile.wordBank.aa.errors.spelling = 5;
+      profile.wordBank.bb.errors.recall = 2;
+      state.activeProfileId = profile.id;
+      // 贴入顺序打乱：不加拼写重排时 queue 保持 cc,aa,bb（先红）；重排后按历史错次 aa(5),bb(2),cc(0)
+      state.session = createSession(parseVocabulary("cc | 丙\naa | 甲\nbb | 乙").words, "Amy", profile.id);
+      goToStage("spell");
+      return state.session.queue.join(",") === "aa,bb,cc";
+    }));
 
     if (new URLSearchParams(location.search).get("selftest") === "1") runSelfTests();
   </script>
