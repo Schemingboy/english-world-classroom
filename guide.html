@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English World 一对一词汇课堂台 · 老师上手手册</title>
+<style>
+  :root { --paper: #fdf8ef; --ink: #4b514a; --green: #3f6b52; --coral: #d46d63; --gold: #e8a950; --line: #e3d8c4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0 20px 80px; background: var(--paper); color: var(--ink);
+    font: 16px/1.75 "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { padding: 44px 0 28px; border-bottom: 2px solid var(--line); }
+  h1 { margin: 0 0 10px; font-size: 1.7rem; color: var(--green); }
+  .lede { margin: 0; font-size: 1.05rem; }
+  nav { margin: 26px 0 0; padding: 16px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+  nav p { margin: 0 0 8px; font-weight: 700; font-size: .92rem; color: var(--green); }
+  nav ol { margin: 0; padding-left: 22px; }
+  nav a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line); }
+  nav a:hover { color: var(--coral); }
+  section { padding: 34px 0 6px; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0 0 4px; font-size: 1.25rem; color: var(--green); }
+  .tldr { margin: 0 0 18px; padding: 10px 14px; border-left: 4px solid var(--gold);
+    background: #fff; border-radius: 0 10px 10px 0; font-weight: 600; }
+  ol.steps { padding-left: 24px; }
+  ol.steps li { margin: 0 0 10px; }
+  .btn { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f0e6d4;
+    border: 1px solid var(--line); font-size: .93em; white-space: nowrap; }
+  .warn { margin: 16px 0; padding: 12px 16px; border-radius: 10px;
+    background: #fdeeec; border: 1px solid #f2cfcb; }
+  .warn strong { color: var(--coral); }
+  .ok { margin: 16px 0; padding: 12px 16px; border-radius: 10px;
+    background: #eef5ef; border: 1px solid #cfe2d4; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .95rem; }
+  th, td { padding: 9px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: #f5ece0; font-weight: 700; }
+  code { padding: 1px 6px; border-radius: 5px; background: #f0e6d4; font-size: .93em;
+    font-family: ui-monospace, Consolas, monospace; }
+  footer { padding: 30px 0 0; font-size: .9rem; color: #7d8479; }
+  @media (max-width: 560px) { body { padding: 0 14px 60px; } h1 { font-size: 1.45rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>English World 一对一词汇课堂台 · 老师上手手册</h1>
+  <p class="lede">这份手册只讲六件事。全部读完约五分钟，但你不必读完——遇到哪件事翻哪一节就行。</p>
+</header>
+
+<nav>
+  <p>六件事</p>
+  <ol>
+    <li><a href="#activate">第一次打开：填激活码</a></li>
+    <li><a href="#student">建一个学生</a></li>
+    <li><a href="#lesson">上一节课</a></li>
+    <li><a href="#backup">备份在哪</a></li>
+    <li><a href="#移机">换电脑怎么办</a></li>
+    <li><a href="#lost">数据丢了怎么办</a></li>
+  </ol>
+</nav>
+
+<section id="activate">
+  <h2>1 · 第一次打开：填激活码</h2>
+  <p class="tldr">一句话：填你买时收到的 <code>EW-XXXX-XXXX-XXXX</code> 和你的姓名，之后角落会显示「授权给：你」。</p>
+  <ol class="steps">
+    <li>打开网址，会自动弹出激活框。</li>
+    <li>填激活码和你的姓名，点 <span class="btn">激活</span>。</li>
+    <li>顶栏左上角出现「授权给：你的名字」就成了。</li>
+  </ol>
+  <div class="ok">
+    <strong>不想现在填也行。</strong>点 <span class="btn">先试用</span>，所有功能一个不少，
+    只是顶栏挂着「未激活试用版」，发家长的反馈文案末尾会多一行产品署名。什么时候填都来得及。
+  </div>
+  <p>激活码手抄或口头转述时不用担心 I/O/0/1 认错——这四个字符不在码里。大小写、空格、连字符都随意，填错格式会当场告诉你错在哪。</p>
+</section>
+
+<section id="student">
+  <h2>2 · 建一个学生</h2>
+  <p class="tldr">一句话：只需要一个姓名。词库、错词、课次这些以后自己长出来。</p>
+  <ol class="steps">
+    <li>顶栏点 <span class="btn">准备新课</span>（或 <span class="btn">打开课前准备</span>）。</li>
+    <li>学生下拉里选 <strong>新建学生</strong>，填姓名，就这样。</li>
+  </ol>
+  <p>同名学生可以共存，界面会显示成「小明（2026-08-07）」用建档日期区分。</p>
+  <p>建错了要删：顶栏 <span class="btn">学生档案</span> → <span class="btn">删除该学生</span>。删之前会先自动导出一份备份，不会让你赤手空拳删。</p>
+</section>
+
+<section id="lesson">
+  <h2>3 · 上一节课</h2>
+  <p class="tldr">一句话：选学生 → 贴词表 → 开始，其余八个环节按顺序点下去就行。</p>
+  <ol class="steps">
+    <li><strong>贴词表</strong>。一行一个词，格式 <code>英文 | 中文 | 例句（可选）</code>。竖线两边有没有空格都行。至少两个词才能开课。</li>
+    <li><strong>看提名的复习词</strong>。第二课起，系统会按「上节课的错词 / 还在学的 / 好久没见的」自动提名复习词，默认全勾，不想练的取消勾选即可。</li>
+    <li><strong>点 <span class="btn">开始课堂</span></strong>，然后照顺序走：认识单词 → 听音辨词 → 主动回忆 → 拼写挑战 → 趣味巩固 → 错词重练 → 课堂总结。</li>
+    <li><strong>总结页复制家长反馈</strong>。点 <span class="btn">复制反馈</span>，直接粘到微信。文案里含累计学习多少词、已掌握多少。</li>
+    <li><strong>点 <span class="btn">结束本课 · 回到档案</span></strong> 收尾。</li>
+  </ol>
+  <h3 style="font-size:1.05rem;margin:22px 0 6px;color:var(--green)">顺手会用到的两件事</h3>
+  <table>
+    <tr><th>你想做</th><th>怎么做</th></tr>
+    <tr><td>学生已经会了，当面宣布掌握</td><td>认识单词阶段词卡上点 <span class="btn">⚔ 斩掉这个词</span>。这个词立刻退出本课全部环节，也不算进统计和家长反馈。</td></tr>
+    <tr><td>斩错了想要回来</td><td><span class="btn">学生档案</span> → 词库里找到它 → <span class="btn">复活</span>。累计错次不会被清掉，学习史保留。</td></tr>
+  </table>
+  <p>连对三次的词，下次开课会被提名「建议斩」，由你勾选确认。系统不会替你自动斩——当面告诉学生「这个你已经掌握了」是教学时刻，不该被程序抢走。</p>
+</section>
+
+<section id="backup">
+  <h2>4 · 备份在哪</h2>
+  <p class="tldr">一句话：每次下课自动下载一个 <code>english-world-backup-日期.json</code> 到你的下载文件夹。这就是你全部的数据。</p>
+  <p>学生数据只存在<strong>你这台电脑的这个浏览器里</strong>，我这边碰不到（这也是你可以直接告诉家长的技术事实）。代价是：清缓存、换浏览器、换电脑，数据就没了。所以备份不是可选项。</p>
+  <ol class="steps">
+    <li><strong>自动</strong>：每次进入课堂总结时自动下载一份。浏览器第一次问你要不要允许多个下载，点「允许」。</li>
+    <li><strong>手动</strong>：教师控场台的 <span class="btn">立即备份数据</span>，随时可点。</li>
+    <li><strong>看状态</strong>：教师控场台常驻一行备份状态——从没备份过时写「尚未备份」，备过之后变成「上次备份：×月×日」。这行日期不动，就是没在备份，别忽略它。</li>
+  </ol>
+  <div class="ok">
+    <strong>建议：</strong>把浏览器下载目录设成网盘同步文件夹（微信网盘 / 坚果云 / OneDrive 都行）。
+    这样每次下课备份自动上云，换电脑时也顺手取得到。
+  </div>
+</section>
+
+<section id="移机">
+  <h2>5 · 换电脑怎么办</h2>
+  <p class="tldr">一句话：新电脑打开同一个网址，把最新那个备份 json 导进去。</p>
+  <ol class="steps">
+    <li>在旧电脑上点一次 <span class="btn">立即备份数据</span>，拿到最新的 json。</li>
+    <li>新电脑打开网址，填一次激活码（同一个码可以继续用）。</li>
+    <li>顶栏 <span class="btn">☰</span> → <span class="btn">从备份文件恢复</span>，选那个 json，会先给你看「几个学生 · 几个词 · 最后课次日期」再让你确认。</li>
+    <li>选 <span class="btn">覆盖导入</span>（新电脑上没数据，覆盖最干净）。</li>
+  </ol>
+  <div class="warn">
+    <strong>两个入口的数据不通。</strong>网址版和你双击打开的本地 HTML 文件，浏览器视作两个不同的地方，
+    数据各存一份、互不可见。<strong>请固定只用网址</strong>，本地文件只在网址打不开时应急，
+    用完记得导一份备份带回网址版。
+  </div>
+</section>
+
+<section id="lost">
+  <h2>6 · 数据丢了怎么办</h2>
+  <p class="tldr">一句话：找下载文件夹里最新的 <code>english-world-backup-*.json</code>，点「从备份文件恢复」。</p>
+  <ol class="steps">
+    <li>顶栏点 <span class="btn">☰</span> 打开教师控场台，备份那一组里就有 <span class="btn">从备份文件恢复</span>。</li>
+    <li>选备份文件，看清预览里的学生数和最后课次日期，确认是你要的那份。</li>
+    <li>选 <span class="btn">覆盖导入</span> 还是 <span class="btn">合并导入</span>：
+      <ul>
+        <li><strong>覆盖</strong>——当前是空的、或确定备份比现状新。</li>
+        <li><strong>合并</strong>——两边都有数据、不想丢掉任何一边。</li>
+      </ul>
+    </li>
+  </ol>
+  <p>导入前系统会先把当前数据自动导出一份，所以就算选错了导入方式，也还有退路。</p>
+  <div class="warn">
+    <strong>如果连备份文件都找不到</strong>，那份数据确实没有了——没有云端副本可以帮你找回，
+    这是「数据只在你自己电脑上」的另一面。所以第 4 节那句「把下载目录设成网盘同步文件夹」值得花两分钟设一次。
+  </div>
+</section>
+
+<section>
+  <h2>零碎但有用</h2>
+  <table>
+    <tr><th>情况</th><th>说明</th></tr>
+    <tr><td>断网了还能上课吗</td><td>能。页面打开后整节课不需要网络，八个环节全部照常。</td></tr>
+    <tr><td>挂我自己机构的名字</td><td>顶栏 <span class="btn">设置</span> 里填「机构名称」和「老师姓名」，两个都填时家长看到机构名。不填就回落成产品名。署名随备份导出。</td></tr>
+    <tr><td>没有朗读声音</td><td>系统语音包缺失而已，不影响任何其他功能。Windows 的「设置 → 时间和语言 → 语言」里加英语语音包即可。</td></tr>
+    <tr><td>手机横过来消消乐挤成一团</td><td>手机横屏高度不够，牌区确实装不下，这个视口不在支持范围。转成竖屏，或用电脑／平板。</td></tr>
+    <tr><td>网址打不开</td><td>用本地 HTML 文件应急上课（数据另存，见第 5 节的提醒）。</td></tr>
+    <tr><td>想再翻这份手册</td><td>顶栏 <span class="btn">☰</span> 打开教师控场台，最下面的 <span class="btn">使用手册</span> 就是这里，会新开一个标签页，不打断课堂。</td></tr>
+  </table>
+</section>
+
+<footer>
+  English World 一对一词汇课堂台 · 老师上手手册
+</footer>
+
+</div>
+</body>
+</html>

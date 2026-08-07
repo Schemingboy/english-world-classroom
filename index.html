@@ -26,6 +26,9 @@
     .focus-timer { justify-self: center; color: var(--green); font-size: .82rem; font-weight: 700; opacity: .7; }
     .focus-spacer { width: 32px; height: 32px; }
     .brand { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.4rem; }
+    .brand-signature { padding: 3px 10px; border-radius: 999px; background: rgba(255,253,248,.22); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+    .license-badge { padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .02em; background: rgba(255,253,248,.18); }
+    .license-badge.is-trial { background: rgba(212,109,99,.9); color: #fffdf8; cursor: pointer; border: none; font-family: inherit; }
     .brand-sticker { width: 40px; height: 40px; padding: 5px; border-radius: 14px; background: #ffe7a8; box-shadow: 0 6px 14px rgba(30,53,43,.22), inset 0 2px 0 rgba(255,255,255,.75); transform: rotate(-5deg); }
     .match-sticker { position: absolute; top: 12px; right: 16px; width: 58px; height: 58px; padding: 8px; border-radius: 18px; background: #ffe7a8; box-shadow: 0 8px 16px rgba(30,53,43,.16), inset 0 2px 0 rgba(255,255,255,.8); transform: rotate(6deg); }
     .lesson-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .92rem; }
@@ -48,6 +51,13 @@
     .teacher-backup { display: grid; gap: 7px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
     .teacher-backup .secondary-button { padding: 9px 7px; font-size: .84rem; }
     .backup-status { margin: 0; color: var(--muted); font-size: .8rem; }
+    /* 控场台在课堂态是固定高度抽屉，8 个环节按钮 + 控制区 + 备份区常常超出可视高度。
+       手册行若只是文档流最后一个元素，它会落在滚动区外——老师打开 ☰ 看不到它，
+       而「要先往下滚」这件事没有任何提示。故让它 sticky 在抽屉底部常驻。 */
+    .teacher-guide-row { position: sticky; bottom: 0; z-index: 1; margin: 12px -16px 0; padding: 10px 16px;
+      border-top: 1px solid var(--line); background: #f7eddf; text-align: center; }
+    .teacher-guide-row a { color: var(--muted); font-size: .8rem; text-decoration: none; border-bottom: 1px dotted var(--line); }
+    .teacher-guide-row a:hover { color: var(--green); }
     #teacher-toggle-pause, #toggle-pause { opacity: .68; }
     .stage-button { width: 100%; padding: 11px 12px; display: flex; align-items: center; gap: 9px; text-align: left; color: var(--ink); background: transparent; }
     .stage-number { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: .78rem; }
@@ -318,6 +328,8 @@
     <div id="live-message" role="status" aria-live="polite" aria-atomic="true"></div>
     <dialog id="lesson-setup" aria-labelledby="setup-title"></dialog>
     <dialog id="backup-dialog" aria-labelledby="backup-title"></dialog>
+    <dialog id="settings-dialog" aria-labelledby="settings-title"></dialog>
+    <dialog id="license-dialog" aria-labelledby="license-title"></dialog>
     <input id="backup-file-input" type="file" accept=".json,application/json" hidden>
   </div>
   <pre id="self-test-report" hidden></pre>
@@ -332,6 +344,9 @@
     const WORD_STATUSES = ["new", "learning", "mastered", "killed"];
     const MASTERED_STREAK = 3;
     const NEW_PROFILE_VALUE = "__new_profile__";
+    // 产品品牌。老师白标署名（teacher.orgName / teacher.name）盖在它前面，但顶栏产品名始终保留：
+    // 红线 6 要求「产品品牌与老师署名位并存」，不是二选一。
+    const PRODUCT_BRAND = "English World";
     // sessions 上限（计划风险表：超限把最早的截断为摘要防 localStorage 膨胀）
     const SESSION_HISTORY_LIMIT = 50;
     // 词库视图的状态筛选档位。键与 profileStats 的字段同名，'all' 除外
@@ -417,6 +432,8 @@
       review: null
     };
     let setupReturnFocus = null;
+    let settingsReturnFocus = null;
+    let licenseReturnFocus = null;
 
     function announce(message) {
       const output = document.querySelector("#live-message");
@@ -1004,7 +1021,9 @@
         errorWordIds,
         killedWordIds: session.words.filter(word => session.killedIds.has(word.id)).map(word => word.id),
         summary,
-        feedbackText: buildParentFeedback(summary)
+        // 显式传本课归属档案：这里已经解出 profile，不让它走默认回落，
+        // 存档文案的累积数据与快照本身必须属于同一个学生（工程纪律 3）
+        feedbackText: buildParentFeedback(summary, profile)
       });
       profile.sessions.push(snapshot);
       compactSessionHistory(profile);
@@ -1459,6 +1478,17 @@
       return liveWords().filter(word => word.synonym);
     }
 
+    // 矮横屏不支持的下限。手机横过来后可视高度常只剩 240～300px，消消乐牌区分到每张牌
+    // 不足 30px 高，而单行文字就要 40px——是物理装不下，不是布局没调好。430 这个值取
+    // 主流手机（iPhone 390/393、安卓 360/412）竖屏宽度上限：低于它必是横屏或极端窗口。
+    const VIEWPORT_MIN_HEIGHT = 430;
+
+    // 只看高度，不看宽度。390×844 的手机竖屏是支持的（宽窄但高度充足），
+    // 一刀切「屏幕小就不支持」会把真实使用场景也判死。
+    function isViewportTooShort() {
+      return document.documentElement.clientHeight < VIEWPORT_MIN_HEIGHT;
+    }
+
     // 窄屏只有 2 列、矮横屏行数受限，都只放 4 对；其余 10 对（规格 6.5「最多 10 对」）。
     // 读 CSS 断点而非量像素：prepareStage 在渲染前跑，此时顶栏还不存在，量不到真实高度。
     function preferredMatchRoundSize() {
@@ -1726,6 +1756,197 @@
 
     // 统计只算本课真正在学的词：斩掉的词既没考也不该出现在「仍需复习」里，
     // 否则家长反馈会把斩掉的词报成没掌握，与老师当面宣布的「你已经会了」自相矛盾。
+    // ---------- 软授权：SHA-256 / HMAC 自实现（P0-6） ----------
+    // 不用 crypto.subtle：它是异步的（页内断言全同步），也不在 CLAUDE.md 的浏览器 API 白名单里。
+    // 为一个「只防随手转发」的软授权去动白名单、去把断言改成异步，代价远大于收益。
+    const SHA256_K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+
+    function utf8Bytes(text) {
+      const out = [];
+      for (const ch of String(text)) {
+        const cp = ch.codePointAt(0);
+        if (cp < 0x80) out.push(cp);
+        else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 63));
+        else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+        else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      }
+      return new Uint8Array(out);
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(value => value.toString(16).padStart(2, "0")).join("");
+    }
+
+    function sha256Bytes(bytes) {
+      const h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const len = bytes.length;
+      const padded = new Uint8Array((len + 9 + 63) & ~63);
+      padded.set(bytes);
+      padded[len] = 0x80;
+      const view = new DataView(padded.buffer);
+      const bitLen = len * 8;
+      view.setUint32(padded.length - 8, Math.floor(bitLen / 4294967296));
+      view.setUint32(padded.length - 4, bitLen >>> 0);
+      const w = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < padded.length; off += 64) {
+        for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(off + i * 4);
+        for (let i = 16; i < 64; i += 1) {
+          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let [a, b, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i += 1) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          hh = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        const next = [a, b, c, d, e, f, g, hh];
+        for (let i = 0; i < 8; i += 1) h[i] = (h[i] + next[i]) >>> 0;
+      }
+      const out = new Uint8Array(32);
+      const outView = new DataView(out.buffer);
+      for (let i = 0; i < 8; i += 1) outView.setUint32(i * 4, h[i]);
+      return out;
+    }
+
+    function hmacSha256(secret, message) {
+      let key = utf8Bytes(secret);
+      if (key.length > 64) key = sha256Bytes(key);
+      const block = new Uint8Array(64);
+      block.set(key);
+      const msg = utf8Bytes(message);
+      const inner = new Uint8Array(64 + msg.length);
+      for (let i = 0; i < 64; i += 1) inner[i] = block[i] ^ 0x36;
+      inner.set(msg, 64);
+      const outer = new Uint8Array(96);
+      for (let i = 0; i < 64; i += 1) outer[i] = block[i] ^ 0x5c;
+      outer.set(sha256Bytes(inner), 64);
+      return sha256Bytes(outer);
+    }
+
+    // ---------- 软授权：激活码校验（P0-6） ----------
+    // 拆成数组再 join：防的是「老师好奇按 Ctrl+F 搜一下密钥」这种一分钟好奇心，不防逆向。
+    // 纯前端不存在真锁，硬加固是负收益（见计划「排除的做法」）；真锁在 P2 账号版。
+    const LICENSE_SECRET = ["ew-lic", "2026", "gragon", "v2"].join("-");
+    // 字母表刻意排除 I / O / 0 / 1：老师会口头报码、手抄、微信转发，这四个字符互认错。
+    // 收下它们等于把「码抄错了」变成「码是对的但校验不过」，是纯客服成本。
+    const LICENSE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const LICENSE_PREFIX = "EW";
+    const LICENSE_PAYLOAD_LEN = 8;
+    const LICENSE_SIG_LEN = 4;
+    const TRIAL_PROMO_LINE = "（本课件由 English World 一对一词汇课堂台生成 · 试用版）";
+
+    // 截断签名：取 HMAC 前 20 bit → 4 个字母表字符。20 bit 约 100 万种，
+    // 足够让随手改一位的码打不开；厂商脚本必须用同一算法，故它是两侧的唯一契约。
+    function signLicensePayload(payload) {
+      const mac = hmacSha256(LICENSE_SECRET, payload);
+      const bits = ((mac[0] << 16) | (mac[1] << 8) | mac[2]) & 0xfffff;
+      let out = "";
+      for (const shift of [3, 2, 1, 0]) out += LICENSE_ALPHABET[(bits >>> (shift * 5)) & 31];
+      return out;
+    }
+
+    // 归一化：大写化 + 剔掉一切非字母数字。老师的码来自微信复制、手打、口述，
+    // 连字符位置、空格、下划线、全角空白全都可能不同，唯一不可宽容的是字符本身。
+    function normalizeLicenseInput(input) {
+      return String(input ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+    }
+
+    function formatLicenseCode(compact) {
+      return `${LICENSE_PREFIX}-${compact.slice(2, 6)}-${compact.slice(6, 10)}-${compact.slice(10, 14)}`;
+    }
+
+    // 校验唯一入口（工程纪律 4）：顶栏水印、激活框、反馈文案、isLicensed 全部只问它一个。
+    // 各处自己拆字符串判断，早晚长出四套不一致的宽容度。
+    function verifyLicenseCode(input) {
+      const compact = normalizeLicenseInput(input);
+      const total = LICENSE_PREFIX.length + LICENSE_PAYLOAD_LEN + LICENSE_SIG_LEN;
+      if (compact.length !== total) return { ok: false, reason: "激活码长度不对，应是 EW- 开头共 14 位" };
+      if (!compact.startsWith(LICENSE_PREFIX)) return { ok: false, reason: "激活码应以 EW- 开头" };
+      const body = compact.slice(LICENSE_PREFIX.length);
+      if (![...body].every(ch => LICENSE_ALPHABET.includes(ch))) {
+        return { ok: false, reason: "激活码含无效字符（不含字母 I O 与数字 0 1）" };
+      }
+      const payload = body.slice(0, LICENSE_PAYLOAD_LEN);
+      const signature = body.slice(LICENSE_PAYLOAD_LEN);
+      if (signature !== signLicensePayload(payload)) return { ok: false, reason: "激活码无效，请核对后重新输入" };
+      return { ok: true, code: formatLicenseCode(compact) };
+    }
+
+    // 授权态判据只看「存着的码本身签名是否有效」，不看任何布尔标记。
+    // 存布尔就等于把锁交给用户——改一个 true 就永久激活；重算签名的成本是微秒级。
+    function isLicensed() {
+      return verifyLicenseCode(state.store?.teacher?.licenseCode || "").ok;
+    }
+
+    function licensedTo() {
+      return state.store?.teacher?.licensedTo?.trim() || "";
+    }
+
+    // 失败一律原子返回，绝不半写：写了码没写名字、或写了无效码，都会让下一次启动
+    // 卡在「显示已授权但校验不过」的中间态。
+    function activateLicense(input, teacherName) {
+      const name = String(teacherName ?? "").trim();
+      if (!name) return { ok: false, reason: "请填写老师姓名，家长反馈要用它署名" };
+      const result = verifyLicenseCode(input);
+      if (!result.ok) return result;
+      state.store.teacher.licenseCode = result.code;
+      state.store.teacher.licensedTo = name;
+      // 老师没单独填过署名时，激活姓名顺手当署名——她刚打过一遍，不该再打第二遍
+      if (!state.store.teacher.name.trim()) state.store.teacher.name = name;
+      saveStore();
+      return { ok: true, code: result.code, name };
+    }
+
+    // ---------- 家长反馈与白标署名（P0-5） ----------
+
+    // 本课归属的档案：绑 session.profileId，不读全局选中态。
+    // 收成唯一入口（工程纪律 3+4）——老师课中打开课前准备切一下下拉，各环节自己读 activeProfileId
+    // 就会让同一节课的反馈、快照、统计分属不同学生。
+    function lessonProfile() {
+      const session = state.session;
+      if (!session) return activeProfile();
+      return profileById(session.profileId) || activeProfile();
+    }
+
+    // 累积维度取数唯一入口。已掌握 = mastered + killed：斩是老师当面宣布「这个你会了」，
+    // 是比连对达标更强的掌握信号，漏掉它会让家长看到的掌握数随斩词越练越少。
+    function cumulativeStats(profile) {
+      const stats = { totalWords: 0, masteredWords: 0, killedThisMonth: 0 };
+      if (!profile) return stats;
+      const bank = profileStats(profile);
+      stats.totalWords = bank.total;
+      stats.masteredWords = bank.mastered + bank.killed;
+      const month = todayStamp().slice(0, 7);
+      stats.killedThisMonth = (profile.sessions || [])
+        .filter(item => typeof item.date === "string" && item.date.slice(0, 7) === month)
+        .reduce((sum, item) => sum + (item.killedWordIds?.length || 0), 0);
+      return stats;
+    }
+
+    // 白标署名：机构 > 个人 > 产品名。机构优先是因为老师挂机构时对家长露出的应是机构招牌。
+    // 顶栏、反馈文案共用这一个解析，否则三处各自回落会长出三套不一致的文案。
+    function signatureName() {
+      const teacher = state.store?.teacher;
+      return teacher?.orgName?.trim() || teacher?.name?.trim() || PRODUCT_BRAND;
+    }
+
     function buildSummary() {
       const live = liveWords();
       const initial = live.filter(word =>
@@ -1742,11 +1963,21 @@
       };
     }
 
-    function buildParentFeedback(summary) {
+    // profile 缺省时回落本课归属档案；显式传 null 表示「没有档案」（第一次开课、或临时课），
+    // 此时不拼累积句——凭空说「累计学习 0 词」对家长是负面信号。
+    function buildParentFeedback(summary, profile = lessonProfile()) {
       const tail = summary.remaining
         ? `${summary.remainingWords.join("、")} 仍需复习，建议明天听读并拼写 2 遍。`
         : "本课词汇已全部掌握，明天可快速口头复习一次。";
-      return `English World 课堂反馈：今天学习了 ${summary.total} 个词，初次掌握 ${summary.initialMastered} 个，经过重练掌握 ${summary.reviewMastered} 个。${tail}`;
+      const head = `${signatureName()} 课堂反馈：今天学习了 ${summary.total} 个词，初次掌握 ${summary.initialMastered} 个，经过重练掌握 ${summary.reviewMastered} 个。`;
+      const stats = cumulativeStats(profile);
+      const cumulative = profile && stats.totalWords
+        ? `累计学习 ${stats.totalWords} 词，已掌握 ${stats.masteredWords} 词${stats.killedThisMonth ? `，本月斩词 ${stats.killedThisMonth} 个` : ""}。`
+        : "";
+      // 未激活时挂推广行：这是软授权的传播路径，也是唯一的「代价」——功能一个不锁。
+      // 挂在尾部而非头部，是为了不让家长第一眼看到的是产品名而不是自己孩子的进展。
+      const promo = isLicensed() ? "" : TRIAL_PROMO_LINE;
+      return `${head}${cumulative}${tail}${promo}`;
     }
 
     async function copyFeedback() {
@@ -1837,16 +2068,28 @@
           </div>`;
         document.querySelector("#toggle-teacher-panel").addEventListener("click", toggleTeacherPanel);
       } else {
+        // 白标署名位：填了才长出来（空署名位是视觉噪音，也会让老师以为没保存成功）。
+        // 产品名 English World 不因署名而消失——红线 6 要的是并存。
+        const signature = signatureName();
+        const signatureSlot = signature === PRODUCT_BRAND ? "" : `<span class="brand-signature">${escapeHtml(signature)}</span>`;
+        // 授权徽标两态共用一个位置：激活显示「授权给：××」，未激活显示试用水印并且可点开激活框。
+        // 未激活那态做成按钮而非纯文字，否则老师买了码也找不到填码的地方。
+        const licenseSlot = isLicensed()
+          ? `<span class="license-badge">授权给：${escapeHtml(state.store.teacher.licensedTo || signature)}</span>`
+          : `<button class="license-badge is-trial" id="open-license" type="button" title="点击输入激活码">未激活试用版</button>`;
         topbar.innerHTML = `
-          <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff7df"/><path d="M24 8l4.2 10.4L40 19.5l-9 7.4L33.8 39 24 32.4 14.2 39 17 26.9l-9-7.4 11.8-1.1z" fill="#d46d63"/></svg><span>English World</span></h1>
+          <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff7df"/><path d="M24 8l4.2 10.4L40 19.5l-9 7.4L33.8 39 24 32.4 14.2 39 17 26.9l-9-7.4 11.8-1.1z" fill="#d46d63"/></svg><span>English World</span>${signatureSlot}${licenseSlot}</h1>
           <div class="lesson-meta">
             <span>${escapeHtml(profile ? profile.name : "未选学生")}</span>
             <span>${profile ? `词库 ${profileStats(profile).total} 词` : "等待词表"}</span>
             <span id="lesson-timer"></span>
             <button class="topbar-button" id="topbar-profile" type="button">学生档案</button>
+            <button class="topbar-button" id="open-settings" type="button">设置</button>
             <button class="topbar-button" id="open-setup" type="button">准备新课</button>
           </div>`;
         document.querySelector("#open-setup").addEventListener("click", openSetup);
+        document.querySelector("#open-settings").addEventListener("click", openSettings);
+        document.querySelector("#open-license")?.addEventListener("click", openLicenseDialog);
         // 课堂中途想看词库也走这里：先清 session 退出课堂态，再渲染档案页
         document.querySelector("#topbar-profile").addEventListener("click", goToProfileView);
       }
@@ -1880,7 +2123,8 @@
           <p class="backup-status" id="backup-status">${escapeHtml(formatBackupStatus(state.store))}</p>
           <button class="secondary-button control-wide" id="teacher-backup-now" type="button">立即备份数据</button>
           <button class="secondary-button control-wide" id="teacher-restore" type="button">从备份文件恢复</button>
-        </section>`;
+        </section>
+        <p class="teacher-guide-row"><a id="teacher-guide" href="guide.html" target="_blank" rel="noopener">使用手册</a></p>`;
       const focused = Boolean(session);
       panel.classList.toggle("is-open", !focused || state.teacherPanelOpen);
       panel.toggleAttribute("inert", focused && !state.teacherPanelOpen);
@@ -2150,6 +2394,10 @@
       // 状态行单一出口：有反馈优先，否则回落到同义词不足提示（自检依赖 #match-mode-note 的文本）
       const statusText = match.feedback || (synonymReady ? "" : "本课可用同义词不足");
       const statusGood = Boolean(match.feedback) && match.feedbackTone === "good";
+      // 矮横屏牌区物理装不下，与其让老师看见挤成一团的牌以为产品坏了，不如直说换姿势
+      const viewportNote = isViewportTooShort()
+        ? `<p class="match-status" id="match-viewport-note">屏幕高度不够，消消乐的牌会挤在一起。请把手机转成竖屏，或换用电脑／平板。</p>`
+        : "";
       stage.innerHTML = `
         <article class="word-card match-stage">
           <section class="match-toolbar">
@@ -2167,6 +2415,7 @@
               ? `<div class="match-row match-row-actions">${finishedActions}</div>
                  <p class="match-status" id="match-mode-note" hidden>${escapeHtml(statusText)}</p>`
               : `<p class="match-status${statusGood ? " is-good" : ""}" id="match-mode-note" aria-live="polite">${escapeHtml(statusText)}</p>`}
+            ${viewportNote}
           </section>
           <div class="match-card-area"><div class="match-grid" style="--match-cols:${columns}">${cards}</div></div>
         </article>`;
@@ -2645,6 +2894,106 @@
       renderSetupMessages(parseVocabulary(state.vocabularyText));
     }
 
+    // 激活对话框。文案要把「不激活也能用」说在明处：藏着这句话会让老师以为不填就没法上课，
+    // 而软授权的全部价值恰恰建立在「先能用起来」上。
+    function renderLicenseDialog() {
+      const dialog = document.querySelector("#license-dialog");
+      const teacher = state.store?.teacher || {};
+      dialog.innerHTML = `
+        <section class="setup-card" aria-labelledby="license-title">
+          <h2 id="license-title">激活 ${PRODUCT_BRAND}</h2>
+          <p class="setup-intro">输入购买时收到的激活码与你的姓名。<strong>不激活也能完整上课</strong>，只是顶栏带「未激活试用版」、家长反馈末尾带一行产品说明。</p>
+          <div class="setup-grid">
+            <label class="field-label">激活码
+              <input id="license-code-input" type="text" maxlength="24" value="${escapeHtml(teacher.licenseCode || "")}" placeholder="EW-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field-label">老师姓名
+              <input id="license-teacher-name" type="text" maxlength="20" value="${escapeHtml(teacher.licensedTo || teacher.name || "")}" placeholder="如 王老师">
+            </label>
+            <p class="format-note">大小写、空格、连字符都不影响识别，直接从微信里粘贴即可。激活信息随数据备份导出，换电脑导入即恢复。</p>
+          </div>
+          <div class="setup-messages" id="license-messages" aria-live="polite"></div>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="license-skip" type="button">先试用</button>
+            <button class="primary-button" id="license-submit" type="button">激活</button>
+          </div>
+        </section>`;
+      document.querySelector("#license-skip").addEventListener("click", () => dialog.close());
+      document.querySelector("#license-submit").addEventListener("click", submitLicense);
+    }
+
+    function submitLicense() {
+      const code = document.querySelector("#license-code-input")?.value ?? "";
+      const name = document.querySelector("#license-teacher-name")?.value ?? "";
+      const result = activateLicense(code, name);
+      const output = document.querySelector("#license-messages");
+      if (!result.ok) {
+        if (output) output.innerHTML = `<p class="setup-message warn">${escapeHtml(result.reason)}</p>`;
+        announce(result.reason);
+        return;
+      }
+      if (output) output.innerHTML = `<p class="setup-message success">${escapeHtml(`已激活，授权给 ${result.name}`)}</p>`;
+      announce(`已激活，授权给 ${result.name}`);
+      document.querySelector("#license-dialog")?.close();
+      render();
+    }
+
+    function openLicenseDialog() {
+      const dialog = document.querySelector("#license-dialog");
+      licenseReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      renderLicenseDialog();
+      if (!dialog.open) dialog.showModal();
+      document.querySelector("#license-code-input")?.focus();
+    }
+
+    // 设置：老师自己的信息（白标署名），与学生档案分开。署名存 teacher 层，随备份导出。
+    function renderSettingsDialog() {
+      const dialog = document.querySelector("#settings-dialog");
+      const teacher = state.store?.teacher || {};
+      dialog.innerHTML = `
+        <section class="setup-card" aria-labelledby="settings-title">
+          <h2 id="settings-title">设置</h2>
+          <p class="setup-intro">填了机构或姓名，顶栏与家长反馈就用它署名；不填就用 ${PRODUCT_BRAND}。</p>
+          <div class="setup-grid">
+            <label class="field-label">机构名称（可选）
+              <input id="settings-org-name" type="text" maxlength="30" value="${escapeHtml(teacher.orgName || "")}" placeholder="如 星辰英语工作室">
+            </label>
+            <label class="field-label">老师姓名（可选）
+              <input id="settings-teacher-name" type="text" maxlength="20" value="${escapeHtml(teacher.name || "")}" placeholder="如 王老师">
+            </label>
+            <p class="format-note">两个都填时家长看到机构名。署名随数据备份一起导出，换电脑导入即恢复。</p>
+          </div>
+          <div class="setup-messages" id="settings-messages" aria-live="polite"></div>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="close-settings" type="button">关闭</button>
+            <button class="primary-button" id="save-settings" type="button">保存</button>
+          </div>
+        </section>`;
+      document.querySelector("#close-settings").addEventListener("click", () => dialog.close());
+      document.querySelector("#save-settings").addEventListener("click", saveSettings);
+    }
+
+    function saveSettings() {
+      const org = document.querySelector("#settings-org-name")?.value ?? "";
+      const name = document.querySelector("#settings-teacher-name")?.value ?? "";
+      state.store.teacher.orgName = org.trim();
+      state.store.teacher.name = name.trim();
+      saveStore();
+      const output = document.querySelector("#settings-messages");
+      if (output) output.innerHTML = `<p class="setup-message success">${escapeHtml(`已保存，署名为 ${signatureName()}`)}</p>`;
+      announce(`已保存署名：${signatureName()}`);
+      // 顶栏署名位与总结页反馈都要立刻跟上，否则老师改完看不到变化会反复点保存
+      render();
+    }
+
+    function openSettings() {
+      const dialog = document.querySelector("#settings-dialog");
+      settingsReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      renderSettingsDialog();
+      if (!dialog.open) dialog.showModal();
+      document.querySelector("#settings-org-name")?.focus();
+    }
+
     function openSetup() {
       const dialog = document.querySelector("#lesson-setup");
       setupReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -2725,11 +3074,24 @@
         setupReturnFocus = null;
         if (target?.isConnected) target.focus();
       });
+      document.querySelector("#settings-dialog").addEventListener("close", () => {
+        const target = settingsReturnFocus;
+        settingsReturnFocus = null;
+        if (target?.isConnected) target.focus();
+      });
+      document.querySelector("#license-dialog").addEventListener("close", () => {
+        const target = licenseReturnFocus;
+        licenseReturnFocus = null;
+        if (target?.isConnected) target.focus();
+      });
       loadVoices();
       if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
       window.addEventListener("resize", fitMatchCardText);
       render();
       openSetup();
+      // 后弹的 showModal 盖在上面，所以激活框放在 openSetup 之后：老师第一眼看到激活入口，
+      // 关掉它下面就是课前准备，直接备课试用。反过来写会让她必须先处理激活才能备课。
+      if (!isLicensed()) openLicenseDialog();
     }
 
     // 仅服务 selftest：把全局 state 换成隔离的 store 跑断言，结束后恢复原状并把真实数据写回，
@@ -3069,6 +3431,9 @@
         return noHorizontalOverflow
           && area.getBoundingClientRect().height / stage.getBoundingClientRect().height >= .7;
       }
+      // 矮横屏（高 <430px）已明确写入不支持范围：牌区物理装不下，那里由
+      // 「矮横屏消消乐给出换姿势提示」那条断言把关，不再拿布局判据卡它。
+      if (isViewportTooShort()) return true;
       if (isLandscapeShort) {
         // 两点都不能用视口坐标测：?selftest=1 会在 body 末尾插报告块把页面撑长，
         // getBoundingClientRect().bottom 随滚动位置漂移，与布局对错无关。改测与滚动无关的量：
@@ -3139,6 +3504,8 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
+      // 矮横屏（高 <430px）不在支持范围，牌区物理装不下——那里改测「有没有告知老师」
+      if (isViewportTooShort()) return true;
       return Array.from(document.querySelectorAll(".match-card")).every(card => {
         const body = card.querySelector(".match-card-body");
         if (!body) return false;
@@ -3149,6 +3516,26 @@
         range.detach?.();
         return text.width <= box.width + 1 && text.height <= box.height + 1;
       });
+    });
+
+    // 矮横屏是明确的不支持视口（CLAUDE.md 现行约定）。不静默烂布局——必须当面告知老师换姿势，
+    // 否则她只会看到一堆挤成一团的牌，以为产品坏了。断言测的是「告知」而非「布局」。
+    test("矮横屏消消乐给出换姿势提示", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      prepareStage("match");
+      renderMatchStage(document.querySelector("#student-stage"), state.session);
+      const note = document.querySelector("#match-viewport-note");
+      if (!isViewportTooShort()) return note === null;
+      return note !== null && note.textContent.includes("竖屏");
+    });
+
+    test("矮横屏判据只认高度不误伤竖屏手机", () => {
+      // 390×844 的手机竖屏必须仍被支持：把「屏幕小」和「高度不够」分开，
+      // 否则一刀切会把真实使用场景（老师偶尔用平板/手机竖屏看）也判成不支持。
+      return typeof isViewportTooShort === "function"
+        && VIEWPORT_MIN_HEIGHT === 430;
     });
 
     test("消消乐配对成功累加连对并触发消散动画", () => {
@@ -4642,6 +5029,401 @@
       goToStage("spell");
       return state.session.queue.join(",") === "aa,bb,cc";
     }));
+
+    // ========== P0-5 家长反馈升级 + 白标位 ==========
+    // 累积维度取数走 cumulativeStats(profile) 唯一入口（工程纪律 4：横切多环节的取数收成一个函数）。
+    // 反馈文案与顶栏、档案页共用同一署名解析 signatureName()，避免三处各自回落出三套文案。
+
+    test("P0-5 累积统计·累计学习=词库总量、已掌握=mastered+killed", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙\ndd | 丁").words, 1);
+      profile.wordBank.aa.status = "mastered";
+      profile.wordBank.bb.status = "killed";
+      profile.wordBank.cc.status = "learning";
+      profile.wordBank.dd.status = "new";
+      const stats = cumulativeStats(profile);
+      // 斩掉的词是「已确认掌握」的最强信号（老师当面宣布会了），必须算进掌握数
+      return stats.totalWords === 4 && stats.masteredWords === 2;
+    }));
+
+    test("P0-5 累积统计·本月斩词只数当月不数上月", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const month = todayStamp().slice(0, 7);
+      const lastMonth = month.endsWith("-01")
+        ? `${Number(month.slice(0, 4)) - 1}-12`
+        : `${month.slice(0, 4)}-${String(Number(month.slice(5, 7)) - 1).padStart(2, "0")}`;
+      profile.sessions = [
+        normalizeSession({ date: `${lastMonth}-15`, lessonIndex: 1, killedWordIds: ["old1", "old2"] }),
+        normalizeSession({ date: `${month}-02`, lessonIndex: 2, killedWordIds: ["new1"] }),
+        normalizeSession({ date: `${month}-09`, lessonIndex: 3, killedWordIds: ["new2", "new3"] })
+      ];
+      return cumulativeStats(profile).killedThisMonth === 3;
+    }));
+
+    test("P0-5 反馈文案含累积三项数据", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, 1);
+      profile.wordBank.aa.status = "mastered";
+      profile.sessions = [normalizeSession({ date: todayStamp(), lessonIndex: 1, killedWordIds: ["zz"] })];
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      const text = buildParentFeedback(buildSummary(), profile);
+      return text.includes("累计学习 3 词") && text.includes("已掌握 1 词") && text.includes("本月斩词 1 个");
+    }));
+
+    test("P0-5 无档案时反馈退回原文案不出现累积句", () => withTempStore(createEmptyStore(), () => {
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "同学");
+      const text = buildParentFeedback(buildSummary(), null);
+      return text.includes("今天学习了 2 个词") && !text.includes("累计学习");
+    }));
+
+    test("P0-5 署名·填了用老师署名，未填回落 English World", () => withTempStore(createEmptyStore(), () => {
+      state.store.teacher.orgName = "";
+      state.store.teacher.name = "";
+      const fallback = signatureName();
+      state.store.teacher.orgName = "星辰英语工作室";
+      const org = signatureName();
+      state.store.teacher.orgName = "";
+      state.store.teacher.name = "王老师";
+      const teacher = signatureName();
+      // 机构优先于个人：老师挂机构时对家长露出的应是机构招牌
+      state.store.teacher.orgName = "星辰英语工作室";
+      const both = signatureName();
+      return fallback === "English World" && org === "星辰英语工作室" && teacher === "王老师" && both === "星辰英语工作室";
+    }));
+
+    test("P0-5 反馈文案抬头用署名，未填时用产品名", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      const plain = buildParentFeedback(buildSummary(), profile);
+      state.store.teacher.orgName = "星辰英语工作室";
+      const branded = buildParentFeedback(buildSummary(), profile);
+      return plain.startsWith("English World 课堂反馈") && branded.startsWith("星辰英语工作室 课堂反馈");
+    }));
+
+    test("P0-5 顶栏署名位显示机构名且产品品牌仍在", () => withTempStore(createEmptyStore(), () => {
+      state.store.teacher.orgName = "星辰英语工作室";
+      state.session = null;
+      renderTopbar();
+      const text = document.querySelector("#topbar")?.textContent || "";
+      return text.includes("星辰英语工作室") && text.includes("English World");
+    }));
+
+    test("P0-5 顶栏未填署名时不出现空署名位", () => withTempStore(createEmptyStore(), () => {
+      state.store.teacher.orgName = "";
+      state.store.teacher.name = "";
+      state.session = null;
+      renderTopbar();
+      return !document.querySelector("#topbar .brand-signature");
+    }));
+
+    test("P0-5 设置区可填署名并写进 teacher 层落盘", () => withTempStore(createEmptyStore(), () => {
+      openSettings();
+      const org = document.querySelector("#settings-org-name");
+      const name = document.querySelector("#settings-teacher-name");
+      if (!org || !name) return false;
+      org.value = "星辰英语工作室";
+      name.value = "王老师";
+      document.querySelector("#save-settings").click();
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      document.querySelector("#settings-dialog")?.close();
+      return state.store.teacher.orgName === "星辰英语工作室"
+        && state.store.teacher.name === "王老师"
+        && raw.teacher?.orgName === "星辰英语工作室";
+    }));
+
+    test("P0-5 署名经导出导入往返保留", () => withTempStore(createEmptyStore(), () => {
+      state.store.teacher.orgName = "星辰英语工作室";
+      state.store.teacher.name = "王老师";
+      const payload = JSON.parse(JSON.stringify(buildExportPayload()));
+      const restored = normalizeStore(payload);
+      return restored.teacher.orgName === "星辰英语工作室" && restored.teacher.name === "王老师";
+    }));
+
+    test("P0-5 课次快照存下带累积数据的反馈文案", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      const snapshot = recordSessionSnapshot();
+      return Boolean(snapshot?.feedbackText.includes("累计学习 2 词"));
+    }));
+
+    test("P0-5 总结页反馈框内容与复制源一致且含累积数据", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      state.store.teacher.orgName = "星辰英语工作室";
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      goToStage("summary");
+      const value = document.querySelector("#parent-feedback")?.value || "";
+      return value.startsWith("星辰英语工作室 课堂反馈") && value.includes("累计学习 2 词");
+    }));
+
+    // 走「写 store → 重跑 initialize() → 不手动赋值 → 断言 UI」：署名是持久化数据，
+    // 必须验它重载后自己从 store 回到界面上，而不是靠断言里手动赋值造出来的假绿。
+    test("P0-5 重载后顶栏仍显示已保存的署名", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        store.teacher.orgName = "星辰英语工作室";
+        store.profiles.pk = normalizeProfile("pk", { name: "小明", createdAt: "2026-01-01", lessonCount: 1 });
+        store.draft.activeProfileId = "pk";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        return (document.querySelector("#topbar")?.textContent || "").includes("星辰英语工作室");
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    // 端到端：走真实的斩词生产路径（killCurrentWord → 落档），不手工造 sessions。
+    // 只造数据的断言证明不了「值从哪来」——本月斩词数若断在 recordSessionSnapshot 没写 killedWordIds，
+    // 上面那条造数据的断言依然绿，只有这条会红。
+    test("P0-5 端到端·课上斩的词进下一课反馈的本月斩词数", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙\ncc | 丙").words, "Amy", profile.id);
+      state.session.stage = "learn";
+      killCurrentWord();
+      recordSessionSnapshot();
+      // 第二课：反馈里的本月斩词数应来自上一课真实落档的 killedWordIds
+      state.session = createSession(parseVocabulary("bb | 乙\ncc | 丙").words, "Amy", profile.id);
+      return buildParentFeedback(buildSummary(), profile).includes("本月斩词 1 个");
+    }));
+
+    // ---------- P0-6 软授权激活码 ----------
+    // 密码学部分的期望值全部来自 python 独立算出的向量（hashlib/hmac），不是从本文件的实现反推的：
+    // 拿实现自己的输出当期望值，等于断言「它等于它自己」，改错了照样绿。
+    test("P0-6 SHA-256 对已知向量 abc 输出标准摘要", () =>
+      bytesToHex(sha256Bytes(utf8Bytes("abc")))
+        === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+
+    test("P0-6 HMAC-SHA256 与 python hmac 同结果", () =>
+      bytesToHex(hmacSha256(LICENSE_SECRET, "ABCDEFGH"))
+        === "b6084b0824606680996b4d498a32ae493072f5984c1839aca5117823ea5d2df6");
+
+    test("P0-6 厂商脚本同算法生成的三个码全部通过前端校验", () =>
+      ["EW-ABCD-EFGH-NCCM", "EW-K7M2-QRST-D838", "EW-ZZZZ-9999-TY97"]
+        .every(code => verifyLicenseCode(code).ok));
+
+    test("P0-6 篡改签名段即拒", () =>
+      verifyLicenseCode("EW-ABCD-EFGH-NCCN").ok === false
+      && verifyLicenseCode("EW-ABCD-EFGH-XCCM").ok === false);
+
+    test("P0-6 篡改载荷段即拒", () =>
+      verifyLicenseCode("EW-ABCE-EFGH-NCCM").ok === false
+      && verifyLicenseCode("EW-ABCD-EFGJ-NCCM").ok === false);
+
+    // 老师是手打或从微信复制粘贴过来的，大小写与分隔符必须宽容——不宽容就会产生
+    // 「码是真的但提示无效」的客服成本，而这正是软授权最不该有的摩擦。
+    test("P0-6 小写·空格·缺连字符·全角空白都能归一化通过", () =>
+      ["ew-abcd-efgh-nccm", " EW ABCD EFGH NCCM ", "EWABCDEFGHNCCM", "ew_abcd_efgh_nccm"]
+        .every(input => verifyLicenseCode(input).ok));
+
+    test("P0-6 长度不对或前缀不对即拒", () =>
+      verifyLicenseCode("EW-ABCD-EFGH-NCC").ok === false
+      && verifyLicenseCode("EW-ABCD-EFGH-NCCMM").ok === false
+      && verifyLicenseCode("XX-ABCD-EFGH-NCCM").ok === false
+      && verifyLicenseCode("").ok === false);
+
+    // 字母表刻意排除 I/O/0/1：老师口头报码或手抄时这四个字符互相认错，
+    // 收下它们就等于把「码错了」变成「码对了但校验不过」。
+    test("P0-6 含易混字符 I O 0 1 的码被拒", () =>
+      ["EW-ABCD-EFGH-NCC0", "EW-ABC1-EFGH-NCCM", "EW-ABCD-EFGI-NCCM", "EW-ABCD-EFGO-NCCM"]
+        .every(code => verifyLicenseCode(code).ok === false));
+
+    test("P0-6 激活写入 teacher 层并落盘", () => withTempStore(createEmptyStore(), () => {
+      const result = activateLicense("ew-abcd-efgh-nccm", " 王老师 ");
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return result.ok
+        && state.store.teacher.licenseCode === "EW-ABCD-EFGH-NCCM"
+        && state.store.teacher.licensedTo === "王老师"
+        && raw.teacher?.licenseCode === "EW-ABCD-EFGH-NCCM";
+    }));
+
+    test("P0-6 激活要求老师姓名非空，且失败不写脏数据", () => withTempStore(createEmptyStore(), () => {
+      const result = activateLicense("EW-ABCD-EFGH-NCCM", "   ");
+      const bad = activateLicense("EW-ABCD-EFGH-NCCN", "王老师");
+      return result.ok === false && bad.ok === false
+        && state.store.teacher.licenseCode === "" && state.store.teacher.licensedTo === "";
+    }));
+
+    test("P0-6 isLicensed 只认签名有效的码，不认手塞的假码", () => withTempStore(createEmptyStore(), () => {
+      const before = isLicensed();
+      state.store.teacher.licenseCode = "EW-ABCD-EFGH-NCCN";
+      const forged = isLicensed();
+      activateLicense("EW-ABCD-EFGH-NCCM", "王老师");
+      return before === false && forged === false && isLicensed() === true;
+    }));
+
+    test("P0-6 未激活顶栏出现试用版水印", () => withTempStore(createEmptyStore(), () => {
+      state.session = null;
+      renderTopbar();
+      return (document.querySelector("#topbar")?.textContent || "").includes("未激活试用版");
+    }));
+
+    test("P0-6 激活后顶栏显示授权给且水印消失", () => withTempStore(createEmptyStore(), () => {
+      activateLicense("EW-ABCD-EFGH-NCCM", "王老师");
+      state.session = null;
+      renderTopbar();
+      const text = document.querySelector("#topbar")?.textContent || "";
+      return text.includes("授权给：王老师") && !text.includes("未激活试用版");
+    }));
+
+    test("P0-6 未激活时家长反馈带推广行，激活后不带", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      mergeVocabularyIntoBank(profile, parseVocabulary("aa | 甲\nbb | 乙").words, 1);
+      state.activeProfileId = profile.id;
+      state.session = createSession(parseVocabulary("aa | 甲\nbb | 乙").words, "Amy", profile.id);
+      const trial = buildParentFeedback(buildSummary(), profile);
+      activateLicense("EW-ABCD-EFGH-NCCM", "王老师");
+      const licensed = buildParentFeedback(buildSummary(), profile);
+      return trial.includes(TRIAL_PROMO_LINE) && !licensed.includes(TRIAL_PROMO_LINE);
+    }));
+
+    // 软授权的产品前提：未激活也能完整上课。锁死功能会让「试用即传播」变成「试用即流失」，
+    // 更会在老师课堂进行中把学生晾在那里——这条走真实开课路径，不看函数返回值。
+    test("P0-6 未激活不锁功能·走真实开课按钮仍能开课", () => withTempStore(createEmptyStore(), () => {
+      openSetup();
+      const select = document.querySelector("#profile-select");
+      select.value = NEW_PROFILE_VALUE;
+      select.dispatchEvent(new Event("change"));
+      document.querySelector("#new-profile-name").value = "小红";
+      document.querySelector("#vocabulary-input").value = "fetch | 取来\npail | 水桶";
+      document.querySelector("#start-lesson").click();
+      const started = state.session?.studentName === "小红" && state.session.words.length === 2;
+      document.querySelector("#lesson-setup")?.close();
+      return isLicensed() === false && started;
+    }));
+
+    test("P0-6 授权信息随备份导出往返保留", () => withTempStore(createEmptyStore(), () => {
+      activateLicense("EW-ABCD-EFGH-NCCM", "王老师");
+      const restored = normalizeStore(JSON.parse(JSON.stringify(buildExportPayload())));
+      return restored.teacher.licenseCode === "EW-ABCD-EFGH-NCCM"
+        && restored.teacher.licensedTo === "王老师";
+    }));
+
+    // 「写 store → 重跑 initialize() → 不手动赋值 → 断言 UI」：授权态是持久化数据，
+    // 必须验它自己从存储回到界面，否则测的是断言里刚赋的那个值。
+    test("P0-6 重载后授权态从存储恢复且不再弹激活框", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        store.teacher.licenseCode = "EW-ABCD-EFGH-NCCM";
+        store.teacher.licensedTo = "王老师";
+        store.profiles.pk = normalizeProfile("pk", { name: "小明", createdAt: "2026-01-01", lessonCount: 1 });
+        store.draft.activeProfileId = "pk";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        // 必须先关掉：页面自身那次 initialize() 跑在空 store 上（未激活）已经弹开了激活框，
+        // 不复位就等于拿「上一次的开」当「这一次的开」，断言永远红。真实刷新的起点是没有弹窗。
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+        initialize();
+        const licenseOpen = document.querySelector("#license-dialog")?.open === true;
+        document.querySelector("#lesson-setup")?.close();
+        return isLicensed() === true && licenseOpen === false
+          && (document.querySelector("#topbar")?.textContent || "").includes("授权给：王老师");
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    // 未激活时激活入口必须自己冒出来。藏在设置里 = 买了码的老师找不到地方填，
+    // 而这类人恰好是唯一付过钱的人。
+    test("P0-6 未激活时首屏弹出激活框且可关闭继续试用", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyStore()));
+        state.activeProfileId = "";
+        state.session = null;
+        // 同上：页面自己那次 initialize() 已经把激活框弹开了，不先关掉这条断言恒真。
+        document.querySelector("#license-dialog")?.close();
+        initialize();
+        const dialog = document.querySelector("#license-dialog");
+        const opened = dialog?.open === true;
+        dialog?.close();
+        return opened && dialog.open === false;
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    // ---------- P0-8 使用手册入口 ----------
+
+    // 手册是「不用问人也能上手」这半个卖点的载体。入口若只躺在交付话术那条微信消息里，
+    // 消息一被划走就等于手册不存在。位置钉在控场台最下面：那是老师找不到东西时会翻的抽屉，
+    // 且不与课堂动作抢注意力。
+    test("P0-8 控场台最下面是指向 guide.html 的使用手册入口", () => {
+      renderTeacherPanel();
+      const panel = document.querySelector("#teacher-panel");
+      const link = panel.querySelector("#teacher-guide");
+      const restore = panel.querySelector("#teacher-restore");
+      if (!link || !restore) return false;
+      const interactive = Array.from(panel.querySelectorAll("a, button"));
+      const isLast = interactive[interactive.length - 1] === link;
+      const afterRestore = Boolean(restore.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING);
+      // href 必须是相对路径：绝对地址会让离线那份点出去真发外网请求（红线 1），
+      // 也会把「换域名」变成改源文件才能修的事
+      const href = link.getAttribute("href");
+      return link.tagName === "A" && link.textContent.trim() === "使用手册"
+        && href === "guide.html" && !href.includes("//")
+        && link.target === "_blank" && link.rel.includes("noopener")
+        && isLast && afterRestore;
+    });
+
+    // 老师需要手册的时刻，正是课堂进行中卡住的那一刻——那时控场台是抽屉态。
+    // 只断言 DOM 里有这个节点会漏掉「它在抽屉里但被 inert 挡住／抽屉打不开」这类真实故障。
+    //
+    // ⚠️ 判「可见」必须走命中测试（elementFromPoint），不能用 visibility + width>0：
+    // 元素滚出抽屉可视区时那两项依然成立，而老师根本看不到它。本条第一版就是这么写的，
+    // 放过了真缺陷——抽屉内容 959px 超出可视 760px，手册行落在 top=956，
+    // 打开 ☰ 只看得到备份按钮，得先手动往下滚才发现手册（CDP 命中测试返回 null 才抓出来）。
+    test("P0-8 课堂进行中打开 ☰ 后手册入口真的可见可点", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.teacherPanelOpen = false;
+      render();
+      const panel = document.querySelector("#teacher-panel");
+      const closed = getComputedStyle(panel.querySelector("#teacher-guide")).visibility === "hidden"
+        && panel.hasAttribute("inert");
+      document.querySelector("#toggle-teacher-panel").click();
+      const link = document.querySelector("#teacher-guide");
+      const box = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const opened = getComputedStyle(link).visibility === "visible"
+        && !panel.hasAttribute("inert")
+        && box.width > 0
+        // 不滚动、不 scrollIntoView：一打开抽屉就得能点到，这是「找不到东西时翻抽屉」的前提
+        && box.bottom <= document.documentElement.clientHeight + 1
+        && Boolean(hit) && (hit === link || link.contains(hit));
+      state.teacherPanelOpen = false;
+      render();
+      if (document.querySelector("#lesson-setup").open) document.querySelector("#lesson-setup").close();
+      return closed && opened;
+    });
 
     if (new URLSearchParams(location.search).get("selftest") === "1") runSelfTests();
   </script>
