@@ -164,6 +164,15 @@
     .completion-mark { display: block; margin-bottom: 12px; color: var(--green); font-size: 3rem; }
     #live-message { position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border-radius: 9px; color: var(--paper); background: var(--green); font-size: .9rem; }
     #live-message:empty { display: none; }
+    /* 分级提示（评审建议 3）：数据类警告与普通操作反馈不能长一个样，否则老师看不出哪条要紧 */
+    #live-message.is-warn { background: #b8791f; }
+    #live-message.is-error { background: var(--coral); font-weight: 700; }
+    /* 崩溃兜底横幅：持久、红色、不自动消失。老师此刻在课堂上，需要的是「数据还在吗」的答案 */
+    #crash-banner { position: fixed; inset: 0 0 auto 0; z-index: 999; padding: 14px 18px; color: #fff; background: #b3352c; box-shadow: 0 6px 24px rgba(0,0,0,.28); font-size: .92rem; }
+    #crash-banner[hidden] { display: none; }
+    #crash-banner strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+    #crash-banner .crash-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 10px; }
+    #crash-banner button { padding: 7px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 8px; color: #fff; background: rgba(0,0,0,.18); font-weight: 700; font-size: .88rem; }
     dialog { width: min(700px, calc(100vw - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 70px rgba(52,68,60,.32); }
     dialog::backdrop { background: rgba(54,86,72,.34); }
     .setup-card { padding: 28px; }
@@ -200,6 +209,11 @@
     .profile-due em { margin-left: auto; color: var(--coral); font-size: .82rem; font-style: normal; }
     .profile-empty-line { color: var(--muted); }
     .profile-card .word-actions { margin-top: 24px; }
+    /* 未完成课的恢复条（v4）：档案页最上面，颜色比档案卡更醒目——老师站在教室里要一眼看到 */
+    .resume-banner { margin-bottom: 16px; padding: 16px 20px; border: 1px solid var(--gold, #e0b654); border-radius: 16px; background: #fff7df; }
+    .resume-banner h2 { margin: 4px 0 6px; font-size: 1.12rem; }
+    .resume-note { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
+    .resume-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     /* 全部词库视图：数百词一次渲染，靠 max-height + 滚动而非分页 */
     .profile-bank { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
     .bank-filters { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 11px; }
@@ -319,6 +333,7 @@
 </head>
 <body>
   <div id="app">
+    <div id="crash-banner" role="alert" hidden></div>
     <header id="topbar"></header>
     <div id="workspace">
       <aside id="teacher-panel"></aside>
@@ -337,9 +352,10 @@
     const STORAGE_KEY = "englishWorld.v2";
     // 旧品牌时代的存储 key，仅用于一次性迁移；拆开拼接以满足「源码无旧品牌连续字面量」品牌断言
     const LEGACY_STORAGE_KEY = ["miss", "Ning", "VocabularyClassroom.v1"].join("");
-    const SCHEMA_VERSION = 3;
-    // 可导入的历史版本：v2（P0-1 备份）经 normalizeStore 迁移即可读，红线「新版本必须能读上一版数据」
-    const SUPPORTED_IMPORT_VERSIONS = new Set([2, SCHEMA_VERSION]);
+    const SCHEMA_VERSION = 4;
+    // 可导入的历史版本：v2（P0-1 备份）/v3（P0-2～P0-8 备份）经 normalizeStore 迁移即可读，
+    // 红线「新版本必须能读上一版数据」。v3 缺 activeSession，迁移后就是「没有未完成的课」，语义正确。
+    const SUPPORTED_IMPORT_VERSIONS = new Set([2, 3, SCHEMA_VERSION]);
     const ERROR_SOURCES = ["listening", "recall", "spelling", "matching", "manual"];
     const WORD_STATUSES = ["new", "learning", "mastered", "killed"];
     const MASTERED_STREAK = 3;
@@ -435,9 +451,58 @@
     let settingsReturnFocus = null;
     let licenseReturnFocus = null;
 
-    function announce(message) {
+    // level: "info"（默认）/ "warn" / "error"。分级不是为了好看——
+    // 「本次数据无法自动保存」和「已复制」原本长得一模一样，还会被下一条顶掉，
+    // 老师根本看不出哪条要紧（评审建议 3）。
+    function announce(message, level = "info") {
       const output = document.querySelector("#live-message");
-      if (output) output.textContent = message;
+      if (!output) return;
+      output.textContent = message;
+      output.classList.toggle("is-warn", level === "warn");
+      output.classList.toggle("is-error", level === "error");
+    }
+
+    // ---------- 崩溃兜底（评审建议 3） ----------
+    // 页面里任何未捕获异常都会让界面僵在那一帧：按钮点了没反应、没有任何解释。
+    // 老师此刻在课堂上，唯一能做的是刷新——而刷新在 v4 之前会连带丢掉整节课。
+    // 顺序是「先保数据再报错」：报错代码本身也可能出问题，数据必须先落地。
+    let crashHandled = 0;
+    function handleFatalError(description) {
+      // 兜底自身必须防弹：在处理错误的过程中再抛错会变成递归，页面彻底冻死。
+      try {
+        crashHandled += 1;
+        // 连续崩溃时不重复堆横幅，但计数继续（用于断言与排查）
+        try { saveStore(); } catch { /* 存不进去也要把横幅显示出来，让老师能手动导出 */ }
+        const banner = document.querySelector("#crash-banner");
+        if (!banner) return;
+        banner.hidden = false;
+        banner.innerHTML = `
+          <strong>页面出了点问题，但你的数据已经保存</strong>
+          <span>${escapeHtml(description || "发生了未预期的错误")}。可以先导出一份备份，再刷新继续上课。</span>
+          <span class="crash-actions">
+            <button id="crash-export" type="button">导出数据</button>
+            <button id="crash-reload" type="button">刷新继续</button>
+          </span>`;
+        banner.querySelector("#crash-export")?.addEventListener("click", () => {
+          try { downloadBackup({ prefix: "english-world-rescue" }); } catch { /* 导出失败也不能再抛 */ }
+        });
+        banner.querySelector("#crash-reload")?.addEventListener("click", () => {
+          try { location.reload(); } catch { /* 无从补救 */ }
+        });
+        announce("页面出错，数据已保存，请导出备份后刷新", "error");
+      } catch {
+        /* 兜底的兜底：什么都不做，也绝不再抛 */
+      }
+    }
+
+    function installCrashGuard() {
+      window.addEventListener("error", event => {
+        handleFatalError(event?.message || (event?.error && String(event.error)) || "脚本错误");
+      });
+      window.addEventListener("unhandledrejection", event => {
+        const reason = event?.reason;
+        handleFatalError(reason?.message || (reason ? String(reason) : "异步操作失败"));
+      });
     }
 
     function createWord(en, zh, example = "") {
@@ -511,14 +576,105 @@
 
     // ---------- v2 数据层：档案 store + 迁移 + 备份（P0-1） ----------
 
+    // ---------- v4：进行中的课落盘（评审建议 1） ----------
+
+    // session → 可 JSON 化的普通对象。两个 Set 存成数组；timerId 不存（重载后那个 id 早失效，
+    // 存下来只会让恢复代码误以为计时器还活着）；elapsedSeconds 存下来，恢复后接着走。
+    function serializeSession(session) {
+      if (!session) return null;
+      return {
+        words: session.words,
+        studentName: session.studentName,
+        profileId: session.profileId,
+        stage: session.stage,
+        index: session.index,
+        queue: [...session.queue],
+        killedIds: [...session.killedIds],
+        weakIds: [...session.weakIds],
+        locked: Boolean(session.locked),
+        timerEnabled: Boolean(session.timerEnabled),
+        elapsedSeconds: Number(session.elapsedSeconds) || 0,
+        notice: session.notice || "",
+        recordedLessonIndex: Number(session.recordedLessonIndex) || 0,
+        // 拼写环节的原序快照：老师课中折返时靠它还原词序，丢了会让词序在恢复后突然抖动
+        spellOrderSnapshot: Array.isArray(session.spellOrderSnapshot) ? [...session.spellOrderSnapshot] : null,
+        // 落盘时刻，恢复入口拿它告诉老师「这是什么时候的课」
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    // 存档 → 可用的 session。数组转回 Set 是这里的核心：漏转会让 killedIds.has 变成 undefined，
+    // 已斩的词在恢复后的课堂里全部复活（而且不报错，只是静默出错）。
+    function deserializeSession(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const words = Array.isArray(raw.words) ? raw.words.filter(word => word && typeof word === "object" && word.id) : [];
+      if (!words.length) return null;
+      const ids = value => (Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
+      const validIds = new Set(words.map(word => word.id));
+      const session = {
+        words,
+        studentName: typeof raw.studentName === "string" && raw.studentName.trim() ? raw.studentName : "同学",
+        profileId: typeof raw.profileId === "string" ? raw.profileId : "",
+        stage: STAGES.some(([id]) => id === raw.stage) ? raw.stage : "learn",
+        index: Number.isFinite(raw.index) && raw.index >= 0 ? Math.floor(raw.index) : 0,
+        // queue 只保留仍在 words 里的 id：存档与词表不一致时（理论上不该发生）宁可少一个词，
+        // 也不能让 currentWord() 拿到 undefined 把整个课堂渲染打挂
+        queue: ids(raw.queue).filter(id => validIds.has(id)),
+        killedIds: new Set(ids(raw.killedIds).filter(id => validIds.has(id))),
+        weakIds: new Set(ids(raw.weakIds).filter(id => validIds.has(id))),
+        locked: Boolean(raw.locked),
+        timerEnabled: Boolean(raw.timerEnabled),
+        elapsedSeconds: Number.isFinite(raw.elapsedSeconds) && raw.elapsedSeconds >= 0 ? Math.floor(raw.elapsedSeconds) : 0,
+        timerId: null,
+        notice: typeof raw.notice === "string" ? raw.notice : "",
+        recordedLessonIndex: Number.isFinite(raw.recordedLessonIndex) ? raw.recordedLessonIndex : 0
+      };
+      if (session.queue.length === 0) session.queue = words.filter(word => !session.killedIds.has(word.id)).map(word => word.id);
+      if (Array.isArray(raw.spellOrderSnapshot)) {
+        const snapshot = ids(raw.spellOrderSnapshot).filter(id => validIds.has(id));
+        if (snapshot.length) session.spellOrderSnapshot = snapshot;
+      }
+      if (session.index >= session.queue.length) session.index = 0;
+      return session;
+    }
+
+    // 把当前课写进 store。调用点复用现有的 saveStore() 路径，不新增触发面：
+    // 每次 saveStore 之前先把内存里的 session 同步过去，落盘时机就自动覆盖了所有既有存档点。
+    function syncActiveSession() {
+      if (!state.store) return;
+      const session = state.session;
+      // ⚠️ 内存里没有 session 只说明「此刻没在上课」，不代表「没有未完成的课」——
+      // 刚打开页面、老师还没点「继续上这节课」时，内存本来就是空的，而存档正躺在那里等她。
+      // 早先这里写成 `: null`，于是首启那次 saveStore（写 licensePromptedAt）直接把课抹了：
+      // 落盘函数顺手删数据，正是红线圈②「学生数据不可丢」最难查的一种形态。
+      // 清空只走显式意图：丢弃（clearActiveSession）或下课落档（recordedLessonIndex 非 0）。
+      if (!session) return;
+      // 已进总结的课不算「未完成」——它已经写进档案了，再留一份会让老师下次打开
+      // 被问「要不要继续上已经上完的课」
+      state.store.activeSession = session.recordedLessonIndex ? null : serializeSession(session);
+    }
+
+    function clearActiveSession() {
+      if (!state.store) return;
+      state.store.activeSession = null;
+      saveStore();
+    }
+
     function createEmptyStore() {
       return {
         schemaVersion: SCHEMA_VERSION,
-        teacher: { name: "", orgName: "", licenseCode: "", licensedTo: "", voiceName: "", lastBackupAt: "" },
+        // licensePromptedAt：激活框只在从未提示过时弹一次（评审建议 5）。
+        // 未激活不锁任何功能是 P0-6 的产品决策——每次启动强弹和这个策略互相拆台：
+        // 锁不住功能，却在老师最忙的课前制造摩擦，而顶栏本来就有常驻的激活入口。
+        teacher: { name: "", orgName: "", licenseCode: "", licensedTo: "", voiceName: "", lastBackupAt: "", licensePromptedAt: "" },
         profiles: {},
         // draft 比附录 A 多 studentName/timerEnabled/activeProfileId：前两个保留 v1 课前记忆行为，
         // activeProfileId 是「上次选中哪个学生」的草稿态（非档案数据，故不升 schemaVersion）
-        draft: { vocabularyText: "", studentName: "同学", timerEnabled: false, activeProfileId: "" }
+        draft: { vocabularyText: "", studentName: "同学", timerEnabled: false, activeProfileId: "" },
+        // v4：进行中那节课的落盘副本（评审建议 1）。null = 没有未完成的课。
+        // 原先 session 只活在内存里，课上到一半崩溃/误按 F5/标签页被回收，整节课归零；
+        // 而三道备份保障全作用于「已归档的课」，恰好漏掉最容易丢、跨度最长的这 40 分钟。
+        activeSession: null
       };
     }
 
@@ -629,6 +785,10 @@
       if (typeof draft.studentName === "string" && draft.studentName.trim()) store.draft.studentName = draft.studentName;
       store.draft.timerEnabled = Boolean(draft.timerEnabled);
       if (typeof draft.activeProfileId === "string") store.draft.activeProfileId = draft.activeProfileId;
+      // v4 未完成的课。v2/v3 存档没有这个字段 → null，语义就是「没有未完成的课」，迁移无需额外分支。
+      // 存的是原始形态（数组而非 Set），真正转 Set 在 deserializeSession 里做——
+      // normalizeStore 的产物要能直接 JSON.stringify，塞 Set 进去会在导出时静默变成 {}。
+      store.activeSession = raw.activeSession && typeof raw.activeSession === "object" ? raw.activeSession : null;
       return store;
     }
 
@@ -662,10 +822,14 @@
 
     function saveStore() {
       if (!state.store) return;
+      // 进行中的课在每次落盘时一并写入（v4）。放在这里而不是各个环节里：
+      // 既有的 21 个 saveStore() 调用点已经覆盖了所有值得存档的时刻，
+      // 另起一套触发路径只会多出「哪些地方忘了调」这个新问题。
+      syncActiveSession();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
       } catch {
-        announce("本次数据无法自动保存，请尽快手动备份");
+        announce("本次数据无法自动保存，请尽快手动备份", "error");
       }
     }
 
@@ -712,7 +876,7 @@
         saveStore();
         announce(auto ? "已自动下载课堂数据备份" : "已下载课堂数据备份");
       } catch {
-        announce("备份未完成，请点「立即备份」重试");
+        announce("备份未完成，请点「立即备份」重试", "error");
       }
       renderTeacherPanel();
     }
@@ -810,7 +974,7 @@
         result = { error: "文件无法解析为 JSON" };
       }
       if (result.error) {
-        announce(`导入失败：${result.error}`);
+        announce(`导入失败：${result.error}`, "error");
         return;
       }
       state.pendingImport = result;
@@ -2567,13 +2731,72 @@
       document.querySelector("#summary-to-profile").addEventListener("click", goToProfileView);
     }
 
+    // 未完成课的恢复条（v4，评审建议 1）。放在档案页最上面：老师打开页面第一眼就看到，
+    // 而不是藏在某个菜单里——她此刻多半正站在教室里，需要的是「点一下接着上」。
+    // 返回 HTML 片段，没有未完成课时返回空串（不留空壳，空提示条是视觉噪音）。
+    function resumeBannerHtml() {
+      const saved = state.store?.activeSession;
+      if (!saved || !Array.isArray(saved.words) || !saved.words.length) return "";
+      const stageLabel = (STAGES.find(([id]) => id === saved.stage) || [null, "课堂"])[1];
+      const name = saved.studentName || "同学";
+      const total = saved.words.length;
+      const done = Math.min(Number(saved.index) || 0, total);
+      const when = typeof saved.savedAt === "string" && saved.savedAt.length >= 10 ? saved.savedAt.slice(0, 10) : "";
+      return `
+        <section class="resume-banner" id="resume-banner" aria-labelledby="resume-title">
+          <p class="eyebrow">上次有一节课没上完</p>
+          <h2 id="resume-title">${escapeHtml(name)} · ${escapeHtml(stageLabel)} · 第 ${done + 1} / ${total} 词</h2>
+          <p class="resume-note">${when ? `保存于 ${escapeHtml(when)}。` : ""}继续上会回到中断的地方，答题记录、错词池和已斩的词都在。</p>
+          <div class="resume-actions">
+            <button class="primary-button" id="resume-lesson" type="button">继续上这节课</button>
+            <button class="secondary-button" id="discard-lesson" type="button">丢弃</button>
+          </div>
+        </section>`;
+    }
+
+    // 恢复条的按钮绑定。与渲染分开：档案页有两个分支（有学生/无学生）都要挂，
+    // 写成一个函数免得改了一处漏另一处。
+    function bindResumeBanner() {
+      document.querySelector("#resume-lesson")?.addEventListener("click", resumeSavedSession);
+      document.querySelector("#discard-lesson")?.addEventListener("click", discardSavedSession);
+    }
+
+    function resumeSavedSession() {
+      const session = deserializeSession(state.store?.activeSession);
+      if (!session) {
+        clearActiveSession();
+        render();
+        return;
+      }
+      state.session = session;
+      state.classPaused = false;
+      state.exerciseResult = null;
+      state.match = null;
+      state.review = null;
+      state.recallHintLevel = 0;
+      // 归属跟着存档走，不读 activeProfileId：老师可能在恢复前点过别的学生，
+      // 沿用当前选中值会让这节课落到别人名下（同 recordSessionSnapshot 的教训）
+      if (session.profileId) setActiveProfile(session.profileId);
+      const stage = session.stage && session.stage !== "setup" ? session.stage : "learn";
+      announce(`已恢复 ${session.studentName} 的课堂`);
+      goToStage(stage);
+    }
+
+    function discardSavedSession() {
+      clearActiveSession();
+      announce("已丢弃未完成的课");
+      render();
+    }
+
     // 档案页 = 开课前的舞台。兼两职：老师的备课视图（看累积数据决定今天教什么）与课堂开场仪式（跟学生一起看进度）。
     // 没选学生时退回原来的空态引导。
     function renderProfileStage(stage) {
       const profile = activeProfile();
+      const resume = resumeBannerHtml();
       if (!profile) {
-        stage.innerHTML = `<section class="empty-state"><p class="eyebrow">先由老师选学生并设定词表</p><h1>准备开始</h1><p>选择或新建学生，粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
+        stage.innerHTML = `${resume}<section class="empty-state"><p class="eyebrow">先由老师选学生并设定词表</p><h1>准备开始</h1><p>选择或新建学生，粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
         document.querySelector("#start-setup").addEventListener("click", openSetup);
+        bindResumeBanner();
         return;
       }
       const stats = profileStats(profile);
@@ -2614,6 +2837,7 @@
           }).join("")
         : `<li class="profile-empty-line">${state.bankFilter === "all" ? "词库还是空的，贴一份词表开始第一课。" : "该状态下暂无词。"}</li>`;
       stage.innerHTML = `
+        ${resume}
         <section class="summary-card profile-card" id="profile-overview">
           <p class="eyebrow">English World · 学生档案</p>
           <h1>${escapeHtml(profile.name)}</h1>
@@ -2664,6 +2888,7 @@
         });
       });
       document.querySelector("#delete-profile").addEventListener("click", () => confirmDeleteProfile(profile));
+      bindResumeBanner();
     }
 
     // 二次确认走 window.confirm：单文件离线不引组件库，且删档案是不可逆操作，
@@ -3049,6 +3274,8 @@
       state.session.timerEnabled = document.querySelector("#timer-enabled").checked;
       state.setupTimerEnabled = state.session.timerEnabled;
       state.classPaused = false;
+      // 开新课即覆盖旧存档：state.session 已换成新课，saveStore 里的 syncActiveSession 会写新的。
+      // 这里显式 savePreferences（内含 saveStore）保证「开了新课就不再问要不要恢复上一节」。
       savePreferences();
       setupReturnFocus = null;
       document.querySelector("#lesson-setup").close();
@@ -3062,6 +3289,8 @@
     }
 
     function initialize() {
+      // 兜底最先挂：initialize 自己抛错时也要有人接住，否则老师看到的是一片空白
+      installCrashGuard();
       state.store = loadStore();
       saveStore();
       state.vocabularyText = state.store.draft.vocabularyText;
@@ -3089,9 +3318,15 @@
       window.addEventListener("resize", fitMatchCardText);
       render();
       openSetup();
-      // 后弹的 showModal 盖在上面，所以激活框放在 openSetup 之后：老师第一眼看到激活入口，
-      // 关掉它下面就是课前准备，直接备课试用。反过来写会让她必须先处理激活才能备课。
-      if (!isLicensed()) openLicenseDialog();
+      // 激活框只在从未提示过时弹一次（评审建议 5）。后弹的 showModal 盖在上面，所以放在 openSetup 之后：
+      // 老师第一眼看到激活入口，关掉它下面就是课前准备，直接备课试用。
+      // 之后不再弹——顶栏那个「未激活试用版」按钮常驻可点，入口不缺；每天课前强弹一次
+      // 只会让正在评估的老师觉得烦，而它一个功能也锁不住（P0-6：未激活不锁任何功能）。
+      if (!isLicensed() && !state.store.teacher.licensePromptedAt) {
+        state.store.teacher.licensePromptedAt = todayStamp();
+        saveStore();
+        openLicenseDialog();
+      }
     }
 
     // 仅服务 selftest：把全局 state 换成隔离的 store 跑断言，结束后恢复原状并把真实数据写回，
@@ -4166,12 +4401,14 @@
         && result.summary.profileCount === 1 && result.summary.wordCount === 1;
     });
 
-    test("档案 schema 迁移把 v2 档案补齐为 v3 结构", () => {
+    test("档案 schema 迁移把 v2 档案补齐为当前结构", () => {
       const legacyProfile = { name: "Amy", wordBank: { fetch: { en: "fetch", zh: "取来", status: "learning", streak: 2 } } };
       const store = normalizeStore({ schemaVersion: 2, profiles: { p1: legacyProfile } });
       const entry = store.profiles.p1.wordBank.fetch;
+      // 只断言「升到当前版本」，不写死具体数字：这条要守的是迁移链本身（v2 的老档案还能读、
+      // 缺的字段被补齐），而不是当前版本号等于几。写死 === 3 会在每次升 schema 时假红一次，
+      // 把真正该看的迁移是否完好淹掉。版本号本身由下面 v3→v4 那条专门断言。
       return store.schemaVersion === SCHEMA_VERSION
-        && SCHEMA_VERSION === 3
         && store.profiles.p1.id === "p1"
         && Array.isArray(store.profiles.p1.sessions)
         && typeof store.profiles.p1.createdAt === "string"
@@ -4227,6 +4464,398 @@
         document.querySelector("#lesson-setup")?.close();
       }
     });
+
+    // ---------- v4 进行中的课落盘（评审建议 1） ----------
+    // 这组断言一律走「写 store → 重跑 initialize() → 不手动给 state 赋值 → 断言 UI/派生值」。
+    // 直接 state.session = xxx 再断言，测的是「我赋的值等于我赋的值」，绕过了「值从哪来」这个真问题。
+
+    // 构造一个「上到一半」的存档：三个词、在拼写环节、错词池与已斩各一个
+    function makeInProgressStore(profileId = "p-live") {
+      const store = createEmptyStore();
+      store.profiles[profileId] = normalizeProfile(profileId, { name: "小明", createdAt: "2026-08-01", lessonCount: 2 });
+      store.draft.activeProfileId = profileId;
+      const words = [createWord("fetch", "取回"), createWord("pail", "水桶"), createWord("hoard", "贮藏")];
+      store.activeSession = {
+        words,
+        studentName: "小明",
+        profileId,
+        stage: "spell",
+        index: 1,
+        queue: ["fetch", "pail", "hoard"],
+        killedIds: ["hoard"],
+        weakIds: ["fetch"],
+        locked: false,
+        timerEnabled: true,
+        elapsedSeconds: 245,
+        notice: "",
+        recordedLessonIndex: 0,
+        spellOrderSnapshot: null,
+        savedAt: "2026-08-08T03:20:00.000Z"
+      };
+      return store;
+    }
+
+    test("重跑 initialize 后未完成的课出现恢复入口", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(makeInProgressStore()));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        const banner = document.querySelector("#resume-banner");
+        const text = banner?.textContent || "";
+        // 学生名、环节、词序都要如实显示：老师靠这三项判断「是不是我要接着上的那节」
+        return Boolean(banner) && text.includes("小明") && text.includes("拼写挑战") && text.includes("第 2 / 3 词");
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("点继续上课后两个 Set 是真 Set 且成员正确", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(makeInProgressStore()));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        document.querySelector("#resume-lesson")?.click();
+        const session = state.session;
+        // 漏了数组转 Set，killedIds.has 会永远返回 undefined —— 已斩的词在恢复后的课堂里全部复活，
+        // 而且不报错，只是静默出错。所以这里断言的是类型本身，不只是内容。
+        return Boolean(session)
+          && session.killedIds instanceof Set && session.killedIds.has("hoard")
+          && session.weakIds instanceof Set && session.weakIds.has("fetch")
+          && session.stage === "spell"
+          && session.elapsedSeconds === 245
+          && session.timerId === null;
+      } finally {
+        stopTimer();
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("恢复的课归属跟着存档走而非当前选中档案", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = makeInProgressStore("p-owner");
+        // 老师恢复前点过别的学生：沿用当前选中值会把这节课落到别人名下
+        store.profiles["p-other"] = normalizeProfile("p-other", { name: "小红", createdAt: "2026-08-02" });
+        store.draft.activeProfileId = "p-other";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        document.querySelector("#resume-lesson")?.click();
+        return state.session?.profileId === "p-owner" && state.activeProfileId === "p-owner";
+      } finally {
+        stopTimer();
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("点丢弃后存档清空且重跑 initialize 不再问", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(makeInProgressStore()));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        document.querySelector("#discard-lesson")?.click();
+        const clearedInMemory = state.store.activeSession === null;
+        // 再走一遍完整的「从 localStorage 读」路径，证明丢弃真落盘了而不只是改了内存
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        return clearedInMemory && !document.querySelector("#resume-banner");
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("已进总结的课不再算未完成", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("小明");
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取回"), createWord("pail", "水桶")], "小明", profile.id);
+      state.session.recordedLessonIndex = 3;    // 已写进档案
+      saveStore();
+      return state.store.activeSession === null;
+    }));
+
+    test("未进总结的课在每次 saveStore 时落盘", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("小明");
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取回"), createWord("pail", "水桶")], "小明", profile.id);
+      state.session.stage = "listen";
+      state.session.weakIds.add("fetch");
+      state.session.killedIds.add("pail");
+      saveStore();
+      const dumped = state.store.activeSession;
+      if (!dumped) return false;
+      // Set 必须已被转成数组：直接塞 Set 进去，JSON.stringify 会静默把它变成 {}，
+      // 存档看着有这个字段，实际内容全丢。
+      // 两个 Set 都要验 —— 只验 weakIds 时，漏摊 killedIds 的实现照样全绿（变异测试实测存活），
+      // 而 killedIds 丢了的后果是「已斩的词在恢复后的课堂里全部复活」。
+      if (!Array.isArray(dumped.weakIds) || !dumped.weakIds.includes("fetch")) return false;
+      if (!Array.isArray(dumped.killedIds) || !dumped.killedIds.includes("pail")) return false;
+      // 再过一遍真的 JSON 往返：Set 退化成 {} 只在序列化那一刻暴露，
+      // 在内存里对着 dumped 断言看不出来（localStorage 存的就是这一步的产物）。
+      const roundTrip = JSON.parse(JSON.stringify(dumped));
+      return roundTrip.weakIds?.includes("fetch")
+        && roundTrip.killedIds?.includes("pail")
+        && dumped.stage === "listen";
+    }));
+
+    test("v3 存档能被读取并升为 v4", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const legacy = {
+          schemaVersion: 3,
+          teacher: { name: "王老师", orgName: "", licenseCode: "", licensedTo: "", voiceName: "", lastBackupAt: "" },
+          profiles: { "p-v3": { name: "旧生", createdAt: "2026-07-01", lessonCount: 4, wordBank: {}, sessions: [] } },
+          draft: { vocabularyText: "fetch | 取回", studentName: "旧生", timerEnabled: false, activeProfileId: "p-v3" }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        document.querySelector("#lesson-setup")?.close();
+        // v3 没有 activeSession → null（「没有未完成的课」），且老数据一个都不能丢。
+        // 这里钉死数字 4 而不是写 === SCHEMA_VERSION：后者是自我比较，版本号被误改成几都恒真
+        // （变异测试实测：把 SCHEMA_VERSION 降回 3 仍全绿）。红线圈②要求 schema 变更必须
+        // 伴随迁移函数与 round-trip 断言，那么「版本号动了」本身就必须先被看见。
+        // 升级 schema 时这一行会红 —— 那是提醒你去写迁移，不是让你改数字。
+        return SCHEMA_VERSION === 4
+          && state.store.schemaVersion === 4
+          && state.store.activeSession === null
+          && state.store.profiles["p-v3"]?.name === "旧生"
+          && state.store.teacher.name === "王老师"
+          && !document.querySelector("#resume-banner");
+      } finally {
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+        document.querySelector("#lesson-setup")?.close();
+      }
+    });
+
+    test("v3 备份文件仍可导入（红线：新版本必须能读上一版）", () => withTempStore(createEmptyStore(), () => {
+      const payload = {
+        schemaVersion: 3,
+        teacher: { name: "", orgName: "", licenseCode: "", licensedTo: "", voiceName: "", lastBackupAt: "" },
+        profiles: { "p-imp": { name: "导入生", createdAt: "2026-06-01", lessonCount: 1, wordBank: {}, sessions: [] } },
+        draft: { vocabularyText: "", studentName: "同学", timerEnabled: false, activeProfileId: "" }
+      };
+      const result = validateImportPayload(payload);
+      return !result.error && result.store.profiles["p-imp"]?.name === "导入生" && result.store.schemaVersion === SCHEMA_VERSION;
+    }));
+
+    test("含未完成课的备份导出导入 round-trip 等价", () => withTempStore(makeInProgressStore(), () => {
+      const exported = JSON.parse(JSON.stringify(buildExportPayload()));
+      const result = validateImportPayload(exported);
+      if (result.error) return false;
+      const back = result.store.activeSession;
+      const origin = state.store.activeSession;
+      return Boolean(back)
+        && back.stage === origin.stage
+        && back.index === origin.index
+        && JSON.stringify(back.killedIds) === JSON.stringify(origin.killedIds)
+        && JSON.stringify(back.weakIds) === JSON.stringify(origin.weakIds)
+        && back.words.length === origin.words.length;
+    }));
+
+    test("存档词表与 queue 不一致时不会渲染出 undefined 词", () => withTempStore(createEmptyStore(), () => {
+      const session = deserializeSession({
+        words: [createWord("fetch", "取回"), createWord("pail", "水桶")],
+        studentName: "小明", profileId: "p", stage: "learn", index: 0,
+        queue: ["fetch", "ghost", "pail"],       // ghost 不在 words 里
+        killedIds: ["ghost"], weakIds: ["ghost"],
+        locked: false, timerEnabled: false, elapsedSeconds: 0, notice: "", recordedLessonIndex: 0
+      });
+      // 脏 id 必须在反序列化时就被滤掉，否则 currentWord() 拿到 undefined 会把整个课堂渲染打挂
+      return session.queue.length === 2 && !session.queue.includes("ghost")
+        && session.killedIds.size === 0 && session.weakIds.size === 0;
+    }));
+
+    // ---------- v4 激活弹窗频率（评审建议 5） ----------
+
+    test("全新 store 首启弹激活框并记下已提示", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyStore()));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const opened = document.querySelector("#license-dialog")?.open === true;
+        const stamped = Boolean(state.store.teacher.licensePromptedAt);
+        return opened && stamped;
+      } finally {
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("提示过之后再启动不弹，但顶栏激活入口仍在", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        store.teacher.licensePromptedAt = "2026-08-01";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const opened = document.querySelector("#license-dialog")?.open === true;
+        // 不弹不等于没入口：顶栏那个按钮是老师买了码之后找得到的地方，丢了它等于卖不出去
+        const entry = document.querySelector("#open-license");
+        return !opened && Boolean(entry) && entry.textContent.includes("未激活");
+      } finally {
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("已激活时不弹激活框且顶栏显示授权给", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session };
+      try {
+        const store = createEmptyStore();
+        const name = "王老师";
+        // 用真实签名算一个有效码，不硬编码字符串——硬编码的码在契约常量变动后会静默失效
+        // payload 是「前缀之后的 8 位」，签名只对它算，formatLicenseCode 收的是含前缀的 14 位紧凑串。
+        // 字符必须全在 LICENSE_ALPHABET 里 —— 该字母表刻意排除 I O 0 1，所以看着最自然的
+        // 测试词反而不合法（"TESTWORD" 的 O、"EWTEST12" 的 1 都会被判无效字符）。
+        const payload = "TESTCASE";
+        store.teacher.licenseCode = formatLicenseCode(LICENSE_PREFIX + payload + signLicensePayload(payload));
+        store.teacher.licensedTo = name;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const opened = document.querySelector("#license-dialog")?.open === true;
+        const badge = document.querySelector(".license-badge");
+        return isLicensed() && !opened && Boolean(badge) && badge.textContent.includes("授权给");
+      } finally {
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    // ---------- v4 崩溃兜底 + 分级提示（评审建议 3） ----------
+
+    test("致命错误后横幅出现且带自救入口", () => withTempStore(createEmptyStore(), () => {
+      const banner = document.querySelector("#crash-banner");
+      try {
+        handleFatalError("测试用错误");
+        const text = banner?.textContent || "";
+        return banner?.hidden === false
+          && text.includes("数据已经保存")
+          && Boolean(banner.querySelector("#crash-export"))
+          && Boolean(banner.querySelector("#crash-reload"));
+      } finally {
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    }));
+
+    test("致命错误先落盘再报错", () => withTempStore(createEmptyStore(), () => {
+      const banner = document.querySelector("#crash-banner");
+      try {
+        const profile = createProfile("小明");
+        state.activeProfileId = profile.id;
+        state.session = createSession([createWord("fetch", "取回"), createWord("pail", "水桶")], "小明", profile.id);
+        state.session.stage = "listen";
+        // 故意不调 saveStore：崩溃兜底必须自己把数据推下去，否则「保存了」这句话是假的
+        localStorage.removeItem(STORAGE_KEY);
+        handleFatalError("崩溃前未保存");
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Boolean(parsed?.profiles?.[profile.id]) && parsed.activeSession?.stage === "listen";
+      } finally {
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    }));
+
+    test("兜底函数内部再抛也不递归不冻死", () => withTempStore(createEmptyStore(), () => {
+      const banner = document.querySelector("#crash-banner");
+      const before = crashHandled;
+      // 摘掉容器只会让兜底走 `if (!banner) return` 正常早退，根本没有异常产生 ——
+      // 那样这条断言测不到「吞异常」这件事（变异测试实测：拆掉内层 catch 仍全绿）。
+      // 要真的让它在处理错误的半途撞上一个抛出：劫持 escapeHtml，它在写 innerHTML 时必被调用。
+      const originalEscape = escapeHtml;
+      let threw = false;
+      try {
+        // eslint-disable-next-line no-func-assign
+        escapeHtml = () => { threw = true; throw new Error("兜底内部故障"); };
+        handleFatalError("第一次");
+        handleFatalError("第二次");
+        // threw 证明确实抛了；crashHandled 前进两次证明两次都被咽下没打断调用方
+        return threw && crashHandled === before + 2;
+      } finally {
+        // eslint-disable-next-line no-func-assign
+        escapeHtml = originalEscape;
+        document.querySelector("#app")?.prepend(banner);
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    }));
+
+    test("数据类提示走 error 级且不被普通提示顶掉样式", () => withTempStore(createEmptyStore(), () => {
+      const output = document.querySelector("#live-message");
+      announce("本次数据无法自动保存，请尽快手动备份", "error");
+      const wasError = output.classList.contains("is-error");
+      announce("已复制");
+      // 普通提示接管后必须把 error 样式摘掉，否则一条旧警告会一直红着，老师分不清是不是新问题
+      const cleared = !output.classList.contains("is-error");
+      announce("");
+      return wasError && cleared;
+    }));
+
+    test("saveStore 写入失败时给 error 级提示", () => withTempStore(createEmptyStore(), () => {
+      const output = document.querySelector("#live-message");
+      const original = Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem = function () { throw new Error("QuotaExceeded"); };
+        announce("");
+        saveStore();
+        return output.classList.contains("is-error") && output.textContent.includes("手动备份");
+      } finally {
+        Storage.prototype.setItem = original;
+        announce("");
+      }
+    }));
 
     test("零档案时 initialize 不虚构选中档案", () => {
       const saved = { store: state.store, active: state.activeProfileId, session: state.session };
