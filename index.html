@@ -5,46 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>English World</title>
   <style>
-    :root{
-      --cream:#fffaf1; --green:#365648; --coral:#d46d63;
-      --yellow:#e8a950; --blush:#f0c8b9; --ink:#34443c;
-      --muted:#746b62; --paper:#fffdf8; --line:#e3d7ca;
-    }
+    :root { --cream:#f2f6fc; --green:#244caa; --coral:#244caa;
+      --yellow:#e5b94d; --blush:#dfe8fa; --ink:#1c2d49;
+      --muted:#596b85; --paper:#ffffff; --line:#d8e1ee;
+      --mint:#e4f3ee; --lavender:#edf0ff; --danger:#ae3746;
+      --body-font:"Segoe UI", "Microsoft YaHei", sans-serif;
+      --word-font:Georgia, "Times New Roman", serif; }
     * { box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; }
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    body { margin: 0; color: var(--ink); background: var(--cream); font-family: "Microsoft YaHei", "Noto Serif SC", serif; line-height: 1.6; letter-spacing: .01em; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; color: var(--ink); background: var(--cream); font-family: var(--body-font); line-height: 1.6; -webkit-font-smoothing: antialiased; }
     button, input, textarea { font: inherit; }
     button { cursor: pointer; }
     button, a, input, textarea, .match-card, .choice-button, .stage-button { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
     #app { min-height: 100vh; min-height: 100dvh; }
-    #topbar { min-height: 76px; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--paper); background: var(--green); }
-    #topbar.is-compact { min-height: 44px; padding: 4px 12px; padding-top: max(4px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); position: sticky; top: 0; z-index: 50; color: var(--muted); background: rgba(255,253,248,.96); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(52,68,60,.08); }
-    .focus-toolbar { width: min(100%, 1200px); display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; }
-    .focus-icon-button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--green); background: var(--cream); font-size: 1.05rem; line-height: 1; }
-    .focus-timer { justify-self: center; color: var(--green); font-size: .82rem; font-weight: 700; opacity: .7; }
-    .focus-spacer { width: 32px; height: 32px; }
-    .brand { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.4rem; }
-    .brand-signature { padding: 3px 10px; border-radius: 999px; background: rgba(255,253,248,.22); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
-    .license-badge { padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .02em; background: rgba(255,253,248,.18); }
-    .license-badge.is-trial { background: rgba(212,109,99,.9); color: #fffdf8; cursor: pointer; border: none; font-family: inherit; }
-    .brand-sticker { width: 40px; height: 40px; padding: 5px; border-radius: 14px; background: #ffe7a8; box-shadow: 0 6px 14px rgba(30,53,43,.22), inset 0 2px 0 rgba(255,255,255,.75); transform: rotate(-5deg); }
-    .match-sticker { position: absolute; top: 12px; right: 16px; width: 58px; height: 58px; padding: 8px; border-radius: 18px; background: #ffe7a8; box-shadow: 0 8px 16px rgba(30,53,43,.16), inset 0 2px 0 rgba(255,255,255,.8); transform: rotate(6deg); }
-    .lesson-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .92rem; }
-    .lesson-meta span { padding: 6px 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; }
-    .topbar-button, .primary-button, .secondary-button, .stage-button { border: 0; border-radius: 16px; transition: transform .15s ease, box-shadow .15s ease; }
-    .topbar-button { padding: 8px 12px; color: var(--green); background: var(--cream); font-weight: 700; }
-    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(52,68,60,.16); }
-    button:active:not(:disabled) { transform: scale(.96); box-shadow: 0 2px 0 rgba(52,68,60,.12); }
+    #topbar { min-height: 76px; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--ink); background: var(--paper); border-bottom: 1px solid var(--line); }
+    #topbar.is-compact { min-height: 44px; padding: 4px 16px; padding-top: max(4px, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 50; justify-content: center; color: var(--ink); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .focus-toolbar { width: 100%; display: grid; grid-template-columns: 120px minmax(0, 1fr) 120px; align-items: center; }
+    .focus-icon-button { width: 36px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; color: var(--green); background: var(--paper); font-size: 1.05rem; line-height: 1; }
+    .focus-timer { justify-self: end; color: var(--muted); font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .brand { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: "Trebuchet MS", var(--body-font); font-size: 1.3rem; letter-spacing: -.04em; }
+    .brand-signature { padding: 3px 10px; border-radius: 6px; color: var(--green); background: var(--lavender); font-size: .75rem; font-weight: 600; letter-spacing: 0; }
+    .license-badge { padding: 3px 8px; border-radius: 5px; color: var(--muted); background: var(--cream); font: 600 .7rem var(--body-font); letter-spacing: 0; }
+    .license-badge.is-trial { background: var(--lavender); color: var(--green); cursor: pointer; border: 1px solid var(--line); }
+    .brand-sticker { width: 36px; height: 36px; padding: 6px; border-radius: 10px; background: var(--green); flex-shrink: 0; }
+    .match-sticker { position: absolute; top: 12px; right: 16px; width: 46px; height: 46px; padding: 8px; border-radius: 14px; background: var(--lavender); }
+    .lesson-meta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: .82rem; }
+    .lesson-meta span { padding: 5px 8px; color: var(--muted); }
+    .topbar-button, .primary-button, .secondary-button, .stage-button { border: 0; border-radius: 10px; transition: background .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .topbar-button { padding: 9px 13px; color: var(--ink); background: var(--cream); font-weight: 600; }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(28,45,73,.12); }
+    button:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
     button:disabled { cursor: not-allowed; opacity: .48; }
     #workspace { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); display: flex; }
     #workspace.is-focused { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); }
-    #teacher-panel { flex: 0 0 224px; padding: 26px 16px; border-right: 1px solid var(--line); background: #f7eddf; }
+    #teacher-panel { flex: 0 0 224px; padding: 24px 16px; border-right: 1px solid var(--line); background: var(--paper); }
     #workspace.is-focused #teacher-panel { position: fixed; z-index: 60; top: 44px; bottom: 0; left: 0; width: 224px; flex: none; overflow-y: auto; visibility: hidden; pointer-events: none; box-shadow: 16px 0 34px rgba(52,68,60,.16); transform: translateX(-105%); transition: transform .2s ease; padding-bottom: max(26px, env(safe-area-inset-bottom)); padding-left: max(16px, env(safe-area-inset-left)); }
     #workspace.is-focused #teacher-panel.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
-    .teacher-heading { margin: 0 8px 14px; color: var(--muted); font-size: .8rem; }
-    .stage-list { display: grid; gap: 7px; }
+    .teacher-heading { margin: 0 10px 16px; color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .08em; }
+    .stage-list { display: grid; gap: 5px; }
     .teacher-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
     .teacher-controls .secondary-button { padding: 9px 7px; font-size: .84rem; }
     .teacher-controls .control-wide { grid-column: 1 / -1; }
@@ -54,43 +54,45 @@
     /* 控场台在课堂态是固定高度抽屉，8 个环节按钮 + 控制区 + 备份区常常超出可视高度。
        手册行若只是文档流最后一个元素，它会落在滚动区外——老师打开 ☰ 看不到它，
        而「要先往下滚」这件事没有任何提示。故让它 sticky 在抽屉底部常驻。 */
-    .teacher-guide-row { position: sticky; bottom: 0; z-index: 1; margin: 12px -16px 0; padding: 10px 16px;
-      border-top: 1px solid var(--line); background: #f7eddf; text-align: center; }
+    .teacher-guide-row { position: sticky; bottom: 0; z-index: 1; margin: 12px -16px 0; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--paper); text-align: center; }
     .teacher-guide-row a { color: var(--muted); font-size: .8rem; text-decoration: none; border-bottom: 1px dotted var(--line); }
     .teacher-guide-row a:hover { color: var(--green); }
     #teacher-toggle-pause, #toggle-pause { opacity: .68; }
-    .stage-button { width: 100%; padding: 11px 12px; display: flex; align-items: center; gap: 9px; text-align: left; color: var(--ink); background: transparent; }
-    .stage-number { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: .78rem; }
-    .stage-button.is-current { color: var(--paper); background: var(--green); font-weight: 700; }
+    .stage-button { width: 100%; padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: transparent; font-size: .9rem; }
+    .stage-number { display: grid; width: 25px; height: 25px; flex-shrink: 0; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: var(--paper); font-size: .72rem; font-variant-numeric: tabular-nums; }
+    .stage-button.is-current { color: var(--green); background: var(--lavender); font-weight: 700; box-shadow: inset 3px 0 var(--green); }
     .stage-button.is-current .stage-number { border-color: var(--paper); color: var(--paper); }
-    #student-stage { flex: 1; min-width: 0; display: grid; place-items: center; padding: 42px; }
+    #student-stage { flex: 1; min-width: 0; display: grid; place-items: center; align-content: center; gap: 20px; padding: 42px; }
     #workspace.is-focused #student-stage { width: 100%; padding: 24px; }
     #student-stage[inert] { opacity: .68; }
-    .word-card, .empty-state, .future-stage, .summary-card { width: min(760px, 100%); padding: clamp(28px, 6vw, 64px); border: 1px solid rgba(227,215,202,.9); border-radius: 30px; background: var(--paper); box-shadow: 0 22px 45px rgba(69,78,71,.13), 10px 12px 0 var(--blush), inset 0 2px 0 #fff; text-align: center; }
-    .word-card { position: relative; }
-    .eyebrow { margin: 0 0 20px; color: var(--coral); font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { margin: 0; overflow-wrap: anywhere; font-size: 5.6rem; line-height: 1.12; letter-spacing: -.01em; }
-    .word-card h1.main-english { font-size: 7rem; letter-spacing: -.02em; }
-    .word-phonetic { margin: 14px 0 0; color: var(--muted); font-size: 1.5rem; font-weight: 400; letter-spacing: .02em; font-family: "Segoe UI", "Noto Serif SC", serif; }
+    .word-card, .empty-state, .future-stage, .summary-card { width: min(860px, 100%); padding: clamp(28px, 4vw, 54px); border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 12px 40px rgba(28,45,73,.06); text-align: center; }
+    .word-card { position: relative; border-top: 4px solid var(--green); }
+    .eyebrow { margin: 0 0 24px; color: var(--green); font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
+    .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { margin: 0; overflow-wrap: anywhere; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.2; letter-spacing: -.03em; }
+    .word-card h1.main-english { font-family: var(--word-font); font-weight: 400; font-size: clamp(4rem, 8vw, 6.8rem); letter-spacing: -.045em; }
+    .word-phonetic { margin: 12px 0 0; color: var(--muted); font-size: 1.25rem; font-family: "Segoe UI", sans-serif; }
     .revealed-english { display: inline-block; max-width: 100%; color: var(--green); font-size: 3rem; line-height: 1.15; overflow-wrap: anywhere; }
-    .translation { margin: 22px 0; color: var(--green); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 700; letter-spacing: .04em; }
+    .translation { margin: 22px 0; color: var(--ink); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 600; }
     .hidden-answer { color: var(--muted); font-weight: 400; }
     .word-card .task-note { position: absolute; right: 18px; bottom: 14px; max-width: 46%; margin: 0; color: var(--muted); font-size: .72rem; font-weight: 400; line-height: 1.4; opacity: .62; text-align: right; }
     .word-card .meeting-note { margin: 0 0 16px; color: var(--muted); font-size: .82rem; font-weight: 600; }
-    .example { margin: 4px auto 30px; max-width: 580px; color: var(--muted); font-style: italic; line-height: 1.8; }
-    .word-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
-    .primary-button, .secondary-button { padding: 12px 20px; font-weight: 700; letter-spacing: .02em; }
-    .primary-button { color: var(--paper); background: var(--coral); }
-    .secondary-button { border: 1px solid var(--line); color: var(--green); background: var(--cream); }
+    .example { margin: 8px auto 28px; padding: 14px 0; max-width: 580px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--word-font); font-size: 1.15rem; line-height: 1.7; }
+    .word-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+    .word-nav { display: flex; justify-content: flex-start; margin: -8px 0 18px; }
+    .word-nav .secondary-button { padding: 8px 12px; color: var(--muted); font-size: .84rem; }
+    .empty-state .word-nav { justify-content: center; margin: 4px 0 18px; }
+    .primary-button, .secondary-button { padding: 12px 18px; font-weight: 600; }
+    .primary-button { color: #fff; background: var(--green); box-shadow: 0 3px 0 #193a89; }
+    .secondary-button { border: 1px solid var(--line); color: var(--ink); background: var(--paper); }
     .choice-grid { display: grid; gap: 14px; margin: 30px auto; max-width: 520px; }
-    .choice-button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--green); background: var(--cream); font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; }
-    .choice-button.is-wrong { border-color: var(--coral); background: #fff0ed; }
-    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); height: min(780px, calc(100dvh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: auto minmax(0, 1fr); background: radial-gradient(circle at 14% 12%, rgba(232,169,80,.14), transparent 34%), radial-gradient(circle at 88% 88%, rgba(212,109,99,.11), transparent 36%), var(--paper); }
+    .choice-button { padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--cream); font-size: 1.2rem; font-weight: 600; }
+    .choice-button.is-wrong { border-color: var(--danger); color: var(--danger); background: #fff0f2; }
+    .match-stage { width: min(1120px, 100%); height: min(780px, calc(100vh - 120px)); height: min(780px, calc(100dvh - 120px)); min-height: 560px; padding: 20px; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); }
     .match-toolbar { position: relative; display: grid; align-content: center; justify-items: center; gap: 7px; min-height: 0; }
     .match-title { margin: 0; color: var(--coral); font-size: 1rem; }
     .match-progress { margin: 0; color: var(--muted); font-size: .88rem; }
-    .match-mode { display: inline-flex; padding: 4px; border-radius: 18px; background: #efe6da; box-shadow: inset 0 2px 5px rgba(52,68,60,.1); }
-    .match-mode button { min-width: 72px; padding: 7px 12px; border: 0; border-radius: 14px; color: var(--muted); background: transparent; font-weight: 700; }
+    .match-mode { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--cream); border: 1px solid var(--line); }
+    .match-mode button { min-width: 72px; padding: 7px 12px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-weight: 600; }
     .match-mode button[aria-pressed="true"] { color: var(--paper); background: var(--green); box-shadow: 0 4px 8px rgba(54,86,72,.22); }
     /* 顶栏恒为三行：标题行 / 进度-动作行（两态互斥）/ 状态行（高度固定，出现文字不顶牌区） */
     .match-row { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
@@ -98,21 +100,17 @@
     .match-row-actions { gap: 10px; }
     .match-status { min-height: 1.3em; margin: 0; color: var(--coral); font-size: .88rem; font-weight: 700; text-align: center; transition: color .2s ease; }
     .match-status.is-good { color: var(--green); }
-    .match-card-area { min-height: 0; padding: 18px; border-radius: 26px; background: linear-gradient(160deg, #efe3d0, #e6d8c0); box-shadow: inset 0 3px 10px rgba(96,78,52,.22), inset 0 -2px 4px rgba(255,255,255,.5), 0 1px 0 rgba(255,255,255,.6); }
+    .match-card-area { min-height: 0; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #e9eff9; }
+    .match-card-area.is-empty { display: grid; place-items: center; }
+    .match-card-area.is-empty .match-grid { display: none; }
+    .match-empty-note { margin: 0; color: var(--muted); font-size: 1rem; text-align: center; }
     .match-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--match-cols, 5), 1fr); grid-auto-rows: minmax(0, 1fr); gap: clamp(10px, 1.6vw, 20px); margin: 0; place-items: center; }
-    /* 吧唧牌（谷子风）：圆角矩形 + 树脂鼓面高光 + 金属边环。5:4 比正圆多约六成可用文字宽度，长词无需异形 */
+    /* 词汇配对卡：平整纸面、底部厚度与蓝色选中边。保留 5:4 比例和缩字安全网。 */
     /* min-width/height:0 必留：grid 项默认 min-width:auto，长释义的内容最小宽度会顶开牌宽、击败 aspect-ratio，把牌拉成宽扁形 */
-    .match-card { position: relative; aspect-ratio: 5 / 4; height: 100%; width: auto; min-width: 0; min-height: 0; max-height: 200px; max-width: 100%; padding: 10% 8%; display: grid; place-items: center; border: 0; border-radius: 22px; color: var(--green); text-align: center; line-height: 1.15; overflow: hidden;
-      background:
-        radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
-        radial-gradient(circle at 50% 120%, rgba(212,109,99,.14), rgba(212,109,99,0) 55%),
-        radial-gradient(circle at 50% 45%, #fffdf8, #fdf3e2 68%, #f3e5cf 100%);
-      box-shadow:
-        0 0 0 3px #f6ecd8, 0 0 0 5px #d9b878, 0 0 0 7px #c19a52,
-        0 10px 20px rgba(75,81,74,.22), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22);
-      font-size: 1.3rem; font-weight: 800; overflow-wrap: break-word; transition: transform .18s ease, box-shadow .22s ease, filter .2s ease; }
-    .match-card::after { content: ""; position: absolute; left: 8%; top: 6%; width: 60%; height: 22%; border-radius: 40%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
-    @media (hover: hover) { .match-card:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #f6ecd8, 0 0 0 5px #e4c583, 0 0 0 7px #c7a058, 0 16px 28px rgba(75,81,74,.28), inset 0 3px 6px rgba(255,255,255,.9), inset 0 -8px 14px rgba(150,120,70,.22); } }
+    .match-card { position: relative; aspect-ratio: 5 / 4; height: 100%; width: auto; min-width: 0; min-height: 0; max-height: 200px; max-width: 100%; padding: 10% 8%; display: grid; place-items: center; border: 0; border-radius: 16px; color: var(--ink); text-align: center; line-height: 1.15; overflow: hidden;
+      background: var(--paper); box-shadow: 0 0 0 1px #c9d5e8, 0 5px 0 #c9d5e8; font-size: 1.3rem; font-weight: 700; overflow-wrap: break-word; transition: transform .18s ease, box-shadow .22s ease; }
+    .match-card::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 7%; height: 3px; border-radius: 2px; background: #d7e6f9; pointer-events: none; }
+    @media (hover: hover) { .match-card:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--green), 0 7px 0 #c9d5e8; } }
     /* hyphens 在音节处带连字符断行；用 break-word 而非 anywhere 兜底——anywhere 优先级更高会抢在 hyphens 前任意位置切字母 */
     /* hyphens 优先在音节处断（带连字符），anywhere 只在没有断词典可用时兜底，避免超长词整体溢出 */
     .match-card.is-english { font-size: clamp(1rem, 1.5vw + .6rem, 1.55rem); }
@@ -126,24 +124,18 @@
     .match-zh-rest { display: block; margin-top: .15em; font-size: .72em; font-weight: 700; opacity: .72; }
     /* 状态角标：正误不只靠颜色（设计规格要求），减少动态效果时也持续可见 */
     .match-card-mark { position: absolute; top: 6%; right: 6%; width: 22px; height: 22px; display: none; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 800; line-height: 1; }
-    .match-card.is-selected .match-card-mark { display: grid; color: #8a4b1e; background: #f0c46a; box-shadow: 0 1px 3px rgba(138,75,30,.3); animation: mark-in .16s ease-out; }
-    .match-card.is-wrong .match-card-mark { display: grid; color: #fff; background: var(--coral); box-shadow: 0 1px 3px rgba(212,109,99,.4); animation: mark-in .16s ease-out; }
-    .match-card.is-selected { color: #8a4b1e; animation: soft-bounce .34s ease-out;
-      background:
-        radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
-        radial-gradient(circle at 50% 45%, #fff7df, #ffe7a8 66%, #f6cf88 100%);
-      box-shadow: 0 0 0 3px #fff2cf, 0 0 0 5px #f0c46a, 0 0 0 8px #d99f3e, 0 0 22px rgba(232,169,80,.6), 0 12px 24px rgba(232,169,80,.34), inset 0 3px 6px rgba(255,255,255,.9); }
-    .match-card.is-wrong { color: var(--coral); animation: card-shake .36s ease;
-      background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.9), rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 45%, #fff3f0, #ffd9d2 100%);
-      box-shadow: 0 0 0 3px #ffe1da, 0 0 0 5px #e79b90, 0 0 0 7px #cf6b5e, 0 10px 20px rgba(212,109,99,.3), inset 0 3px 6px rgba(255,255,255,.85); }
+    .match-card.is-selected .match-card-mark { display: grid; color: #fff; background: var(--green); animation: mark-in .16s ease-out; }
+    .match-card.is-wrong .match-card-mark { display: grid; color: #fff; background: var(--danger); animation: mark-in .16s ease-out; }
+    .match-card.is-selected { color: var(--green); animation: soft-bounce .34s ease-out; background: var(--lavender); box-shadow: 0 0 0 3px var(--green), 0 5px 0 #b6c9ef; }
+    .match-card.is-wrong { color: var(--danger); animation: card-shake .36s ease; background: #fff0f2; box-shadow: 0 0 0 3px var(--danger), 0 5px 0 #ebc4cb; }
     .match-card.is-gone { pointer-events: none; opacity: 0; transform: scale(.5); }
     .match-card.is-vanishing { pointer-events: none; z-index: 2; animation: match-vanish .46s cubic-bezier(.2,.75,.3,1) forwards; }
     .match-momentum { display: grid; gap: 6px; width: min(340px, 82%); justify-items: center; }
-    .match-energy { width: 100%; height: 9px; border-radius: 99px; background: #ece2d4; box-shadow: inset 0 1px 3px rgba(52,68,60,.18); overflow: hidden; }
-    .match-energy-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--yellow), var(--coral)); box-shadow: 0 0 10px rgba(232,169,80,.6); transition: width .45s cubic-bezier(.2,.75,.3,1); }
+    .match-energy { width: 100%; height: 7px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .match-energy-fill { height: 100%; width: 0; border-radius: 99px; background: var(--green); transition: width .45s cubic-bezier(.2,.75,.3,1); }
     .match-stats { display: flex; align-items: center; gap: 10px; }
     .match-progress { margin: 0; color: var(--muted); font-size: .84rem; }
-    .match-round { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 99px; color: var(--green); background: #e7efe8; font-size: .8rem; font-weight: 700; }
+    .match-round { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 99px; color: var(--green); background: var(--lavender); font-size: .8rem; font-weight: 700; }
     .match-round select { padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); background: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
     .match-combo { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; color: #8a4b1e; background: linear-gradient(135deg, #ffe7a8, #ffd27a); box-shadow: 0 3px 8px rgba(200,140,40,.3); font-size: .82rem; font-weight: 800; animation: combo-pop .32s cubic-bezier(.2,.9,.3,1.3); }
     .match-combo.lvl-2 { color: #b04a3f; background: linear-gradient(135deg, #ffd0a0, #ff9f7a); }
@@ -160,43 +152,50 @@
     .spelling-input { max-width: 420px; margin: 0; font-size: 1.5rem; text-align: center; }
     .spelling-cells { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .spelling-cell { min-width: 34px; padding: 7px 8px; border-radius: 9px; background: #edf5ee; color: var(--green); font-weight: 700; }
-    .spelling-cell.wrong { background: #fff0ed; color: var(--coral); }
+    .spelling-cell.wrong { background: #fff0f2; color: var(--danger); }
     .completion-mark { display: block; margin-bottom: 12px; color: var(--green); font-size: 3rem; }
     #live-message { position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border-radius: 9px; color: var(--paper); background: var(--green); font-size: .9rem; }
     #live-message:empty { display: none; }
     /* 分级提示（评审建议 3）：数据类警告与普通操作反馈不能长一个样，否则老师看不出哪条要紧 */
     #live-message.is-warn { background: #b8791f; }
-    #live-message.is-error { background: var(--coral); font-weight: 700; }
+    #live-message.is-error { background: var(--danger); font-weight: 700; }
+    /* 保存故障独立于普通提示：复制、朗读等反馈不能把数据风险顶掉。 */
+    #save-error-banner { position: fixed; left: 18px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 998; max-width: min(440px, calc(100vw - 36px)); padding: 10px 14px; border: 1px solid #a92828; border-radius: 9px; color: #fff; background: #a92828; font-size: .9rem; font-weight: 700; box-shadow: 0 8px 24px rgba(72,20,20,.2); }
+    #save-error-banner[hidden] { display: none; }
+    /* 容量提醒让位给课堂抽屉（z60），否则窄屏打开 ☰ 时会盖住备份/恢复按钮；
+       保存故障仍由 z998 的独立横幅保持最高优先级。 */
+    #capacity-warning { position: fixed; right: 18px; bottom: max(62px, calc(env(safe-area-inset-bottom) + 62px)); z-index: 55; max-width: min(440px, calc(100vw - 36px)); padding: 9px 13px; border: 1px solid #e0b654; border-radius: 9px; color: #765616; background: #fff7df; font-size: .86rem; font-weight: 700; box-shadow: 0 8px 24px rgba(96,72,20,.14); }
+    #capacity-warning[hidden] { display: none; }
     /* 崩溃兜底横幅：持久、红色、不自动消失。老师此刻在课堂上，需要的是「数据还在吗」的答案 */
     #crash-banner { position: fixed; inset: 0 0 auto 0; z-index: 999; padding: 14px 18px; color: #fff; background: #b3352c; box-shadow: 0 6px 24px rgba(0,0,0,.28); font-size: .92rem; }
     #crash-banner[hidden] { display: none; }
     #crash-banner strong { display: block; margin-bottom: 4px; font-size: 1rem; }
     #crash-banner .crash-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 10px; }
     #crash-banner button { padding: 7px 14px; border: 1px solid rgba(255,255,255,.65); border-radius: 8px; color: #fff; background: rgba(0,0,0,.18); font-weight: 700; font-size: .88rem; }
-    dialog { width: min(700px, calc(100vw - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 70px rgba(52,68,60,.32); }
-    dialog::backdrop { background: rgba(54,86,72,.34); }
-    .setup-card { padding: 28px; }
-    .setup-card h2 { margin: 0 0 6px; color: var(--green); font-size: 1.8rem; }
+    dialog { width: min(700px, calc(100vw - 28px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 80px rgba(28,45,73,.2); }
+    dialog::backdrop { background: rgba(21,38,65,.38); backdrop-filter: blur(4px); }
+    .setup-card { padding: 30px; }
+    .setup-card h2 { margin: 0 0 6px; color: var(--ink); font-size: 1.6rem; letter-spacing: -.03em; }
     .setup-intro { margin: 0 0 22px; color: var(--muted); }
     .setup-grid { display: grid; gap: 16px; }
     .field-label { display: grid; gap: 7px; color: var(--green); font-weight: 700; }
-    input[type="text"], textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--cream); }
+    input[type="text"], textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #f8faff; }
     textarea { min-height: 176px; resize: vertical; line-height: 1.55; }
     .format-note { margin: -7px 0 0; color: var(--muted); font-size: .88rem; }
     .timer-toggle { display: flex; align-items: center; gap: 8px; color: var(--green); font-weight: 700; }
     .setup-messages { min-height: 1.2em; margin-top: 16px; }
     .setup-message { margin: 6px 0; padding: 8px 10px; border-radius: 8px; font-size: .92rem; text-align: left; }
-    .setup-message.error { border-left: 4px solid var(--coral); background: #fff0ed; }
+    .setup-message.error { border-left: 4px solid var(--danger); color: var(--danger); background: #fff0f2; }
     .setup-message.warning { border-left: 4px solid var(--yellow); background: #fff7df; }
     .setup-message.success { border-left: 4px solid var(--green); background: #edf5ee; }
-    .dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .dialog-actions { position: sticky; bottom: -30px; margin: 20px -30px -30px; padding: 18px 30px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; background: var(--paper); border-top: 1px solid var(--line); z-index: 2; }
     .summary-card { text-align: left; }
     .summary-card > .eyebrow, .summary-card > h1, .summary-lead { text-align: center; }
     .summary-card > h1 { font-size: clamp(2.2rem, 7vw, 4rem); }
     .summary-lead { color: var(--muted); }
     .summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-    .summary-stat { min-width: 0; padding: 16px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); text-align: center; }
-    .summary-stat strong { display: block; color: var(--green); font-size: 2rem; }
+    .summary-stat { min-width: 0; padding: 18px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--cream); text-align: center; font-size: .82rem; }
+    .summary-stat strong { display: block; color: var(--green); font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
     /* 档案页复用 summary-card 外形，只改统计格列数与两列信息区 */
     .profile-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .profile-stats .summary-stat strong { font-size: 1.7rem; }
@@ -214,6 +213,10 @@
     .resume-banner h2 { margin: 4px 0 6px; font-size: 1.12rem; }
     .resume-note { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
     .resume-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .recovery-banner { margin-bottom: 16px; padding: 16px 20px; border: 1px solid #c46b62; border-radius: 16px; background: #fff0ed; }
+    .recovery-banner h2 { margin: 4px 0 6px; color: #8f2c25; font-size: 1.12rem; }
+    .recovery-banner p { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
+    .recovery-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     /* 全部词库视图：数百词一次渲染，靠 max-height + 滚动而非分页 */
     .profile-bank { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
     .bank-filters { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 11px; }
@@ -230,7 +233,7 @@
     .bank-tag-killed { color: var(--muted); background: #e8e2d8; }
     .bank-meta { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: normal; white-space: nowrap; }
     .bank-revive { padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); background: var(--paper); font-size: .78rem; font-weight: 700; white-space: nowrap; }
-    .danger-button { border-color: #e0b3ad; color: var(--coral); }
+    .danger-button { border-color: #e9bec6; color: var(--danger); }
     .kill-button { border-color: #e0c9a8; color: #8a5a1e; }
     .kill-suggest { padding: 13px 15px; border: 1px solid #e6d5b8; border-radius: 14px; background: #fffaf0; }
     .kill-suggest-title { margin: 0 0 9px; color: #8a5a1e; font-size: .93rem; font-weight: 700; }
@@ -246,17 +249,49 @@
     .review-suggest-list label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; font-size: .92rem; }
     .review-suggest-list span { color: var(--muted); }
     .review-suggest-list em { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: normal; white-space: nowrap; }
+    /* UI：词汇课本的蓝色页签。正文排版与操作分组，不改变课堂数据。 */
+    #open-setup { color: #fff; background: var(--green); }
+    .focus-stage { justify-self: center; display: flex; align-items: center; gap: 9px; min-width: 0; font-size: .82rem; font-weight: 600; }
+    .focus-step { color: var(--green); font-variant-numeric: tabular-nums; font-size: .7rem; }
+    #workspace:not(.is-focused) .teacher-controls { display: none; }
+    #workspace.is-focused .stage-list { display: grid; width: 100%; }
+    #workspace.is-focused .stage-button { width: 100%; white-space: normal; }
+    .welcome-card { width: min(1000px, 100%); padding: 0; overflow: hidden; text-align: left; }
+    .welcome-body { display: grid; grid-template-columns: 1.15fr 1fr; }
+    .welcome-copy { padding: 48px 40px; align-self: center; }
+    .welcome-copy h1 { font-size: clamp(2.2rem, 3.8vw, 3.5rem); line-height: 1.3; }
+    .welcome-copy > p:not(.eyebrow) { color: var(--muted); margin: 20px 0 28px; max-width: 28em; }
+    .welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .welcome-art { min-width: 0; display: grid; place-items: center; padding: 34px; background: #e6edfc; }
+    .welcome-art svg { width: 100%; max-width: 320px; height: auto; }
+    .welcome-route { margin: 0; padding: 22px 30px; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted); }
+    .welcome-route li { display: flex; gap: 6px; align-items: center; }
+    .welcome-route span { color: var(--green); font-size: .7rem; font-variant-numeric: tabular-nums; }
+    .learn-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 24px; }
+    .learn-tools .secondary-button { padding: 9px 14px; font-size: .85rem; background: var(--cream); }
+    .learn-decisions { padding-top: 20px; border-top: 1px solid var(--line); }
+    .profile-card { width: min(1000px, 100%); padding: 34px; }
+    .profile-card > .eyebrow, .profile-card > h1, .profile-card > .summary-lead { text-align: left; }
+    .profile-card > h1 { font-size: 2.4rem; }
+    .profile-columns .profile-block { border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .profile-stats .summary-stat:first-child { background: var(--lavender); }
+    .profile-stats .summary-stat:nth-child(4) { background: var(--mint); }
+    .setup-step { margin: 0 0 16px; color: var(--green); font-size: .72rem; letter-spacing: .1em; font-weight: 700; }
+    select { max-width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #f8faff; font: inherit; }
+    input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); }
+    #vocabulary-input { font-family: Consolas, var(--body-font); font-size: .9rem; }
+    #use-example { justify-self: start; font-size: .82rem; padding: 8px 12px; }
     @media (max-width: 780px) {
       .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .profile-columns { grid-template-columns: minmax(0, 1fr); }
     }
     .feedback-label { display: grid; gap: 8px; color: var(--muted); font-weight: 600; }
-    #parent-feedback { min-height: 120px; color: var(--muted); background: #fbf8f2; }
+    #parent-feedback { min-height: 120px; color: var(--ink); background: #f8faff; }
     .error-details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
     .error-details summary { cursor: pointer; color: var(--green); font-weight: 700; }
     .word-error-list { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; }
     .word-error-list li { padding: 10px 12px; border-radius: 10px; background: var(--cream); overflow-wrap: anywhere; }
-    #lesson-timer { opacity: .62; font-size: .82rem; }
+    #lesson-timer { font-size: .78rem; }
     @keyframes soft-bounce { 0%{transform:scale(.96)} 62%{transform:scale(1.055)} 84%{transform:scale(.985)} 100%{transform:scale(1)} }
     @keyframes card-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
     @keyframes match-vanish { 0%{transform:scale(1);opacity:1} 30%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(54,86,72,.28),0 16px 30px rgba(54,86,72,.3)} 100%{transform:scale(.4) translateY(-14px);opacity:0} }
@@ -280,14 +315,35 @@
       #workspace.is-focused #student-stage { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); padding: 18px 12px; }
       input[type="text"], textarea { font-size: 16px; }
       #workspace.is-focused #teacher-panel { top: 44px; width: min(280px, 86vw); padding: 18px 12px; padding-bottom: max(18px, env(safe-area-inset-bottom)); padding-left: max(12px, env(safe-area-inset-left)); }
-      .word-card, .empty-state, .future-stage, .summary-card { box-shadow: 6px 6px 0 var(--blush); }
+      .word-card, .empty-state, .future-stage, .summary-card { box-shadow: 0 8px 28px rgba(28,45,73,.05); }
       .word-card h1, .empty-state h1, .future-stage h1, .summary-card h1 { font-size: 3rem; }
-      .word-card h1.main-english { font-size: 4.5rem; }
+      .word-card h1.main-english { font-size: clamp(3.2rem, 12vw, 4.5rem); }
       .revealed-english { font-size: 2.35rem; }
       .word-card .task-note { right: 12px; bottom: 10px; max-width: 46%; font-size: .68rem; }
       .match-card { font-size: 1.1rem; }
       .match-card.is-english { font-size: clamp(1rem, 3.2vw, 1.35rem); }
-      .summary-stats { grid-template-columns: 1fr; }
+      .summary-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .summary-stat { padding: 12px 5px; }
+      .summary-stat strong { font-size: 1.6rem; }
+      .profile-card { padding: 22px 18px; }
+      .welcome-body { grid-template-columns: 1fr; }
+      .welcome-copy { padding: 28px 24px; }
+      .welcome-art { padding: 24px; }
+      .welcome-art svg { max-width: 230px; }
+      .welcome-route { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; }
+      .focus-toolbar { grid-template-columns: 48px minmax(0, 1fr) 80px; }
+      .focus-stage { gap: 6px; font-size: .78rem; }
+      .focus-step { font-size: .62rem; }
+      .setup-card { padding: 22px; }
+      .dialog-actions { bottom: -22px; margin: 20px -22px -22px; padding: 16px 22px; }
+      .learn-decisions { display: grid; grid-template-columns: 1fr 1fr; }
+      .learn-decisions .primary-button { grid-column: 1 / -1; }
+      .learn-decisions .secondary-button { padding: 10px 6px; font-size: .82rem; }
+      #workspace:not(.is-focused) { display: flex; flex-direction: column; }
+      #workspace:not(.is-focused) #student-stage { order: -1; min-height: 0; }
+      #workspace:not(.is-focused) .stage-list { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      #workspace:not(.is-focused) #teacher-panel { flex: none; }
       .focus-icon-button { width: 40px; height: 40px; }
       .teacher-controls .secondary-button { min-height: 44px; }
       .stage-button { min-height: 40px; }
@@ -341,6 +397,8 @@
     </div>
     <div id="fx-layer" aria-hidden="true"></div>
     <div id="live-message" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="save-error-banner" role="alert" hidden></div>
+    <div id="capacity-warning" role="status" aria-live="off" hidden>档案数据较多，请及时备份；不同浏览器容量不同。</div>
     <dialog id="lesson-setup" aria-labelledby="setup-title"></dialog>
     <dialog id="backup-dialog" aria-labelledby="backup-title"></dialog>
     <dialog id="settings-dialog" aria-labelledby="settings-title"></dialog>
@@ -349,6 +407,48 @@
   </div>
   <pre id="self-test-report" hidden></pre>
   <script>
+    /* ══════════════════════════════════════════════════════════════════════
+       源码分区导航
+       ══════════════════════════════════════════════════════════════════════
+       单文件不等于没有分层。全文 196 个产品函数里 151 个（77%）不碰 DOM，
+       分层是真实存在的，只是没有语法上的墙。下面这些边界注释就是那些墙——
+       改动前先认准自己在哪一区，别让区与区之间的界限继续模糊。
+
+         区 0 · 常量 / state / 崩溃兜底 ················  449 ～ 693
+         区 1 · 数据层：store / 迁移 / 备份 / 档案 ······  694 ～ 1553
+         区 2 · 课堂领域逻辑：环节推进 / 熟词斩 / 组卷 ···  1554 ～ 2265
+         区 3 · 授权算法：SHA-256 / HMAC / 激活码 ·······  2266 ～ 2431
+         区 4 · 家长反馈与白标署名 ·····················  2432 ～ 2514
+         区 5 · 渲染层与交互 ···························  2515 ～ 3957
+         ── 产品代码到此结束，以下全是自检断言 ────────  3958 ～ 文件末尾
+
+       ── 函数的三种身份（比「在哪一区」更要紧）────────────────────────
+       ① **纯逻辑**（176 个产品函数里 136 个，77%）：不碰 DOM，可在无浏览器
+          环境下推演。**这个比例是自检的地基**——它让绝大多数断言能走
+          「构造数据 → 调函数 → 断言返回值」，不必起 Chrome。写新函数时
+          默认往这一类靠：把「算什么」和「显示什么」分开写，是最省力的
+          可测性投资。
+       ② **动作**（announce / goToStage / celebrate / submitSpelling 等）：
+          碰 DOM 做副作用（移焦点、播动画、读输入框）。散落各区是合理的，
+          它们本就依附于所服务的逻辑。
+       ③ **渲染**（区 5 的 renderXxx）：只读 state 输出 HTML，不改 state。
+          改 state 的是 ①②，改完调 render()。
+
+       ⚠️ **三个「写 store」的口子**（各自位置已标）：saveSettings、initialize、
+       handleFatalError。数据错误只能从这三处溜进持久层，改它们时格外当心
+       「写进去的值是否已校验」。另有 5 个 renderXxx 读 store——读是正当的。
+
+       这份地图由 `python docs/audit/check-section-map.py` 机械核验
+       （分区框齐全 / 跨区函数数量 / 行号漂移）。**过期的地图比没有地图更糟**，
+       它会让人基于错误前提做判断，所以改动结构后请跑一次它。
+
+       行号会随改动漂移，认注释框不认数字。
+       ══════════════════════════════════════════════════════════════════════ */
+
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 0 · 常量 / 全局 state / 崩溃兜底                               │
+       └──────────────────────────────────────────────────────────────────┘ */
+
     const STORAGE_KEY = "englishWorld.v2";
     // 旧品牌时代的存储 key，仅用于一次性迁移；拆开拼接以满足「源码无旧品牌连续字面量」品牌断言
     const LEGACY_STORAGE_KEY = ["miss", "Ning", "VocabularyClassroom.v1"].join("");
@@ -365,6 +465,8 @@
     const PRODUCT_BRAND = "English World";
     // sessions 上限（计划风险表：超限把最早的截断为摘要防 localStorage 膨胀）
     const SESSION_HISTORY_LIMIT = 50;
+    // localStorage 配额因浏览器而异，这只是保守提醒，不是精确剩余空间测量。
+    const STORAGE_SOFT_LIMIT_BYTES = 3 * 1024 * 1024;
     // 词库视图的状态筛选档位。键与 profileStats 的字段同名，'all' 除外
     const BANK_FILTERS = [["all", "全部"], ["new", "新词"], ["learning", "在学"], ["mastered", "掌握"], ["killed", "已斩"]];
     const WORD_STATUS_LABELS = { new: "新词", learning: "在学", mastered: "掌握", killed: "已斩" };
@@ -445,8 +547,15 @@
       matchRound: 0,
       matchRoundSize: 10,
       matchOrder: null,
-      review: null
+      review: null,
+      saveError: false,
+      recovery: null,
+      lastAutoBackupSignature: ""
     };
+    let cachedStoreSource = null;
+    let cachedStoreJson = "";
+    let cachedStoreEstimatedBytes = 0;
+    let keyboardShortcutsBound = false;
     let setupReturnFocus = null;
     let settingsReturnFocus = null;
     let licenseReturnFocus = null;
@@ -466,19 +575,26 @@
     // 页面里任何未捕获异常都会让界面僵在那一帧：按钮点了没反应、没有任何解释。
     // 老师此刻在课堂上，唯一能做的是刷新——而刷新在 v4 之前会连带丢掉整节课。
     // 顺序是「先保数据再报错」：报错代码本身也可能出问题，数据必须先落地。
+    // ⚠️ 跨区函数之三：本函数身在区 0 却要写 store 又要写 DOM，是刻意的——
+    // 崩溃时不能指望别的区还能正常工作，所以兜底必须自带这两件能力。
     let crashHandled = 0;
     function handleFatalError(description) {
       // 兜底自身必须防弹：在处理错误的过程中再抛错会变成递归，页面彻底冻死。
       try {
         crashHandled += 1;
         // 连续崩溃时不重复堆横幅，但计数继续（用于断言与排查）
-        try { saveStore(); } catch { /* 存不进去也要把横幅显示出来，让老师能手动导出 */ }
+        let persisted = false;
+        try { persisted = saveStore(); } catch { /* saveStore 自身也必须不能阻断兜底 */ }
         const banner = document.querySelector("#crash-banner");
         if (!banner) return;
         banner.hidden = false;
+        const saveState = persisted ? "数据已经保存" : "数据尚未保存";
+        const saveAdvice = persisted
+          ? "可以先导出一份备份，再刷新继续上课。"
+          : "自动保存失败。请先导出数据或导入已有备份，再刷新继续上课。";
         banner.innerHTML = `
-          <strong>页面出了点问题，但你的数据已经保存</strong>
-          <span>${escapeHtml(description || "发生了未预期的错误")}。可以先导出一份备份，再刷新继续上课。</span>
+          <strong>页面出了点问题，但你的${saveState}</strong>
+          <span>${escapeHtml(description || "发生了未预期的错误")}。${saveAdvice}</span>
           <span class="crash-actions">
             <button id="crash-export" type="button">导出数据</button>
             <button id="crash-reload" type="button">刷新继续</button>
@@ -489,7 +605,7 @@
         banner.querySelector("#crash-reload")?.addEventListener("click", () => {
           try { location.reload(); } catch { /* 无从补救 */ }
         });
-        announce("页面出错，数据已保存，请导出备份后刷新", "error");
+        announce(persisted ? "页面出错，数据已保存，请导出备份后刷新" : "页面出错，自动保存失败，请先导出备份后刷新", "error");
       } catch {
         /* 兜底的兜底：什么都不做，也绝不再抛 */
       }
@@ -573,6 +689,15 @@
         recordedLessonIndex: 0
       };
     }
+
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 1 · 数据层：store / 迁移 / 备份 / 档案（约 694–1553 行）        │
+       └──────────────────────────────────────────────────────────────────┘
+       localStorage 是唯一持久化通道（无后端、无登录）。红线②「学生数据不可丢」
+       主要落在这一区，改动前先读项目 CLAUDE.md 红线圈第 2 条。
+       硬约束：schema 变更必须 SCHEMA_VERSION 递增 + 迁移函数 + round-trip 断言，
+       且新版本必须能读上一版；Set 存进 store 前必须摊成数组（JSON.stringify
+       会把 Set 静默变成 {}）；落盘函数不许顺手删数据（syncActiveSession 的教训）。 */
 
     // ---------- v2 数据层：档案 store + 迁移 + 备份（P0-1） ----------
 
@@ -808,28 +933,101 @@
       return store;
     }
 
+    function renderSaveError() {
+      const banner = document.querySelector("#save-error-banner");
+      if (!banner) return;
+      banner.hidden = !state.saveError;
+      banner.textContent = state.saveError ? "数据无法自动保存，尚未写入浏览器，请立即备份。" : "";
+    }
+
+    function markSaveError() {
+      state.saveError = true;
+      renderSaveError();
+    }
+
+    function clearSaveError() {
+      state.saveError = false;
+      renderSaveError();
+    }
+
+    function cacheStoreSerialization(serialized) {
+      cachedStoreSource = state.store;
+      cachedStoreJson = typeof serialized === "string" ? serialized : "";
+      cachedStoreEstimatedBytes = (cachedStoreJson.length + STORAGE_KEY.length) * 2;
+    }
+
+    function ensureStoreSerializationCache() {
+      if (cachedStoreSource === state.store && typeof cachedStoreJson === "string") return cachedStoreJson;
+      const serialized = state.store ? JSON.stringify(state.store) : "";
+      cacheStoreSerialization(serialized);
+      return serialized;
+    }
+
+    function storageEstimateNeedsWarning(serialized = ensureStoreSerializationCache()) {
+      return (serialized.length + STORAGE_KEY.length) * 2 >= STORAGE_SOFT_LIMIT_BYTES;
+    }
+
+    function renderCapacityWarning() {
+      const banner = document.querySelector("#capacity-warning");
+      if (!banner) return;
+      // 复用 saveStore 已生成的 JSON；只有 store 对象换了（例如导入/测试装载）才重新序列化，
+      // 不在每次 render() 时对大档案重复 stringify。
+      banner.hidden = !storageEstimateNeedsWarning();
+    }
+
+    function markRecovery(raw, reason) {
+      state.recovery = { active: true, raw: typeof raw === "string" ? raw : null, reason };
+      state.saveError = false;
+      renderSaveError();
+      return createEmptyStore();
+    }
+
     function loadStore() {
-      let raw = null;
-      try { raw = localStorage.getItem(STORAGE_KEY); } catch { raw = null; }
-      if (raw) {
+      state.recovery = null;
+      let raw;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch {
+        return markRecovery(null, "当前浏览器存储无法读取");
+      }
+      // null 表示 key 不存在，是首次使用；其余所有原始值都必须先保护起来。
+      if (raw !== null) {
+        if (typeof raw !== "string" || raw.trim() === "") return markRecovery(raw, "存储内容为空");
         let parsed = null;
-        try { parsed = JSON.parse(raw); } catch { parsed = null; }
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          return markRecovery(raw, "存储内容不是有效的 JSON");
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)
+          || !SUPPORTED_IMPORT_VERSIONS.has(parsed.schemaVersion)) {
+          return markRecovery(raw, "存储版本或结构无法识别");
+        }
         const store = normalizeStore(parsed);
         if (store) return store;
+        return markRecovery(raw, "存储内容无法识别");
       }
+      state.recovery = null;
       return migrateLegacyPreferences() || createEmptyStore();
     }
 
-    function saveStore() {
-      if (!state.store) return;
+    function saveStore({ syncSession = true } = {}) {
+      if (!state.store || state.recovery?.active) return false;
       // 进行中的课在每次落盘时一并写入（v4）。放在这里而不是各个环节里：
       // 既有的 21 个 saveStore() 调用点已经覆盖了所有值得存档的时刻，
       // 另起一套触发路径只会多出「哪些地方忘了调」这个新问题。
-      syncActiveSession();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
+        if (syncSession) syncActiveSession();
+        const serialized = JSON.stringify(state.store);
+        cacheStoreSerialization(serialized);
+        renderCapacityWarning();
+        localStorage.setItem(STORAGE_KEY, serialized);
+        clearSaveError();
+        return true;
       } catch {
+        markSaveError();
         announce("本次数据无法自动保存，请尽快手动备份", "error");
+        return false;
       }
     }
 
@@ -847,13 +1045,28 @@
     }
 
     function buildExportPayload() {
-      return { ...state.store, exportedAt: new Date().toISOString() };
+      const payload = { ...state.store };
+      // 备份动作可能发生在 saveStore 之间，带上最新内存课堂但不修改原 store。
+      if (state.session && !state.recovery?.active) payload.activeSession = serializeSession(state.session);
+      return { ...payload, exportedAt: new Date().toISOString() };
+    }
+
+    // 自动备份只按真实内容去重。下载时间、上次备份状态和课堂落盘时刻都会变化，
+    // 但它们不代表老师的数据发生了变化；显式复制这三层，避免删字段时改到 state.store。
+    function buildAutoBackupSignature() {
+      const payload = buildExportPayload();
+      return JSON.stringify({
+        ...payload,
+        teacher: payload.teacher ? { ...payload.teacher, lastBackupAt: undefined } : payload.teacher,
+        activeSession: payload.activeSession ? { ...payload.activeSession, savedAt: undefined } : payload.activeSession,
+        exportedAt: undefined
+      });
     }
 
     function backupFileName(prefix = "english-world-backup") {
       const now = new Date();
-      const pad = value => String(value).padStart(2, "0");
-      return `${prefix}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+      const pad = (value, width = 2) => String(value).padStart(width, "0");
+      return `${prefix}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}-${pad(now.getMilliseconds(), 3)}.json`;
     }
 
     function triggerJsonDownload(payload, filename) {
@@ -868,23 +1081,43 @@
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    function triggerTextDownload(text, filename) {
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
     function downloadBackup({ auto = false, prefix = "english-world-backup" } = {}) {
-      if (!state.store) return;
+      if (!state.store) return false;
+      if (state.recovery?.active) {
+        return exportRecoveryRaw();
+      }
+      let downloaded = false;
       try {
         triggerJsonDownload(buildExportPayload(), backupFileName(prefix));
+        downloaded = true;
         state.store.teacher.lastBackupAt = new Date().toISOString().slice(0, 10);
         saveStore();
-        announce(auto ? "已自动下载课堂数据备份" : "已下载课堂数据备份");
+        announce(auto ? "已发起自动备份下载，请查看浏览器下载提示" : "已发起备份下载，请查看浏览器下载提示");
       } catch {
         announce("备份未完成，请点「立即备份」重试", "error");
       }
       renderTeacherPanel();
+      return downloaded;
     }
 
     // 进入总结阶段的强制自动备份；selftest 模式下跳过真实下载动作
     function autoBackupOnSummary() {
       if (SELFTEST_MODE || storeIsEmpty(state.store)) return;
-      downloadBackup({ auto: true });
+      const signature = buildAutoBackupSignature();
+      if (signature === state.lastAutoBackupSignature) return;
+      if (downloadBackup({ auto: true })) state.lastAutoBackupSignature = signature;
     }
 
     function formatBackupStatus(store) {
@@ -904,33 +1137,110 @@
       return { store, summary: summarizeStore(store) };
     }
 
-    // 合并：导入档案按 id 覆盖同名、保留本地独有；teacher 字段导入的非空值优先；draft 保留本地
-    function mergeStores(current, incoming) {
+    // 合并默认保护本地冲突：旧备份不能静默回退学生进度或 teacher 元数据。
+    // replaceConflicts 只由预览里的明确选择开启；本地/导入独有档案始终保留。
+    function mergeStores(current, incoming, options = {}) {
+      const replaceConflicts = options === true || options?.replaceConflicts === true;
       const merged = normalizeStore(current) || createEmptyStore();
-      Object.keys(merged.teacher).forEach(key => {
-        if (incoming.teacher[key]) merged.teacher[key] = incoming.teacher[key];
+      if (replaceConflicts) {
+        Object.keys(merged.teacher).forEach(key => {
+          if (Object.prototype.hasOwnProperty.call(incoming.teacher || {}, key)) {
+            merged.teacher[key] = incoming.teacher[key];
+          }
+        });
+      }
+      Object.entries(incoming.profiles || {}).forEach(([id, profile]) => {
+        if (!Object.prototype.hasOwnProperty.call(merged.profiles, id) || replaceConflicts) {
+          merged.profiles[id] = normalizeProfile(id, profile);
+        }
       });
-      Object.assign(merged.profiles, incoming.profiles);
       return merged;
     }
 
-    function applyImport(mode) {
+    function backupBeforeDestructiveAction(prefix) {
+      try {
+        triggerJsonDownload(buildExportPayload(), backupFileName(prefix));
+        return true;
+      } catch {
+        announce("前置备份未完成，操作已取消；请先点「立即备份」重试", "error");
+        return false;
+      }
+    }
+
+    function applyImport(mode, options = {}) {
       const pending = state.pendingImport;
       if (!pending || !state.store) return;
-      // 导入前先把当前数据自动导出一份，防错文件覆盖（数据非空才有必要）
-      if (!storeIsEmpty(state.store)) {
-        try { triggerJsonDownload(buildExportPayload(), backupFileName("english-world-pre-import-backup")); }
-        catch { /* 前置备份失败不阻塞导入本身 */ }
+      const currentStore = state.store;
+      const liveSession = state.session;
+      const liveActiveProfileId = state.activeProfileId;
+      const liveVocabularyText = state.vocabularyText;
+      const liveVoiceName = state.voiceName;
+      const liveSetupTimerEnabled = state.setupTimerEnabled;
+      const previousRecovery = state.recovery;
+      // 恢复态的空 store 不是「没有数据」：原文可读时先发起原文导出，读不到时拒绝覆盖。
+      if (previousRecovery?.active) {
+        if (typeof previousRecovery.raw !== "string") {
+          return showImportError("当前原始内容无法读取，导入已取消；请先点「重新读取」。");
+        }
+        if (!exportRecoveryRaw()) {
+          return showImportError("原始内容导出失败，导入已取消；请重试导出。");
+        }
       }
-      state.store = mode === "merge" ? mergeStores(state.store, pending.store) : pending.store;
+      // 导入前先把当前数据自动导出一份，防错文件覆盖（数据非空才有必要）
+      if (!storeIsEmpty(currentStore)
+        && !backupBeforeDestructiveAction("english-world-pre-import-backup")) {
+        return showImportError("导入前置备份失败，导入已取消；当前数据与课堂现场已保留。");
+      }
+      const replaceConflicts = mode === "merge" && options.replaceConflicts === true;
+      const importedStore = mode === "merge"
+        ? mergeStores(currentStore, pending.store, { replaceConflicts })
+        : normalizeStore(pending.store) || pending.store;
+      // 导入后的选中态只接受导入库里真实存在的档案；不能把当前设备的野指针强塞进来。
+      const importedSession = deserializeSession(importedStore.activeSession);
+      const importedSessionOwner = importedSession?.profileId && importedStore.profiles[importedSession.profileId]
+        ? importedSession.profileId : "";
+      const importedDraftOwner = importedStore.draft.activeProfileId && importedStore.profiles[importedStore.draft.activeProfileId]
+        ? importedStore.draft.activeProfileId : "";
+      const importedFallback = listProfilesFromStore(importedStore)[0]?.id || "";
+      const importedActiveProfileId = importedSessionOwner || importedDraftOwner || importedFallback;
+      importedStore.draft.activeProfileId = importedActiveProfileId;
+      state.store = importedStore;
+      state.recovery = null;
+      // 导入提交时不让 saveStore 把旧内存课堂写进新 store。
+      const persisted = saveStore({ syncSession: false });
+      if (!persisted) {
+        state.store = currentStore;
+        state.recovery = previousRecovery;
+        state.session = liveSession;
+        state.activeProfileId = liveActiveProfileId;
+        state.vocabularyText = liveVocabularyText;
+        state.voiceName = liveVoiceName;
+        state.setupTimerEnabled = liveSetupTimerEnabled;
+        state.pendingImport = pending;
+        render();
+        return showImportError("导入写入失败，当前数据与课堂现场已保留；请修复存储后重试。");
+      }
+      // 成功提交后结束旧内存课堂，后续 saveStore 不会再把它灌进导入库。
+      if (liveSession) {
+        cancelTransientFeedback();
+        stopTimer();
+      }
+      state.session = null;
+      state.classPaused = false;
+      state.exerciseResult = null;
+      state.match = null;
+      state.review = null;
+      state.activeProfileId = importedActiveProfileId;
       state.pendingImport = null;
-      saveStore();
       state.vocabularyText = state.store.draft.vocabularyText;
       state.voiceName = state.store.teacher.voiceName || state.voiceName;
       state.setupTimerEnabled = Boolean(state.store.draft.timerEnabled);
       closeBackupDialog();
-      announce(mode === "merge" ? "已合并导入备份数据" : "已恢复备份数据");
+      announce(mode === "merge"
+        ? (replaceConflicts ? "已合并导入，并替换明确选择的冲突" : "已合并导入，冲突已保留本地")
+        : "已恢复备份数据");
       render();
+      return true;
     }
 
     function closeBackupDialog() {
@@ -939,20 +1249,39 @@
       state.pendingImport = null;
     }
 
+    function showImportError(message) {
+      if (state.pendingImport) state.pendingImport.error = message;
+      renderImportPreview();
+      announce(message, "error");
+      return false;
+    }
+
     function renderImportPreview() {
       const dialog = document.querySelector("#backup-dialog");
       const pending = state.pendingImport;
       if (!dialog || !pending) return;
       const { summary } = pending;
       const current = summarizeStore(state.store);
+      const currentLine = state.recovery?.active
+        ? "当前数据：原始数据无法读取或识别，已保留；不能确认学生数"
+        : `当前数据：${current.profileCount} 个学生 · ${current.wordCount} 个词${storeIsEmpty(state.store) ? "（为空，可放心覆盖）" : ""}`;
+      const conflicts = Object.keys(pending.store.profiles || {}).filter(id => state.store.profiles?.[id]);
+      const conflictDetails = conflicts.map(id => {
+        const currentProfile = state.store.profiles[id];
+        const incomingProfile = pending.store.profiles[id];
+        return `${escapeHtml(currentProfile.name || id)}（当前 ${currentProfile.lessonCount || 0} 课，备份 ${incomingProfile.lessonCount || 0} 课）`;
+      }).join("、");
       dialog.innerHTML = `
         <section class="setup-card" aria-labelledby="backup-title">
           <h2 id="backup-title">导入备份预览</h2>
-          <p class="setup-intro">确认无误后选择导入方式；导入前会自动下载一份当前数据。</p>
+          <p class="setup-intro">确认无误后选择导入方式；导入前会先发起一份当前数据备份下载。</p>
           <div class="setup-messages">
             <p class="setup-message success">备份文件：${summary.profileCount} 个学生 · ${summary.wordCount} 个词${summary.lastLessonAt ? ` · 最后课次 ${escapeHtml(summary.lastLessonAt)}` : ""}</p>
-            <p class="setup-message warning">当前数据：${current.profileCount} 个学生 · ${current.wordCount} 个词${storeIsEmpty(state.store) ? "（为空，可放心覆盖）" : ""}</p>
+            <p class="setup-message warning">${currentLine}</p>
+            <p class="setup-message warning">合并时按同一份学生档案判断冲突（同名但不是同一份档案的学生仍会并存）；${conflicts.length ? `冲突：${conflictDetails}。` : "当前没有同一学生档案冲突。"} 默认保留当前进度，导入独有档案会保留。</p>
+            ${pending.error ? `<p class="setup-message error" id="import-error" role="alert">${escapeHtml(pending.error)}</p>` : ""}
           </div>
+          <label class="field-label"><span><input id="import-replace-conflicts" type="checkbox"> 明确替换同一学生档案及老师设置</span><small class="format-note">会丢弃当前冲突档案的本地进度，请确认备份更新后再勾选。</small></label>
           <div class="dialog-actions">
             <button class="secondary-button" id="import-cancel" type="button">取消</button>
             <button class="secondary-button" id="import-merge" type="button">合并导入</button>
@@ -960,7 +1289,9 @@
           </div>
         </section>`;
       document.querySelector("#import-cancel").addEventListener("click", closeBackupDialog);
-      document.querySelector("#import-merge").addEventListener("click", () => applyImport("merge"));
+      document.querySelector("#import-merge").addEventListener("click", () => applyImport("merge", {
+        replaceConflicts: Boolean(document.querySelector("#import-replace-conflicts")?.checked)
+      }));
       document.querySelector("#import-overwrite").addEventListener("click", () => applyImport("overwrite"));
       if (!dialog.open) dialog.showModal();
     }
@@ -1003,9 +1334,13 @@
     }
 
     // 按创建时间排序：老师的下拉顺序稳定，不随对象键顺序漂移
-    function listProfiles() {
-      return Object.values(state.store?.profiles || {})
+    function listProfilesFromStore(store) {
+      return Object.values(store?.profiles || {})
         .sort((a, b) => (a.createdAt === b.createdAt ? a.id.localeCompare(b.id) : a.createdAt.localeCompare(b.createdAt)));
+    }
+
+    function listProfiles() {
+      return listProfilesFromStore(state.store);
     }
 
     // 同名档案在 UI 上靠创建日期消歧
@@ -1049,8 +1384,7 @@
     function deleteProfile(id) {
       if (!state.store || !id || !state.store.profiles[id]) return false;
       if (!SELFTEST_MODE) {
-        try { triggerJsonDownload(buildExportPayload(), backupFileName("english-world-pre-delete-backup")); }
-        catch { /* 备份失败不阻塞删除本身，但已尽力 */ }
+        if (!backupBeforeDestructiveAction("english-world-pre-delete-backup")) return false;
       }
       delete state.store.profiles[id];
       if (state.activeProfileId === id) restoreActiveProfile();
@@ -1215,6 +1549,14 @@
       "Aria","Jenny","Zira","Sonia","Libby","Hazel","Susan","Emma",
       "Samantha","Karen","Moira","Tessa","Fiona","Victoria"
     ];
+
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 2 · 课堂领域逻辑（约 1554–2265 行）                            │
+       └──────────────────────────────────────────────────────────────────┘
+       熟词斩 / 自动组卷 / 八个环节的推进与判题 / 消消乐 / 语音。
+       仍是纯逻辑：只读写 state.session 与 state 上的瞬时字段，不碰 DOM。
+       ⚠️ 取本课词一律走 liveWords() 这个唯一入口，别各自 filter
+          session.words——漏一处就是「斩了却还考」。 */
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -1920,7 +2262,15 @@
 
     // 统计只算本课真正在学的词：斩掉的词既没考也不该出现在「仍需复习」里，
     // 否则家长反馈会把斩掉的词报成没掌握，与老师当面宣布的「你已经会了」自相矛盾。
-    // ---------- 软授权：SHA-256 / HMAC 自实现（P0-6） ----------
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 3 · 授权算法：SHA-256 / HMAC 自实现 + 激活码（P0-6）           │
+       │        约 2266–2431 行                                            │
+       └──────────────────────────────────────────────────────────────────┘
+       整区纯函数、无外部依赖，是全文最独立的一块（真要拆文件，这里最该先走）。
+       ⚠️ 手写 SHA-256 而非 crypto.subtle：后者是异步的，而页内断言全同步。
+       ⚠️ 与厂商生成器 F:\10 AI\00 Scripts\ew-activation-codegen\ 共 5 个契约
+          常量，改一侧不改另一侧则已卖出的码当场作废。
+       授权态靠重算签名派生（isLicensed()），绝不存布尔标记。 */
     // 不用 crypto.subtle：它是异步的（页内断言全同步），也不在 CLAUDE.md 的浏览器 API 白名单里。
     // 为一个「只防随手转发」的软授权去动白名单、去把断言改成异步，代价远大于收益。
     const SHA256_K = [
@@ -2078,7 +2428,12 @@
       return { ok: true, code: result.code, name };
     }
 
-    // ---------- 家长反馈与白标署名（P0-5） ----------
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 4 · 家长反馈与白标署名（P0-5，约 2432–2514 行）                │
+       └──────────────────────────────────────────────────────────────────┘
+       纯逻辑：吃 summary + profile，吐字符串。署名取「机构名 / 老师姓名」，
+       未激活时尾部追加推广行。⚠️ 归属必须显式传 profile，别让它回落到
+       activeProfile()——那会把 A 的累积数据写进 B 的反馈里。 */
 
     // 本课归属的档案：绑 session.profileId，不读全局选中态。
     // 收成唯一入口（工程纪律 3+4）——老师课中打开课前准备切一下下拉，各环节自己读 activeProfileId
@@ -2156,6 +2511,15 @@
       }
     }
 
+    /* ┌──────────────────────────────────────────────────────────────────┐
+       │ 区 5 · 渲染层与交互（约 2515–3957 行）                            │
+       └──────────────────────────────────────────────────────────────────┘
+       这里往下才允许碰 DOM：querySelector / innerHTML / addEventListener。
+       以上各区是纯逻辑，可在无 DOM 环境下推演——这个分界是自检能大量走
+       「构造数据 → 断言派生值」而不必起浏览器的原因，别把它模糊掉。
+       入口 render() 按 state.session 分派到档案页或课堂页，各 renderXxx
+       只读 state 不改 state（改 state 的是上面各区的函数，改完调 render）。 */
+
     function formatTime(seconds) {
       return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
     }
@@ -2201,12 +2565,18 @@
     function renderTimer() {
       const target = document.querySelector("#lesson-timer");
       const session = state.session;
-      if (!target) return;
-      if (!session?.timerEnabled) {
-        target.textContent = "计时关闭";
-        return;
-      }
+      if (!target || !session?.timerEnabled) return;
       target.textContent = `计时 ${formatTime(session.elapsedSeconds)}`;
+    }
+
+    function previousWordHtml() {
+      return `<div class="word-nav" aria-label="词序回看">
+        <button class="secondary-button" id="previous-word" type="button"${canGoPrevious() ? "" : " disabled"}>← 上一词</button>
+      </div>`;
+    }
+
+    function bindPreviousWord() {
+      document.querySelector("#previous-word")?.addEventListener("click", previousInStage);
     }
 
     function toggleTeacherPanel() {
@@ -2224,11 +2594,14 @@
       topbar.classList.toggle("is-compact", focused);
       document.querySelector("#workspace").classList.toggle("is-focused", focused);
       if (focused) {
+        const timerSlot = session.timerEnabled
+          ? `<span class="focus-timer" aria-label="课堂计时"><span id="lesson-timer"></span></span>`
+          : "";
         topbar.innerHTML = `
           <div class="focus-toolbar">
             <button class="focus-icon-button" id="toggle-teacher-panel" type="button" aria-expanded="${state.teacherPanelOpen}" aria-label="${state.teacherPanelOpen ? "关闭教师控场台" : "打开教师控场台"}" title="${state.teacherPanelOpen ? "关闭教师控场台" : "打开教师控场台"}">☰</button>
-            <span class="focus-timer" aria-label="课堂计时"><span id="lesson-timer"></span></span>
-            <span class="focus-spacer" aria-hidden="true"></span>
+            <span class="focus-stage"><span class="focus-step">${String(STAGES.findIndex(([id]) => id === session.stage) + 1).padStart(2, "0")} / 08</span>${STAGES.find(([id]) => id === session.stage)?.[1] || "课堂"}</span>
+            ${timerSlot}
           </div>`;
         document.querySelector("#toggle-teacher-panel").addEventListener("click", toggleTeacherPanel);
       } else {
@@ -2241,15 +2614,16 @@
         const licenseSlot = isLicensed()
           ? `<span class="license-badge">授权给：${escapeHtml(state.store.teacher.licensedTo || signature)}</span>`
           : `<button class="license-badge is-trial" id="open-license" type="button" title="点击输入激活码">未激活试用版</button>`;
+        const profileMeta = profile
+          ? `<span>${escapeHtml(profile.name)}</span><span>词库 ${profileStats(profile).total} 词</span>`
+          : "";
         topbar.innerHTML = `
-          <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#fff7df"/><path d="M24 8l4.2 10.4L40 19.5l-9 7.4L33.8 39 24 32.4 14.2 39 17 26.9l-9-7.4 11.8-1.1z" fill="#d46d63"/></svg><span>English World</span>${signatureSlot}${licenseSlot}</h1>
+          <h1 class="brand"><svg class="brand-sticker" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C17 8 11 9 6 11v27c6-2 12-2 18 2 6-4 12-4 18-2V11c-6-2-12-3-18 1Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v28M12 18l7 1M12 24l7 1M30 19l6-1M30 25l6-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>English World</span>${signatureSlot}${licenseSlot}</h1>
           <div class="lesson-meta">
-            <span>${escapeHtml(profile ? profile.name : "未选学生")}</span>
-            <span>${profile ? `词库 ${profileStats(profile).total} 词` : "等待词表"}</span>
-            <span id="lesson-timer"></span>
+            ${profileMeta}
             <button class="topbar-button" id="topbar-profile" type="button">学生档案</button>
             <button class="topbar-button" id="open-settings" type="button">设置</button>
-            <button class="topbar-button" id="open-setup" type="button">准备新课</button>
+            <button class="topbar-button" id="open-setup" type="button"${state.recovery?.active ? ' disabled title="请先恢复或重新读取数据"' : ""}>准备新课</button>
           </div>`;
         document.querySelector("#open-setup").addEventListener("click", openSetup);
         document.querySelector("#open-settings").addEventListener("click", openSettings);
@@ -2262,25 +2636,33 @@
 
     function renderTeacherPanel() {
       const session = state.session;
-      const word = currentWord();
-      const canPrevious = canGoPrevious();
-      const canNavigate = canNavigateCurrentWord();
-      const canAct = canActOnCurrentWord();
-      const recallResult = state.exerciseResult?.stage === "recall" && state.exerciseResult.index === session?.index;
-      const buttons = STAGES.map(([id, label], index) => `
-        <button class="stage-button${session?.stage === id ? " is-current" : ""}" data-stage="${id}" type="button"${!session && id !== "setup" ? " disabled" : ""}${session?.stage === id ? ' aria-current="step"' : ""}>
-          <span class="stage-number">${index + 1}</span><span>${label}</span>
-        </button>`).join("");
       const panel = document.querySelector("#teacher-panel");
+      if (!session) {
+        panel.innerHTML = `
+          <section class="teacher-backup" aria-label="数据管理">
+            <p class="teacher-heading">数据管理</p>
+            <p class="backup-status" id="backup-status">${escapeHtml(formatBackupStatus(state.store))}</p>
+            <button class="secondary-button control-wide" id="teacher-backup-now" type="button">立即备份数据</button>
+            <button class="secondary-button control-wide" id="teacher-restore" type="button">从备份文件恢复</button>
+          </section>
+          <p class="teacher-guide-row"><a id="teacher-guide" href="guide.html" target="_blank" rel="noopener">使用手册</a></p>`;
+        panel.classList.add("is-open");
+        panel.removeAttribute("inert");
+        document.querySelector("#teacher-backup-now").addEventListener("click", () => downloadBackup());
+        document.querySelector("#teacher-restore").addEventListener("click", openImportPicker);
+        return;
+      }
+      const word = currentWord();
+      const canAct = canActOnCurrentWord();
+      const buttons = STAGES.map(([id, label], index) => `
+        <button class="stage-button${session.stage === id ? " is-current" : ""}" data-stage="${id}" type="button"${session.stage === id ? ' aria-current="step"' : ""}>
+          <span class="stage-number">${String(index + 1).padStart(2, "0")}</span><span>${label}</span>
+        </button>`).join("");
       panel.innerHTML = `
         <p class="teacher-heading">教师控场台</p>
         <nav class="stage-list" aria-label="课堂步骤">${buttons}</nav>
         <section class="teacher-controls" aria-label="当前词控制">
-          <button class="secondary-button control-wide" id="teacher-toggle-pause" type="button"${!session || session.stage === "summary" ? " disabled" : ""}>${state.classPaused ? "继续课堂" : "暂停课堂"}</button>
-          <button class="secondary-button" id="teacher-previous" type="button"${!canPrevious ? " disabled" : ""}>上一词</button>
-          <button class="secondary-button" id="teacher-next" type="button"${!canNavigate ? " disabled" : ""}>下一词</button>
-          <button class="secondary-button" id="teacher-skip" type="button"${!canNavigate ? " disabled" : ""}>跳过</button>
-          <button class="secondary-button" id="teacher-hint" type="button"${!canAct || session.stage !== "recall" || state.recallHintLevel >= 2 || recallResult ? " disabled" : ""}>给一点提示</button>
+          <button class="secondary-button control-wide" id="teacher-toggle-pause" type="button"${session.stage === "summary" ? " disabled" : ""}>${state.classPaused ? "继续课堂" : "暂停课堂"}</button>
           <button class="secondary-button control-wide" id="teacher-mark-error" type="button"${!canAct || word?.errors.manual > 0 ? " disabled" : ""}>手动加入错词池</button>
         </section>
         <section class="teacher-backup" aria-label="数据备份">
@@ -2289,17 +2671,12 @@
           <button class="secondary-button control-wide" id="teacher-restore" type="button">从备份文件恢复</button>
         </section>
         <p class="teacher-guide-row"><a id="teacher-guide" href="guide.html" target="_blank" rel="noopener">使用手册</a></p>`;
-      const focused = Boolean(session);
-      panel.classList.toggle("is-open", !focused || state.teacherPanelOpen);
-      panel.toggleAttribute("inert", focused && !state.teacherPanelOpen);
+      panel.classList.toggle("is-open", state.teacherPanelOpen);
+      panel.toggleAttribute("inert", !state.teacherPanelOpen);
       document.querySelectorAll("[data-stage]").forEach(button => {
         button.addEventListener("click", () => button.dataset.stage === "setup" ? openSetup() : goToStage(button.dataset.stage));
       });
       document.querySelector("#teacher-toggle-pause").addEventListener("click", togglePause);
-      document.querySelector("#teacher-previous").addEventListener("click", previousInStage);
-      document.querySelector("#teacher-next").addEventListener("click", nextInStage);
-      document.querySelector("#teacher-skip").addEventListener("click", skipCurrentWord);
-      document.querySelector("#teacher-hint").addEventListener("click", giveRecallHint);
       document.querySelector("#teacher-mark-error").addEventListener("click", markCurrentWordError);
       document.querySelector("#teacher-backup-now").addEventListener("click", () => downloadBackup());
       document.querySelector("#teacher-restore").addEventListener("click", openImportPicker);
@@ -2307,14 +2684,17 @@
 
     function renderStageComplete(stageId, label) {
       const next = STAGES[STAGES.findIndex(([id]) => id === stageId) + 1];
+      const isLearn = stageId === "learn";
       document.querySelector("#student-stage").innerHTML = `
         <section class="empty-state">
+          ${previousWordHtml()}
           <span class="completion-mark" aria-hidden="true">✓</span>
           <p class="eyebrow">${escapeHtml(label)}</p>
-          <h1>本环节完成</h1>
-          <p>老师确认后，再进入下一环节。</p>
-          ${next ? `<button class="primary-button" id="next-stage" type="button">进入下一环节：${escapeHtml(next[1])}</button>` : ""}
+          <h1>${isLearn ? "本轮完成" : "本环节完成"}</h1>
+          <p>${isLearn ? "所有词已经看过一遍，可以进入下一教学环节。" : "老师确认后，再进入下一环节。"}</p>
+          ${next ? `<div class="word-actions"><button class="primary-button" id="next-stage" type="button">进入下一环节：${escapeHtml(next[1])}</button></div>` : ""}
         </section>`;
+      bindPreviousWord();
       document.querySelector("#next-stage")?.addEventListener("click", () => goToStage(next[0]));
     }
 
@@ -2332,6 +2712,7 @@
         </button>`).join("");
       stage.innerHTML = `
         <article class="word-card">
+          ${previousWordHtml()}
           <p class="eyebrow">听音辨词 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
           <h1>听一听</h1>
           <p class="translation hidden-answer task-note">选择你听到的中文意思</p>
@@ -2346,6 +2727,7 @@
         button.addEventListener("click", () => handleListeningChoice(button.dataset.listeningChoice));
       });
       document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+      bindPreviousWord();
       const autoKey = `${session.index}:${word.id}`;
       if (state.listeningAutoKey !== autoKey) {
         state.listeningAutoKey = autoKey;
@@ -2366,6 +2748,7 @@
           : "";
       stage.innerHTML = `
         <article class="word-card">
+          ${previousWordHtml()}
           <p class="eyebrow">主动回忆 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
           <h1>${escapeHtml(word.zh)}</h1>
           <p class="translation hidden-answer task-note">学生口头说英文，老师点击判断</p>
@@ -2387,6 +2770,7 @@
       document.querySelector("#recall-again")?.addEventListener("click", () => judgeRecall(false));
       document.querySelector("#speak-normal")?.addEventListener("click", () => speak(word.en));
       document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+      bindPreviousWord();
     }
 
     function renderSpellingStage(stage, session, word) {
@@ -2400,6 +2784,7 @@
       const inputValue = result && !result.correct ? ` value="${escapeHtml(result.rawInput || "")}"` : "";
       stage.innerHTML = `
         <article class="word-card">
+          ${previousWordHtml()}
           <p class="eyebrow">拼写挑战 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
           <h1>${escapeHtml(word.zh)}</h1>
           <p class="translation hidden-answer task-note">听老师/浏览器朗读后输入英文</p>
@@ -2427,6 +2812,7 @@
       document.querySelector("#submit-spelling")?.addEventListener("click", submitSpelling);
       document.querySelector("#show-spelling-answer")?.addEventListener("click", showSpellingAnswer);
       document.querySelector("#next-word")?.addEventListener("click", nextInStage);
+      bindPreviousWord();
     }
 
     // 多释义中文分主次两级。只按分号切：逗号和斜杠常连接同一释义的不同说法（「取来，拿来」），全当分隔符会误拆。
@@ -2530,6 +2916,9 @@
         return `<button class="match-card${english}${gone ? " is-gone" : ""}${vanishing ? " is-vanishing" : ""}${selected ? " is-selected" : ""}${wrong ? " is-wrong" : ""}" data-match-card="${escapeHtml(card.id)}" type="button"${disabled ? " disabled" : ""} aria-pressed="${selected}"${card.side === "zh" ? "" : ' lang="en"'} aria-label="${escapeHtml(`${status}${card.text}`)}"><span class="match-card-body">${body}</span><span class="match-card-mark" aria-hidden="true">${mark}</span></button>`;
       }).join("");
       const finished = total > 0 && completed === total;
+      const emptyMatch = total === 0;
+      const tooShort = isViewportTooShort();
+      const matchUnavailable = emptyMatch || tooShort;
       const hasWeakWords = getWeakWords().length > 0;
       const roundCount = matchRoundCount();
       const roundNo = state.matchRound + 1;
@@ -2545,6 +2934,10 @@
           ? `<button class="primary-button" id="enter-review" type="button">进入错词重练</button>
              <button class="secondary-button" id="skip-review" type="button">跳到总结</button>`
           : `<button class="primary-button" id="skip-review" type="button">进入总结</button>`;
+      const shortExitStage = hasWeakWords ? "review" : "summary";
+      const shortExitLabel = hasWeakWords ? "跳过消消乐，进入错词重练" : "跳过消消乐，进入总结";
+      const shortActions = `<button class="primary-button" id="match-short-exit" type="button">${shortExitLabel}</button>`;
+      const showMatchActions = finished || matchUnavailable;
       // 第二行两态互斥：未清盘显示进度，清盘后原位替换为动作按钮，顶栏行数恒为 3
       // 进度行常驻（清盘后老师仍要看到「已完成 x/y 对」和轮次），动作按钮占用第三行状态位
       const secondRow = `<div class="match-row match-momentum">
@@ -2559,8 +2952,8 @@
       const statusText = match.feedback || (synonymReady ? "" : "本课可用同义词不足");
       const statusGood = Boolean(match.feedback) && match.feedbackTone === "good";
       // 矮横屏牌区物理装不下，与其让老师看见挤成一团的牌以为产品坏了，不如直说换姿势
-      const viewportNote = isViewportTooShort()
-        ? `<p class="match-status" id="match-viewport-note">屏幕高度不够，消消乐的牌会挤在一起。请把手机转成竖屏，或换用电脑／平板。</p>`
+      const viewportNote = tooShort
+        ? `<p class="match-status" id="match-viewport-note">屏幕高度不够，暂不显示牌面。请把手机转成竖屏，或换用电脑／平板。</p>`
         : "";
       stage.innerHTML = `
         <article class="word-card match-stage">
@@ -2575,13 +2968,18 @@
               </div>
             </div>
             ${secondRow}
-            ${finished
-              ? `<div class="match-row match-row-actions">${finishedActions}</div>
+            ${showMatchActions
+              ? `<div class="match-row match-row-actions">${tooShort ? shortActions : finishedActions}</div>
                  <p class="match-status" id="match-mode-note" hidden>${escapeHtml(statusText)}</p>`
               : `<p class="match-status${statusGood ? " is-good" : ""}" id="match-mode-note" aria-live="polite">${escapeHtml(statusText)}</p>`}
             ${viewportNote}
           </section>
-          <div class="match-card-area"><div class="match-grid" style="--match-cols:${columns}">${cards}</div></div>
+          <div class="match-card-area${matchUnavailable ? " is-empty" : ""}">
+            ${tooShort
+              ? `<p class="match-empty-note" id="match-empty-note">当前屏幕不适合消消乐，已保留下一步出口。</p>`
+              : emptyMatch ? `<p class="match-empty-note" id="match-empty-note">本轮没有可玩的配对词，请进入下一环节。</p>` : ""}
+            ${matchUnavailable ? "" : `<div class="match-grid" style="--match-cols:${columns}">${cards}</div>`}
+          </div>
         </article>`;
       document.querySelector("#match-sound-toggle").addEventListener("click", toggleMatchSound);
       document.querySelector("#match-mode-zh-en").addEventListener("click", () => setMatchMode("zh-en"));
@@ -2594,6 +2992,7 @@
       document.querySelector("#match-round-select")?.addEventListener("change", event => goToMatchRound(Number(event.target.value)));
       document.querySelector("#enter-review")?.addEventListener("click", () => goToStage("review"));
       document.querySelector("#skip-review")?.addEventListener("click", () => goToStage("summary"));
+      document.querySelector("#match-short-exit")?.addEventListener("click", () => goToStage(shortExitStage));
     }
 
     function submitReviewSpelling() {
@@ -2742,16 +3141,85 @@
       const total = saved.words.length;
       const done = Math.min(Number(saved.index) || 0, total);
       const when = typeof saved.savedAt === "string" && saved.savedAt.length >= 10 ? saved.savedAt.slice(0, 10) : "";
+      const recorded = Number(saved.recordedLessonIndex) > 0;
+      const eyebrow = recorded ? "备份中保留的课堂现场" : "上次有一节课没上完";
+      const note = recorded
+        ? `${when ? `保存于 ${escapeHtml(when)}。` : ""}这节课已记入档案，可查看备份时的答题与错词。`
+        : `${when ? `保存于 ${escapeHtml(when)}。` : ""}继续上会回到中断的地方，答题记录、错词池和已斩的词都在。`;
+      const actionLabel = recorded ? "查看这节课" : "继续上这节课";
       return `
         <section class="resume-banner" id="resume-banner" aria-labelledby="resume-title">
-          <p class="eyebrow">上次有一节课没上完</p>
+          <p class="eyebrow">${eyebrow}</p>
           <h2 id="resume-title">${escapeHtml(name)} · ${escapeHtml(stageLabel)} · 第 ${done + 1} / ${total} 词</h2>
-          <p class="resume-note">${when ? `保存于 ${escapeHtml(when)}。` : ""}继续上会回到中断的地方，答题记录、错词池和已斩的词都在。</p>
+          <p class="resume-note">${note}</p>
           <div class="resume-actions">
-            <button class="primary-button" id="resume-lesson" type="button">继续上这节课</button>
+            <button class="primary-button" id="resume-lesson" type="button">${actionLabel}</button>
             <button class="secondary-button" id="discard-lesson" type="button">丢弃</button>
           </div>
         </section>`;
+    }
+
+    function recoveryBannerHtml() {
+      const recovery = state.recovery;
+      if (!recovery?.active) return "";
+      const reason = recovery.reason || "存储内容无法识别";
+      const rawAction = typeof recovery.raw === "string"
+        ? `<button class="secondary-button" id="recovery-export-raw" type="button">导出原始内容</button>`
+        : `<button class="secondary-button" id="recovery-retry-read" type="button">重新读取</button>`;
+      return `
+        <section class="recovery-banner" id="recovery-banner" role="alert" aria-labelledby="recovery-title">
+          <p class="eyebrow">数据保护</p>
+          <h2 id="recovery-title">${escapeHtml(reason)}</h2>
+          <p>原始内容已保留，系统不会自动覆盖。请先导出原始内容，或导入正确的备份恢复使用。</p>
+          <div class="recovery-actions">
+            ${rawAction}
+            <button class="primary-button" id="recovery-open-import" type="button">导入正确备份</button>
+          </div>
+        </section>`;
+    }
+
+    function recoveryBlockedMessage() {
+      return "当前数据处于恢复保护，暂不能开课。请先导出原始内容、导入正确备份或重新读取。";
+    }
+
+    function exportRecoveryRaw() {
+      const raw = state.recovery?.raw;
+      if (typeof raw !== "string") {
+        announce("原始内容暂时无法导出，请先点「重新读取」", "error");
+        return false;
+      }
+      try {
+        triggerTextDownload(raw, backupFileName("english-world-recovery-raw"));
+        announce("已发起原始内容导出，请查看浏览器下载提示");
+        return true;
+      } catch {
+        announce("原始内容导出失败，请重试导出", "error");
+        return false;
+      }
+    }
+
+    function bindRecoveryBanner() {
+      document.querySelector("#recovery-export-raw")?.addEventListener("click", exportRecoveryRaw);
+      document.querySelector("#recovery-retry-read")?.addEventListener("click", retryRecoveryRead);
+      document.querySelector("#recovery-open-import")?.addEventListener("click", openImportPicker);
+    }
+
+    function retryRecoveryRead() {
+      state.store = loadStore();
+      state.session = null;
+      state.activeProfileId = "";
+      state.vocabularyText = state.store.draft.vocabularyText;
+      state.voiceName = state.store.teacher.voiceName;
+      state.setupTimerEnabled = Boolean(state.store.draft.timerEnabled);
+      if (state.recovery?.active) {
+        render();
+        return false;
+      }
+      restoreActiveProfile();
+      saveStore();
+      render();
+      openSetup();
+      return true;
     }
 
     // 恢复条的按钮绑定。与渲染分开：档案页有两个分支（有学生/无学生）都要挂，
@@ -2792,10 +3260,23 @@
     // 没选学生时退回原来的空态引导。
     function renderProfileStage(stage) {
       const profile = activeProfile();
+      const recovery = recoveryBannerHtml();
       const resume = resumeBannerHtml();
       if (!profile) {
-        stage.innerHTML = `${resume}<section class="empty-state"><p class="eyebrow">先由老师选学生并设定词表</p><h1>准备开始</h1><p>选择或新建学生，粘贴至少 2 个词，再开启课堂。</p><button class="primary-button" id="start-setup" type="button">打开课前准备</button></section>`;
-        document.querySelector("#start-setup").addEventListener("click", openSetup);
+        const welcomeAction = state.recovery?.active
+          ? `<p class="format-note">当前处于恢复保护，请先使用上方恢复入口；恢复或重新读取后才能开课。</p>`
+          : `<div class="welcome-actions">
+              <button class="primary-button" id="start-setup" type="button">打开课前准备 <span aria-hidden="true">↗</span></button>
+              <button class="secondary-button" id="welcome-restore" type="button">从备份恢复</button>
+            </div>`;
+        stage.innerHTML = `${recovery}${resume}<section class="empty-state welcome-card">
+          <div class="welcome-body"><div class="welcome-copy"><p class="eyebrow">ENGLISH WORLD · 一对一词汇课堂</p><h1>每一个词，<br>都学得更扎实。</h1><p>从第一次认识，到独立说出和拼写。选好学生、贴上词表，开始今天的词汇课。</p>${welcomeAction}</div>
+          <div class="welcome-art" aria-hidden="true"><svg viewBox="0 0 320 330" fill="none"><path d="M40 83h216v225H40z" fill="#c5d4f2"/><rect x="27" y="66" width="246" height="230" rx="12" fill="white" stroke="#b4c6e9"/><path d="M50 67v229" stroke="#d8e1ee"/><rect x="187" y="51" width="61" height="31" rx="7" fill="#244caa"/><text x="217" y="72" text-anchor="middle" fill="white" font-size="13" font-family="Segoe UI">A — Z</text><text x="75" y="117" fill="#596b85" font-size="11" font-family="Segoe UI">ONE WORD AT A TIME</text><text x="73" y="166" fill="#1c2d49" font-size="43" font-family="Georgia">discover</text><text x="76" y="198" fill="#596b85" font-size="16" font-family="Microsoft YaHei">发现 · 探索</text><path d="M76 221h167M76 246h120" stroke="#d8e1ee"/><rect x="187" y="245" width="105" height="44" rx="10" fill="#e4f3ee" stroke="#b9dacf"/><path d="m201 267 6 6 11-13" stroke="#26725b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="229" y="273" fill="#26725b" font-size="13" font-family="Microsoft YaHei">掌握了</text><path d="M84 37h109M107 24h45" stroke="#a5bae3" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+          <ol class="welcome-route" aria-label="八个教学环节">${STAGES.map(([, label], i) => `<li><span>${String(i + 1).padStart(2, "0")}</span>${label}</li>`).join("")}</ol>
+        </section>`;
+        document.querySelector("#start-setup")?.addEventListener("click", openSetup);
+        document.querySelector("#welcome-restore")?.addEventListener("click", openImportPicker);
+        bindRecoveryBanner();
         bindResumeBanner();
         return;
       }
@@ -2837,6 +3318,7 @@
           }).join("")
         : `<li class="profile-empty-line">${state.bankFilter === "all" ? "词库还是空的，贴一份词表开始第一课。" : "该状态下暂无词。"}</li>`;
       stage.innerHTML = `
+        ${recovery}
         ${resume}
         <section class="summary-card profile-card" id="profile-overview">
           <p class="eyebrow">English World · 学生档案</p>
@@ -2888,6 +3370,7 @@
         });
       });
       document.querySelector("#delete-profile").addEventListener("click", () => confirmDeleteProfile(profile));
+      bindRecoveryBanner();
       bindResumeBanner();
     }
 
@@ -2900,7 +3383,7 @@
       if (!SELFTEST_MODE && !window.confirm(message)) return;
       const name = profile.name;
       if (deleteProfile(profile.id)) {
-        announce(`已删除学生 ${name}，备份已下载`);
+        announce(`已删除学生 ${name}，备份下载已发起`);
         render();
       }
     }
@@ -2947,7 +3430,7 @@
         return;
       }
       if (!word) {
-        stage.innerHTML = `<section class="empty-state"><span class="completion-mark" aria-hidden="true">✓</span><p class="eyebrow">认识单词</p><h1>本轮完成</h1><p>所有词已经看过一遍，可以进入下一教学环节。</p></section>`;
+        renderStageComplete("learn", "认识单词");
         return;
       }
       const translation = state.learnChineseHidden ? `<p class="translation hidden-answer task-note">中文已隐藏</p>` : `<p class="translation">${escapeHtml(word.zh)}</p>`;
@@ -2955,19 +3438,22 @@
       const example = word.example ? `<p class="example">${escapeHtml(word.example)}</p>` : "";
       stage.innerHTML = `
         <article class="word-card">
+          ${previousWordHtml()}
           <p class="eyebrow">认识单词 · 第 ${session.index + 1} / ${session.queue.length} 词</p>
           <h1 class="main-english">${escapeHtml(word.en)}</h1>
           ${phonetic}
           ${translation}
           ${example}
           ${word.review ? `<p class="meeting-note">第 ${word.meetingCount} 次见面 · 复习词</p>` : ""}
-          <div class="word-actions">
+          <div class="learn-tools" role="group" aria-label="朗读与释义">
             <button class="secondary-button" id="speak-normal" type="button">▶ 正常朗读</button>
             <button class="secondary-button" id="speak-slow" type="button">▷ 慢速朗读</button>
             <button class="secondary-button" id="toggle-translation" type="button">${state.learnChineseHidden ? "显示中文" : "隐藏中文"}</button>
+          </div>
+          <div class="word-actions learn-decisions" role="group" aria-label="学习结果">
             <button class="secondary-button" id="defer-word" type="button">↺ 再看一次</button>
             <button class="secondary-button kill-button" id="kill-word" type="button" title="这个词已经会了，本课与今后都不再练">⚔ 斩掉这个词</button>
-            <button class="primary-button" id="next-word" type="button">✓ 掌握了，下一词</button>
+            <button class="primary-button" id="next-word" type="button">✓ 看过了，下一词</button>
           </div>
         </article>`;
       document.querySelector("#speak-normal").addEventListener("click", () => speak(word.en));
@@ -2979,11 +3465,70 @@
       document.querySelector("#defer-word").addEventListener("click", deferCurrentWord);
       document.querySelector("#kill-word").addEventListener("click", killCurrentWord);
       document.querySelector("#next-word").addEventListener("click", nextInStage);
+      bindPreviousWord();
+    }
+
+    function keyboardShortcutTargetBlocks(target) {
+      if (!(target instanceof Element)) return false;
+      if (target.isContentEditable || target.closest("input, textarea, select, [contenteditable]")) return true;
+      const control = target.closest("button, a");
+      return Boolean(control && !control.closest("#student-stage"));
+    }
+
+    function keyboardShortcutWord() {
+      const session = state.session;
+      if (!session || state.classPaused) return null;
+      if (session.stage === "review") {
+        const id = state.review?.ids?.[state.review.index];
+        return id ? getWord(id) : null;
+      }
+      return CURRENT_WORD_STAGES.has(session.stage) ? currentWord() : null;
+    }
+
+    function bindKeyboardShortcuts() {
+      if (keyboardShortcutsBound) return;
+      keyboardShortcutsBound = true;
+      document.addEventListener("keydown", event => {
+        // 课堂快捷键只服务舞台本身：表单、编辑区、控场台、弹窗和输入法都保留原行为。
+        if (!state.session || event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229
+          || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
+          || keyboardShortcutTargetBlocks(event.target) || document.querySelector("dialog[open]")) return;
+        const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+        if (key === "p") {
+          if (state.session.stage === "summary") return;
+          event.preventDefault();
+          togglePause();
+          return;
+        }
+        if (state.classPaused) return;
+        if (key === "r") {
+          const word = keyboardShortcutWord();
+          if (!word) return;
+          event.preventDefault();
+          speak(word.en);
+          return;
+        }
+        if (key === "ArrowLeft") {
+          const previous = document.querySelector("#previous-word");
+          if (!previous || previous.disabled) return;
+          event.preventDefault();
+          previousInStage();
+          return;
+        }
+        if (key === "ArrowRight") {
+          // 只点当前已经渲染出的下一步：按钮不存在时不能绕过判题、锁定或完成态流程。
+          const next = document.querySelector("#next-word, #next-stage, #next-match-round, #next-review, #review-to-summary, #match-short-exit, #enter-review, #skip-review");
+          if (!next || next.disabled) return;
+          event.preventDefault();
+          next.click();
+        }
+      });
     }
 
     function render() {
       renderTopbar();
       renderStudentStage();
+      renderCapacityWarning();
     }
 
     // extraErrors 承载词表之外的表单错误（如未填学生姓名），与解析结果的行级报错同区展示。
@@ -3060,6 +3605,7 @@
             </section>` : "";
       dialog.innerHTML = `
         <section class="setup-card" aria-labelledby="setup-title">
+          <p class="setup-step">准备好学生与词表，就可以开课</p>
           <h2 id="setup-title">课前准备</h2>
           <p class="setup-intro">先选学生，再粘贴本节新词。到期复习词会自动列出，可取消勾选。</p>
           <div class="setup-grid">
@@ -3198,6 +3744,11 @@
       document.querySelector("#save-settings").addEventListener("click", saveSettings);
     }
 
+    // ⚠️ 跨区函数（读 DOM → 写 store → render）。全文仅 3 个：本函数、initialize、
+    // handleFatalError。它们是**事件处理器/启动器**，「把表单值搬进 store」正是其职责，
+    // 不算分层污染。但正因如此它们是数据错误最容易溜进来的三道口子——
+    // 改这里要想清楚「写进 store 的值是否已校验」。
+    // 新增功能请沿用这个形状：处理器负责搬运与校验，真正的数据变换放区 1 的函数里。
     function saveSettings() {
       const org = document.querySelector("#settings-org-name")?.value ?? "";
       const name = document.querySelector("#settings-teacher-name")?.value ?? "";
@@ -3220,14 +3771,26 @@
     }
 
     function openSetup() {
+      if (state.recovery?.active) {
+        announce(recoveryBlockedMessage(), "error");
+        return false;
+      }
       const dialog = document.querySelector("#lesson-setup");
       setupReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
       renderSetupDialog();
       if (!dialog.open) dialog.showModal();
       (document.querySelector("#new-profile-name") || document.querySelector("#profile-select"))?.focus();
+      return true;
     }
 
     function startLessonFromSetup() {
+      if (state.recovery?.active) {
+        const message = recoveryBlockedMessage();
+        const output = document.querySelector("#setup-messages");
+        if (output) output.innerHTML = `<p class="setup-message error">${escapeHtml(message)}</p>`;
+        announce(message, "error");
+        return false;
+      }
       const text = document.querySelector("#vocabulary-input").value;
       const result = parseVocabulary(text);
       const select = document.querySelector("#profile-select");
@@ -3288,11 +3851,16 @@
       if (!state.voiceName) state.voiceName = chooseVoice(state.voices)?.name || "";
     }
 
+    // ⚠️ 跨区函数之二（启动器）：串起「加载 store → 恢复选中档案 → 首屏渲染」。
+    // 它跨区是必然的——启动就是把各区接上电。但**它是自检最该盯的函数**：
+    // 持久化/恢复类断言必须走「写 store → 重跑 initialize() → 不手动给 state 赋值
+    // → 断言 UI」，凡绕过它直接 state.xxx = 的断言，测的都是「我赋的值等于我赋的值」。
     function initialize() {
       // 兜底最先挂：initialize 自己抛错时也要有人接住，否则老师看到的是一片空白
       installCrashGuard();
       state.store = loadStore();
-      saveStore();
+      const protectedRecovery = Boolean(state.recovery?.active);
+      if (!protectedRecovery) saveStore();
       state.vocabularyText = state.store.draft.vocabularyText;
       state.voiceName = state.store.teacher.voiceName;
       state.setupTimerEnabled = Boolean(state.store.draft.timerEnabled);
@@ -3313,20 +3881,26 @@
         licenseReturnFocus = null;
         if (target?.isConnected) target.focus();
       });
+      // 文件 input 是恢复入口的唯一事件源；用 onchange 赋值而非 addEventListener，
+      // 重复初始化时不会叠加监听。先保存 File 引用再清空 value，允许再次选择同一文件。
+      const backupInput = document.querySelector("#backup-file-input");
+      if (backupInput) {
+        backupInput.onchange = event => {
+          const input = event.currentTarget;
+          const file = input?.files?.[0];
+          if (input) input.value = "";
+          void handleImportFile(file);
+        };
+      }
+      bindKeyboardShortcuts();
       loadVoices();
       if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
-      window.addEventListener("resize", fitMatchCardText);
+      window.addEventListener("resize", () => {
+        fitMatchCardText();
+        if (state.session?.stage === "match") renderStudentStage();
+      });
       render();
-      openSetup();
-      // 激活框只在从未提示过时弹一次（评审建议 5）。后弹的 showModal 盖在上面，所以放在 openSetup 之后：
-      // 老师第一眼看到激活入口，关掉它下面就是课前准备，直接备课试用。
-      // 之后不再弹——顶栏那个「未激活试用版」按钮常驻可点，入口不缺；每天课前强弹一次
-      // 只会让正在评估的老师觉得烦，而它一个功能也锁不住（P0-6：未激活不锁任何功能）。
-      if (!isLicensed() && !state.store.teacher.licensePromptedAt) {
-        state.store.teacher.licensePromptedAt = todayStamp();
-        saveStore();
-        openLicenseDialog();
-      }
+      // 首屏只展示欢迎/档案与恢复入口。课前准备和激活都由老师主动打开，避免启动时模态层遮住恢复入口。
     }
 
     // 仅服务 selftest：把全局 state 换成隔离的 store 跑断言，结束后恢复原状并把真实数据写回，
@@ -3337,8 +3911,12 @@
       const savedText = state.vocabularyText;
       const savedActive = state.activeProfileId;
       const savedFilter = state.bankFilter;
+      const savedSaveError = state.saveError;
+      const savedRecovery = state.recovery;
+      const savedAutoBackupSignature = state.lastAutoBackupSignature;
       try {
         state.store = store;
+        state.session = null;
         return fn();
       } finally {
         state.store = savedStore;
@@ -3348,13 +3926,34 @@
         // 断言里点过筛选按钮会改全局档位，不还原会污染后续断言（实测过：bankFilter 残留 learning
         // 让「300 词全部渲染」只剩 0 行）。UI 状态和 store 一样要隔离。
         state.bankFilter = savedFilter;
-        saveStore();
+        state.recovery = savedRecovery;
+        state.lastAutoBackupSignature = savedAutoBackupSignature;
+        if (!state.recovery?.active) saveStore();
+        state.saveError = savedSaveError;
+        renderSaveError();
       }
     }
 
     function test(name, fn) {
       SELF_TESTS.push([name, fn]);
     }
+
+    // 矮横屏的真实契约是隐藏牌面、说明原因、保留可用出口；它不是把相关断言静默跳过。
+    const shortMatchLayoutOk = () => {
+      const note = document.querySelector("#match-viewport-note");
+      const empty = document.querySelector("#match-empty-note");
+      const exit = document.querySelector("#match-short-exit");
+      const area = document.querySelector(".match-card-area");
+      return isViewportTooShort()
+        && note?.textContent.includes("竖屏")
+        && empty?.textContent.includes("不适合消消乐")
+        && area?.classList.contains("is-empty")
+        && exit instanceof HTMLButtonElement
+        && !exit.disabled
+        && exit.tabIndex >= 0
+        && !document.querySelector("[data-match-card]")
+        && !document.querySelector(".match-grid");
+    };
 
     function runSelfTests() {
       const details = [];
@@ -3378,6 +3977,22 @@
     }
 
     initialize();
+
+    /* ══════════════════════════════════════════════════════════════════════
+       ▲ 以上 = 产品代码（约 3957 行）    ▼ 以下 = 自检断言（约 3258 行）
+       ══════════════════════════════════════════════════════════════════════
+       通读产品逻辑时，从这里直接跳到文件末尾即可，下面全是断言。
+       分节地图见文件顶部「源码分区导航」。
+
+       为什么测试和产品放在同一个文件里（这是刻意的，不是没来得及拆）：
+       拆成多文件需要引入构建步骤，而「老师拿到的是一个文件、双击就能用」
+       是这个产品的分发优势本身；且 file:// 下多文件互相引用会踩 CORS，
+       破坏红线①「课堂零网络依赖」的离线备用形态。
+       重评触发条件（任一成立才重新讨论拆分）写在
+       docs/secondary-proposals-2026-08-08.md D 节：
+         源文件 > 500 KB ／ 自检占比 > 55% ／ 出现必须多文件才能做的需求。
+       当前 338 KB、40.0%，均未触发。
+       ══════════════════════════════════════════════════════════════════════ */
 
     test("正常三字段", () => {
       const result = parseVocabulary("mischief | 恶作剧 | The puppy made mischief.");
@@ -3606,6 +4221,7 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       const grid = document.querySelector(".match-grid");
       const cols = Number(grid?.style.getPropertyValue("--match-cols"));
       return cols === matchColumns(state.match.cards.length) && cols >= 2;
@@ -3666,9 +4282,8 @@
         return noHorizontalOverflow
           && area.getBoundingClientRect().height / stage.getBoundingClientRect().height >= .7;
       }
-      // 矮横屏（高 <430px）已明确写入不支持范围：牌区物理装不下，那里由
-      // 「矮横屏消消乐给出换姿势提示」那条断言把关，不再拿布局判据卡它。
-      if (isViewportTooShort()) return true;
+      // 矮横屏不展示牌，但必须保留说明与实际可用的下一步出口。
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       if (isLandscapeShort) {
         // 两点都不能用视口坐标测：?selftest=1 会在 body 末尾插报告块把页面撑长，
         // getBoundingClientRect().bottom 随滚动位置漂移，与布局对错无关。改测与滚动无关的量：
@@ -3693,6 +4308,7 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       const card = document.querySelector('[data-match-card="characteristically:en"]');
       const plain = document.querySelector('[data-match-card="fetch:en"]');
       if (!card || !plain) return false;
@@ -3714,6 +4330,7 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       const card = document.querySelector('[data-match-card="antidisestablishmentarianism:en"]');
       const plain = document.querySelector('[data-match-card="fetch:en"]');
       if (!card || !plain) return false;
@@ -3739,8 +4356,8 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
-      // 矮横屏（高 <430px）不在支持范围，牌区物理装不下——那里改测「有没有告知老师」
-      if (isViewportTooShort()) return true;
+      // 矮横屏不展示牌，但必须保留说明与实际可用的下一步出口。
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       return Array.from(document.querySelectorAll(".match-card")).every(card => {
         const body = card.querySelector(".match-card-body");
         if (!body) return false;
@@ -3755,16 +4372,29 @@
 
     // 矮横屏是明确的不支持视口（CLAUDE.md 现行约定）。不静默烂布局——必须当面告知老师换姿势，
     // 否则她只会看到一堆挤成一团的牌，以为产品坏了。断言测的是「告知」而非「布局」。
-    test("矮横屏消消乐给出换姿势提示", () => {
-      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
-      state.session.stage = "match";
-      state.matchMode = "zh-en";
-      prepareStage("match");
-      renderMatchStage(document.querySelector("#student-stage"), state.session);
-      const note = document.querySelector("#match-viewport-note");
-      if (!isViewportTooShort()) return note === null;
-      return note !== null && note.textContent.includes("竖屏");
-    });
+    test("矮横屏消消乐不展示牌且给出换姿势出口", () => withTempStore(createEmptyStore(), () => {
+      const descriptor = Object.getOwnPropertyDescriptor(document.documentElement, "clientHeight");
+      try {
+        Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, value: 360 });
+        state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+        state.session.stage = "match";
+        state.matchMode = "zh-en";
+        prepareStage("match");
+        renderMatchStage(document.querySelector("#student-stage"), state.session);
+        const note = document.querySelector("#match-viewport-note");
+        const exit = document.querySelector("#match-short-exit");
+        const layoutOk = isViewportTooShort()
+          && note?.textContent.includes("竖屏")
+          && exit?.textContent.includes("跳过消消乐")
+          && !document.querySelector("[data-match-card]")
+          && !document.querySelector(".match-grid");
+        exit?.click();
+        return layoutOk && state.session.stage === "summary";
+      } finally {
+        if (descriptor) Object.defineProperty(document.documentElement, "clientHeight", descriptor);
+        else delete document.documentElement.clientHeight;
+      }
+    }));
 
     test("矮横屏判据只认高度不误伤竖屏手机", () => {
       // 390×844 的手机竖屏必须仍被支持：把「屏幕小」和「高度不够」分开，
@@ -3841,6 +4471,7 @@
       state.matchMode = "zh-en";
       prepareStage("match");
       renderMatchStage(document.querySelector("#student-stage"), state.session);
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       const card = document.querySelector('[data-match-card="hoard:zh"]');
       const primary = card?.querySelector(".match-zh-primary");
       const rest = card?.querySelector(".match-zh-rest");
@@ -3856,6 +4487,7 @@
       state.session.stage = "match";
       state.matchMode = "zh-en";
       prepareStage("match");
+      if (isViewportTooShort()) return shortMatchLayoutOk();
       const target = state.match.cards.find(card => card.wordId === "fetch" && card.side === "en");
       selectMatchCard(target.id);
       const card = document.querySelector(`[data-match-card="${cssEscape(target.id)}"]`);
@@ -3926,6 +4558,7 @@
     test("开始任务后主内容进入专注布局", () => {
       state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
       state.session.stage = "learn";
+      state.session.timerEnabled = true;
       state.teacherPanelOpen = false;
       render();
       const topbar = document.querySelector("#topbar");
@@ -3984,22 +4617,119 @@
         && document.documentElement.scrollWidth <= viewport + 1;
     });
 
-    test("完成哨兵仅保留上一词并可清理返回", () => {
+    test("认识阶段主舞台提供上一词回看", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.session.index = 1;
+      renderStudentStage();
+      const previous = document.querySelector("#previous-word");
+      return Boolean(previous) && !previous.disabled && previous.textContent.includes("上一词");
+    });
+
+    test("认识阶段下一词按钮不把看过说成掌握", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.session.index = 0;
+      renderStudentStage();
+      const next = document.querySelector("#next-word");
+      return Boolean(next) && next.textContent.includes("看过了，下一词") && !next.textContent.includes("掌握");
+    });
+
+    test("认识阶段结束态主舞台提供下一环节", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.session.index = state.session.queue.length;
+      renderStudentStage();
+      const next = document.querySelector("#next-stage");
+      return Boolean(next) && next.textContent.includes("听音辨词");
+    });
+
+    test("消消乐无可玩配对时主舞台提供下一环节", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "match";
+      state.matchMode = "zh-en";
+      state.matchOrder = [];
+      state.matchRound = 0;
+      state.matchRoundSize = 10;
+      state.match = null;
+      prepareStage("match");
+      state.match = {
+        cards: [], selectedIds: [], matchedWordIds: new Set(), spokenIds: new Set(), feedbackIds: [],
+        feedback: "", feedbackTone: "", vanishingIds: [], goneIds: new Set(),
+        combo: 0, bestCombo: 0, totalPairs: 0, celebrated: false
+      };
+      renderStudentStage();
+      if (isViewportTooShort()) return shortMatchLayoutOk();
+      const next = document.querySelector("#enter-review, #skip-review");
+      return Boolean(next) && /进入错词重练|进入总结/.test(next.textContent);
+    });
+
+    test("欢迎页恢复按钮调用文件入口", () => withTempStore(createEmptyStore(), () => {
+      state.activeProfileId = "";
+      state.session = null;
+      state.recovery = null;
+      render();
+      const input = document.querySelector("#backup-file-input");
+      const button = document.querySelector("#welcome-restore");
+      if (!input || !button) return false;
+      const originalClick = input.click;
+      let clicked = false;
+      input.click = () => { clicked = true; };
+      try {
+        button.click();
+        return clicked;
+      } finally {
+        input.click = originalClick;
+      }
+    }));
+
+    test("课堂控场台不重复渲染逐词控制", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "recall";
+      state.teacherPanelOpen = true;
+      renderTeacherPanel();
+      const panel = document.querySelector("#teacher-panel");
+      const removed = ["teacher-previous", "teacher-next", "teacher-skip", "teacher-hint"]
+        .every(id => !panel.querySelector(`#${id}`));
+      const kept = ["teacher-toggle-pause", "teacher-mark-error", "teacher-backup-now", "teacher-restore", "teacher-guide"]
+        .every(id => Boolean(panel.querySelector(`#${id}`)));
+      return removed && kept;
+    });
+
+    test("未开课页面不渲染禁用课堂导航或计时占位提示", () => withTempStore(createEmptyStore(), () => {
+      state.activeProfileId = "";
+      state.session = null;
+      render();
+      const panel = document.querySelector("#teacher-panel");
+      const pageText = `${panel.textContent || ""} ${document.querySelector("#topbar")?.textContent || ""} ${document.querySelector("#student-stage")?.textContent || ""}`;
+      return panel.querySelectorAll("[data-stage]").length === 0
+        && !panel.querySelector(".teacher-controls")
+        && !pageText.includes("计时关闭")
+        && !document.querySelector("#lesson-timer");
+    }));
+
+    test("关闭课堂计时不渲染计时占位文案", () => {
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")]);
+      state.session.stage = "learn";
+      state.session.timerEnabled = false;
+      render();
+      const text = `${document.querySelector("#topbar")?.textContent || ""} ${document.querySelector("#student-stage")?.textContent || ""}`;
+      return !document.querySelector("#lesson-timer") && !text.includes("计时关闭");
+    });
+
+    test("完成哨兵保留主舞台回看并可清理返回", () => {
       state.session = createSession([createWord("fetch", "取来")]);
       state.session.stage = "learn";
-      renderTeacherPanel();
-      const lastWordControls = !document.querySelector("#teacher-next").disabled
-        && !document.querySelector("#teacher-skip").disabled;
+      renderStudentStage();
+      const lastWordControls = Boolean(document.querySelector("#next-word"))
+        && document.querySelector("#previous-word")?.disabled === true;
       state.session.index = state.session.queue.length;
       state.session.locked = true;
       state.exerciseResult = { stage: "learn", index: 0, correct: true };
       state.feedbackTimerId = window.setTimeout(() => {}, 10000);
-      renderTeacherPanel();
-      const sentinelControls = !document.querySelector("#teacher-previous").disabled
-        && document.querySelector("#teacher-next").disabled
-        && document.querySelector("#teacher-skip").disabled
-        && document.querySelector("#teacher-hint").disabled
-        && document.querySelector("#teacher-mark-error").disabled;
+      renderStudentStage();
+      const sentinelControls = !document.querySelector("#previous-word").disabled
+        && document.querySelector("#next-stage")?.textContent.includes("听音辨词");
       previousInStage();
       return lastWordControls && sentinelControls
         && state.session.index === state.session.queue.length - 1
@@ -4023,6 +4753,52 @@
       const ok = validateImportPayload({ schemaVersion: SCHEMA_VERSION, teacher: {}, profiles: {}, draft: {} });
       return Boolean(bad.error) && Boolean(notObj.error) && !ok.error && ok.summary.profileCount === 0;
     });
+
+    test("saveStore 返回真实写入结果", () => withTempStore(createEmptyStore(), () => {
+      const original = Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem = function () { throw new Error("QuotaExceeded"); };
+        return saveStore() === false;
+      } finally {
+        Storage.prototype.setItem = original;
+      }
+    }));
+
+    test("保存故障常驻且真实写入恢复后解除", () => withTempStore(createEmptyStore(), () => {
+      const original = Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem = function () { throw new Error("QuotaExceeded"); };
+        const failed = saveStore() === false;
+        announce("已复制");
+        const banner = document.querySelector("#save-error-banner");
+        const held = failed && Boolean(banner) && banner.hidden === false
+          && banner.textContent.includes("无法自动保存");
+        Storage.prototype.setItem = original;
+        const recovered = saveStore() === true;
+        return held && recovered && banner.hidden === true;
+      } finally {
+        Storage.prototype.setItem = original;
+      }
+    }));
+
+    test("崩溃兜底按真实保存结果写准确文案", () => withTempStore(createEmptyStore(), () => {
+      const banner = document.querySelector("#crash-banner");
+      const original = Storage.prototype.setItem;
+      try {
+        Storage.prototype.setItem = function () { throw new Error("QuotaExceeded"); };
+        handleFatalError("保存失败测试");
+        const failedText = banner?.textContent || "";
+        const honestFailure = failedText.includes("尚未保存") && !failedText.includes("数据已经保存");
+        Storage.prototype.setItem = original;
+        handleFatalError("保存成功测试");
+        const savedText = banner?.textContent || "";
+        return honestFailure && savedText.includes("数据已经保存");
+      } finally {
+        Storage.prototype.setItem = original;
+        banner.hidden = true;
+        banner.innerHTML = "";
+      }
+    }));
 
     test("旧品牌 key 迁移并入草稿后删除", () => {
       localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({ vocabularyText: "fetch | 取来", voiceName: "Aria", timerEnabled: true }));
@@ -4055,7 +4831,7 @@
         && typeof payload.exportedAt === "string";
     });
 
-    test("合并导入覆盖同名档案并保留本地独有", () => {
+    test("合并导入默认保留同一学生档案并保留本地独有", () => {
       const current = createEmptyStore();
       current.profiles.amy = { name: "Amy-old", wordBank: {}, sessions: [] };
       current.profiles.local = { name: "Local", wordBank: {}, sessions: [] };
@@ -4063,9 +4839,470 @@
       incoming.teacher.name = "宁老师";
       incoming.profiles.amy = { name: "Amy-new", wordBank: {}, sessions: [] };
       const merged = mergeStores(current, incoming);
-      return merged.profiles.amy.name === "Amy-new"
+      const replaced = mergeStores(current, incoming, { replaceConflicts: true });
+      return merged.profiles.amy.name === "Amy-old"
         && merged.profiles.local.name === "Local"
-        && merged.teacher.name === "宁老师";
+        && merged.teacher.name === ""
+        && replaced.profiles.amy.name === "Amy-new"
+        && replaced.teacher.name === "宁老师";
+    });
+
+    test("合并冲突默认保留本地且替换需要明确选择", () => {
+      const current = createEmptyStore();
+      current.teacher.name = "本地老师";
+      current.teacher.orgName = "本地机构";
+      current.profiles.shared = normalizeProfile("shared", { name: "本地学生", lessonCount: 5 });
+      current.profiles.local = normalizeProfile("local", { name: "本地独有" });
+      const incoming = createEmptyStore();
+      incoming.teacher.name = "旧备份老师";
+      incoming.teacher.orgName = "旧备份机构";
+      incoming.profiles.shared = normalizeProfile("shared", { name: "旧备份学生", lessonCount: 3 });
+      incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入独有" });
+      const kept = mergeStores(current, incoming);
+      const replaced = mergeStores(current, incoming, { replaceConflicts: true });
+      return kept.profiles.shared.name === "本地学生"
+        && kept.profiles.shared.lessonCount === 5
+        && kept.profiles.local.name === "本地独有"
+        && kept.profiles.incoming.name === "导入独有"
+        && kept.teacher.name === "本地老师"
+        && kept.teacher.orgName === "本地机构"
+        && replaced.profiles.shared.name === "旧备份学生"
+        && replaced.profiles.shared.lessonCount === 3
+        && replaced.teacher.name === "旧备份老师"
+        && replaced.teacher.orgName === "旧备份机构";
+    });
+
+    test("导入前备份失败时保留数据与课堂现场", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("当前学生");
+      const incoming = createEmptyStore();
+      incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+      state.activeProfileId = profile.id;
+      state.store.draft.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取回")], profile.name, profile.id);
+      state.session.stage = "listen";
+      const beforeStore = JSON.stringify(state.store);
+      const beforeSession = state.session;
+      const beforeActive = state.activeProfileId;
+      const beforeDraft = state.store.draft.activeProfileId;
+      const original = triggerJsonDownload;
+      try {
+        triggerJsonDownload = () => { throw new Error("download failed"); };
+        state.pendingImport = { store: incoming, summary: summarizeStore(incoming) };
+        applyImport("overwrite");
+        return JSON.stringify(state.store) === beforeStore
+          && state.session === beforeSession
+          && state.activeProfileId === beforeActive
+          && state.store.draft.activeProfileId === beforeDraft
+          && Boolean(state.pendingImport);
+      } finally {
+        triggerJsonDownload = original;
+        state.pendingImport = null;
+      }
+    }));
+
+    test("不可读原始 store 进入保护且不覆盖原文", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session, recovery: state.recovery };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      const samples = [
+        "{broken-json",
+        "",
+        "null",
+        "[]",
+        JSON.stringify({ schemaVersion: 99, profiles: { future: { name: "未来学生" } } })
+      ];
+      try {
+        for (const sample of samples) {
+          localStorage.setItem(STORAGE_KEY, sample);
+          state.activeProfileId = "";
+          state.session = null;
+          initialize();
+          if (localStorage.getItem(STORAGE_KEY) !== sample) return false;
+          if (!state.recovery?.active || state.recovery.raw !== sample) return false;
+        }
+        return true;
+      } finally {
+        state.recovery = null;
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("存储读取失败进入保护且不写回", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session, recovery: state.recovery };
+      const originalGet = Storage.prototype.getItem;
+      const originalSet = Storage.prototype.setItem;
+      let writes = 0;
+      try {
+        Storage.prototype.getItem = function (key) {
+          if (key === STORAGE_KEY) throw new Error("storage read failed");
+          return originalGet.call(this, key);
+        };
+        Storage.prototype.setItem = function () { writes += 1; };
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        return state.recovery?.active === true && writes === 0;
+      } finally {
+        Storage.prototype.getItem = originalGet;
+        Storage.prototype.setItem = originalSet;
+        state.recovery = saved.recovery;
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("恢复态提供原文导出与正确备份入口", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session, recovery: state.recovery };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      try {
+        const raw = "{broken-recovery-sample";
+        localStorage.setItem(STORAGE_KEY, raw);
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const banner = document.querySelector("#recovery-banner");
+        return Boolean(banner)
+          && Boolean(banner.querySelector("#recovery-export-raw"))
+          && Boolean(banner.querySelector("#recovery-open-import"))
+          && banner.textContent.includes("不会自动覆盖")
+          && localStorage.getItem(STORAGE_KEY) === raw;
+      } finally {
+        state.recovery = null;
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("恢复保护禁止打开课前准备与开新课", () => withTempStore(createEmptyStore(), () => {
+      state.recovery = { active: true, raw: "{broken-recovery-sample", reason: "存储内容不是有效的 JSON" };
+      state.activeProfileId = "";
+      state.session = null;
+      document.querySelector("#lesson-setup")?.close();
+      render();
+      const recoveryBanner = document.querySelector("#recovery-banner");
+      const setupButton = document.querySelector("#start-setup");
+      const opened = openSetup();
+      const started = startLessonFromSetup();
+      return Boolean(recoveryBanner)
+        && !setupButton
+        && opened === false
+        && started === false
+        && document.querySelector("#lesson-setup")?.open === false
+        && state.session === null
+        && (document.querySelector("#live-message")?.textContent || "").includes("暂不能开课");
+    }));
+
+    test("恢复态导入预览不误称当前为空可放心覆盖", () => {
+      const saved = {
+        store: state.store, active: state.activeProfileId, session: state.session,
+        recovery: state.recovery, pendingImport: state.pendingImport,
+        vocabularyText: state.vocabularyText, voiceName: state.voiceName,
+        setupTimerEnabled: state.setupTimerEnabled, saveError: state.saveError
+      };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      const dialog = document.querySelector("#backup-dialog");
+      try {
+        const raw = "{broken-recovery-preview";
+        const incoming = createEmptyStore();
+        incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+        localStorage.setItem(STORAGE_KEY, raw);
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        state.pendingImport = { store: incoming, summary: summarizeStore(incoming) };
+        renderImportPreview();
+        const text = dialog?.textContent || "";
+        return state.recovery?.active === true
+          && dialog?.open === true
+          && text.includes("原始数据无法读取或识别，已保留；不能确认学生数")
+          && !text.includes("为空，可放心覆盖");
+      } finally {
+        dialog?.close();
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        state.recovery = saved.recovery;
+        state.pendingImport = saved.pendingImport;
+        state.vocabularyText = saved.vocabularyText;
+        state.voiceName = saved.voiceName;
+        state.setupTimerEnabled = saved.setupTimerEnabled;
+        state.saveError = saved.saveError;
+        renderSaveError();
+        if (!state.recovery?.active) saveStore();
+      }
+    });
+
+    test("恢复态原文导出失败时当前模态窗口显示失败原因", () => {
+      const saved = {
+        store: state.store, active: state.activeProfileId, session: state.session,
+        recovery: state.recovery, pendingImport: state.pendingImport,
+        vocabularyText: state.vocabularyText, voiceName: state.voiceName,
+        setupTimerEnabled: state.setupTimerEnabled, saveError: state.saveError
+      };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      const original = triggerTextDownload;
+      const dialog = document.querySelector("#backup-dialog");
+      try {
+        const raw = "{broken-recovery-export";
+        const incoming = createEmptyStore();
+        incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+        localStorage.setItem(STORAGE_KEY, raw);
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const pending = { store: incoming, summary: summarizeStore(incoming) };
+        state.pendingImport = pending;
+        triggerTextDownload = () => { throw new Error("raw export failed"); };
+        const result = applyImport("overwrite");
+        const error = dialog?.querySelector("#import-error")?.textContent || "";
+        return result === false
+          && dialog?.open === true
+          && error.includes("原始内容导出失败")
+          && error.includes("请重试导出")
+          && state.pendingImport === pending
+          && state.recovery?.active === true
+          && localStorage.getItem(STORAGE_KEY) === raw;
+      } finally {
+        triggerTextDownload = original;
+        dialog?.close();
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        state.recovery = saved.recovery;
+        state.pendingImport = saved.pendingImport;
+        state.vocabularyText = saved.vocabularyText;
+        state.voiceName = saved.voiceName;
+        state.setupTimerEnabled = saved.setupTimerEnabled;
+        state.saveError = saved.saveError;
+        renderSaveError();
+        if (!state.recovery?.active) saveStore();
+      }
+    });
+
+    test("恢复态导入写入失败保留原文保护态预览且显示原因", () => {
+      const saved = {
+        store: state.store, active: state.activeProfileId, session: state.session,
+        recovery: state.recovery, pendingImport: state.pendingImport,
+        vocabularyText: state.vocabularyText, voiceName: state.voiceName,
+        setupTimerEnabled: state.setupTimerEnabled, saveError: state.saveError
+      };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      const originalDownload = triggerTextDownload;
+      const originalSet = Storage.prototype.setItem;
+      const dialog = document.querySelector("#backup-dialog");
+      try {
+        const raw = "{broken-recovery-write";
+        const incoming = createEmptyStore();
+        incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+        localStorage.setItem(STORAGE_KEY, raw);
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        const currentStore = state.store;
+        const pending = { store: incoming, summary: summarizeStore(incoming) };
+        state.pendingImport = pending;
+        triggerTextDownload = () => {};
+        Storage.prototype.setItem = function () { throw new Error("write failed"); };
+        const result = applyImport("overwrite");
+        const error = dialog?.querySelector("#import-error")?.textContent || "";
+        return result === false
+          && state.store === currentStore
+          && state.recovery?.active === true
+          && state.pendingImport === pending
+          && dialog?.open === true
+          && error.includes("导入写入失败")
+          && localStorage.getItem(STORAGE_KEY) === raw;
+      } finally {
+        triggerTextDownload = originalDownload;
+        Storage.prototype.setItem = originalSet;
+        dialog?.close();
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        state.recovery = saved.recovery;
+        state.pendingImport = saved.pendingImport;
+        state.vocabularyText = saved.vocabularyText;
+        state.voiceName = saved.voiceName;
+        state.setupTimerEnabled = saved.setupTimerEnabled;
+        state.saveError = saved.saveError;
+        renderSaveError();
+        if (!state.recovery?.active) saveStore();
+      }
+    });
+
+    test("课堂中导入写入失败保留原库现场预览且显示原因", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("当前学生");
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取回"), createWord("pail", "水桶")], profile.name, profile.id);
+      state.session.stage = "listen";
+      const currentStore = state.store;
+      const liveSession = state.session;
+      const liveActive = state.activeProfileId;
+      const incoming = createEmptyStore();
+      incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+      const pending = { store: incoming, summary: summarizeStore(incoming) };
+      state.pendingImport = pending;
+      const originalDownload = triggerJsonDownload;
+      const originalSet = Storage.prototype.setItem;
+      const dialog = document.querySelector("#backup-dialog");
+      try {
+        triggerJsonDownload = () => {};
+        Storage.prototype.setItem = function () { throw new Error("write failed"); };
+        const result = applyImport("overwrite");
+        const error = dialog?.querySelector("#import-error")?.textContent || "";
+        return result === false
+          && state.store === currentStore
+          && state.session === liveSession
+          && state.activeProfileId === liveActive
+          && state.pendingImport === pending
+          && dialog?.open === true
+          && error.includes("导入写入失败");
+      } finally {
+        triggerJsonDownload = originalDownload;
+        Storage.prototype.setItem = originalSet;
+        dialog?.close();
+        state.pendingImport = null;
+      }
+    }));
+
+    test("保护态普通备份入口导出原文", () => {
+      const saved = {
+        store: state.store, active: state.activeProfileId, session: state.session,
+        recovery: state.recovery, pendingImport: state.pendingImport,
+        vocabularyText: state.vocabularyText, voiceName: state.voiceName,
+        setupTimerEnabled: state.setupTimerEnabled
+      };
+      const originalTextDownload = triggerTextDownload;
+      const originalJsonDownload = triggerJsonDownload;
+      let captured = null;
+      let jsonCalls = 0;
+      try {
+        const raw = "{broken-recovery-backup";
+        state.store = createEmptyStore();
+        state.recovery = { active: true, raw, reason: "存储内容不是有效的 JSON" };
+        triggerTextDownload = (text, filename) => { captured = { text, filename }; };
+        triggerJsonDownload = () => { jsonCalls += 1; };
+        downloadBackup();
+        return captured?.text === raw
+          && captured?.filename.startsWith("english-world-recovery-raw-")
+          && jsonCalls === 0;
+      } finally {
+        triggerTextDownload = originalTextDownload;
+        triggerJsonDownload = originalJsonDownload;
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        state.recovery = saved.recovery;
+        state.pendingImport = saved.pendingImport;
+        state.vocabularyText = saved.vocabularyText;
+        state.voiceName = saved.voiceName;
+        state.setupTimerEnabled = saved.setupTimerEnabled;
+        if (!state.recovery?.active) saveStore();
+      }
+    });
+
+    test("文件输入 change 事件会调用导入处理器", () => {
+      const input = document.querySelector("#backup-file-input");
+      if (!input || typeof input.onchange !== "function") return false;
+      const original = handleImportFile;
+      const sentinel = { name: "selftest-change.json" };
+      const fakeInput = { files: [sentinel], value: "selected" };
+      let called = false;
+      try {
+        handleImportFile = async file => { called = file === sentinel; };
+        input.onchange({ currentTarget: fakeInput });
+        return called && fakeInput.value === "";
+      } finally {
+        handleImportFile = original;
+      }
+    });
+
+    test("恢复态原文导出失败时不允许导入覆盖", () => {
+      const saved = { store: state.store, active: state.activeProfileId, session: state.session, recovery: state.recovery };
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      const original = triggerTextDownload;
+      try {
+        const raw = "{broken-recovery-sample";
+        const incoming = createEmptyStore();
+        incoming.profiles.incoming = normalizeProfile("incoming", { name: "导入学生" });
+        localStorage.setItem(STORAGE_KEY, raw);
+        state.activeProfileId = "";
+        state.session = null;
+        initialize();
+        state.pendingImport = { store: incoming, summary: summarizeStore(incoming) };
+        triggerTextDownload = () => { throw new Error("raw export failed"); };
+        const result = applyImport("overwrite");
+        return result === false
+          && state.recovery?.active === true
+          && state.pendingImport?.store === incoming
+          && localStorage.getItem(STORAGE_KEY) === raw;
+      } finally {
+        triggerTextDownload = original;
+        state.pendingImport = null;
+        state.recovery = null;
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+        state.store = saved.store;
+        state.activeProfileId = saved.active;
+        state.session = saved.session;
+        saveStore();
+      }
+    });
+
+    test("课堂中成功导入后结束旧课堂并采用导入库恢复入口", () => withTempStore(createEmptyStore(), () => {
+      const current = createProfile("当前学生");
+      const incoming = makeInProgressStore("incoming-owner");
+      state.activeProfileId = current.id;
+      state.store.draft.activeProfileId = current.id;
+      state.session = createSession([createWord("fetch", "取回")], current.name, current.id);
+      state.session.stage = "listen";
+      const oldSession = state.session;
+      const original = triggerJsonDownload;
+      try {
+        triggerJsonDownload = () => {};
+        state.pendingImport = { store: incoming, summary: summarizeStore(incoming) };
+        const result = applyImport("overwrite");
+        const persisted = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return result === true
+          && state.session === null
+          && state.activeProfileId === "incoming-owner"
+          && state.store.draft.activeProfileId === "incoming-owner"
+          && state.store.activeSession?.profileId === "incoming-owner"
+          && state.store.activeSession?.stage === "spell"
+          && persisted.activeSession?.profileId === "incoming-owner"
+          && persisted.activeSession?.stage === "spell"
+          && state.store.activeSession !== serializeSession(oldSession);
+      } finally {
+        triggerJsonDownload = original;
+      }
+    }));
+
+    test("无 store key 的新用户不进入恢复保护", () => {
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        const loaded = loadStore();
+        return !state.recovery?.active && loaded.schemaVersion === SCHEMA_VERSION;
+      } finally {
+        if (previousRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousRaw);
+      }
     });
 
     test("空 store 判定与备份状态文案", () => {
@@ -4602,6 +5839,43 @@
       return state.store.activeSession === null;
     }));
 
+    test("已记课备份恢复现场文案与课次不变", () => {
+      const oldRaw = localStorage.getItem(STORAGE_KEY);
+      try {
+        return withTempStore(createEmptyStore(), () => {
+          const profile = createProfile("已记课备份");
+          state.activeProfileId = profile.id;
+          state.session = createSession([
+            createWord("fetch", "取回"),
+            createWord("pail", "水桶")
+          ], profile.name, profile.id);
+          state.session.stage = "summary";
+          recordSessionSnapshot();
+          const exported = JSON.parse(JSON.stringify(buildExportPayload()));
+          if (exported.activeSession?.recordedLessonIndex !== 1) return false;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(exported));
+          state.activeProfileId = "";
+          state.session = null;
+          state.recovery = null;
+          document.querySelector("#license-dialog")?.close();
+          document.querySelector("#lesson-setup")?.close();
+          initialize();
+          const banner = document.querySelector("#resume-banner");
+          const text = banner?.textContent || "";
+          return state.store.profiles[profile.id]?.lessonCount === 1
+            && state.store.activeSession?.recordedLessonIndex === 1
+            && text.includes("备份中保留的课堂现场")
+            && text.includes("查看这节课")
+            && text.includes("这节课已记入档案，可查看备份时的答题与错词")
+            && !text.includes("没上完")
+            && !text.includes("中断的地方");
+        });
+      } finally {
+        if (oldRaw === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, oldRaw);
+      }
+    });
+
     test("未进总结的课在每次 saveStore 时落盘", () => withTempStore(createEmptyStore(), () => {
       const profile = createProfile("小明");
       state.activeProfileId = profile.id;
@@ -4698,18 +5972,26 @@
         && session.killedIds.size === 0 && session.weakIds.size === 0;
     }));
 
-    // ---------- v4 激活弹窗频率（评审建议 5） ----------
+    // ---------- 第二批：启动入口与课堂主舞台出口 ----------
 
-    test("全新 store 首启弹激活框并记下已提示", () => {
+    test("启动首屏直接展示欢迎，不自动打开课前准备或激活框", () => {
       const saved = { store: state.store, active: state.activeProfileId, session: state.session };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyStore()));
         state.activeProfileId = "";
         state.session = null;
+        state.recovery = null;
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
         initialize();
-        const opened = document.querySelector("#license-dialog")?.open === true;
-        const stamped = Boolean(state.store.teacher.licensePromptedAt);
-        return opened && stamped;
+        const stageText = document.querySelector("#student-stage")?.textContent || "";
+        const topbarText = document.querySelector("#topbar")?.textContent || "";
+        return document.querySelector("#lesson-setup")?.open === false
+          && document.querySelector("#license-dialog")?.open === false
+          && stageText.includes("每一个词")
+          && !topbarText.includes("未选学生")
+          && !topbarText.includes("等待词表")
+          && !document.querySelector("#student-stage #profile-select");
       } finally {
         document.querySelector("#license-dialog")?.close();
         document.querySelector("#lesson-setup")?.close();
@@ -4720,19 +6002,28 @@
       }
     });
 
-    test("提示过之后再启动不弹，但顶栏激活入口仍在", () => {
+    test("回访首屏直接展示档案与未完成课恢复入口", () => {
       const saved = { store: state.store, active: state.activeProfileId, session: state.session };
       try {
         const store = createEmptyStore();
-        store.teacher.licensePromptedAt = "2026-08-01";
+        const profile = normalizeProfile("p-resume", { name: "小明", createdAt: "2026-09-12", lessonCount: 1 });
+        const session = createSession([createWord("fetch", "取回"), createWord("pail", "水桶")], profile.name, profile.id);
+        session.stage = "listen";
+        session.index = 1;
+        store.profiles[profile.id] = profile;
+        store.draft.activeProfileId = profile.id;
+        store.activeSession = serializeSession(session);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
         state.activeProfileId = "";
         state.session = null;
+        state.recovery = null;
+        document.querySelector("#license-dialog")?.close();
+        document.querySelector("#lesson-setup")?.close();
         initialize();
-        const opened = document.querySelector("#license-dialog")?.open === true;
-        // 不弹不等于没入口：顶栏那个按钮是老师买了码之后找得到的地方，丢了它等于卖不出去
-        const entry = document.querySelector("#open-license");
-        return !opened && Boolean(entry) && entry.textContent.includes("未激活");
+        return document.querySelector("#profile-overview") !== null
+          && document.querySelector("#resume-banner") !== null
+          && document.querySelector("#lesson-setup")?.open === false
+          && document.querySelector("#license-dialog")?.open === false;
       } finally {
         document.querySelector("#license-dialog")?.close();
         document.querySelector("#lesson-setup")?.close();
@@ -4742,6 +6033,16 @@
         saveStore();
       }
     });
+
+    test("未激活徽标仍保留手动激活入口", () => withTempStore(createEmptyStore(), () => {
+      state.session = null;
+      renderTopbar();
+      const entry = document.querySelector("#open-license");
+      entry?.click();
+      const opened = document.querySelector("#license-dialog")?.open === true;
+      document.querySelector("#license-dialog")?.close();
+      return Boolean(entry) && entry.textContent.includes("未激活") && opened;
+    }));
 
     test("已激活时不弹激活框且顶栏显示授权给", () => {
       const saved = { store: state.store, active: state.activeProfileId, session: state.session };
@@ -5292,6 +6593,7 @@
       document.querySelector("#kill-word").click();
       goToStage("match");
       setMatchMode("en-en");                     // 老师硬点英英
+      if (isViewportTooShort()) return state.matchMode === "zh-en" && shortMatchLayoutOk();
       return state.matchMode === "zh-en" && Boolean(document.querySelector(".match-grid"));
     }));
 
@@ -5976,20 +7278,23 @@
     });
 
     // 未激活时激活入口必须自己冒出来。藏在设置里 = 买了码的老师找不到地方填，
-    // 而这类人恰好是唯一付过钱的人。
-    test("P0-6 未激活时首屏弹出激活框且可关闭继续试用", () => {
+    // 而这类人恰好是唯一付过钱的人；入口手动打开，不在启动时遮住欢迎/档案页。
+    test("P0-6 未激活时首屏保留手动激活入口且不自动弹框", () => {
       const saved = { store: state.store, active: state.activeProfileId, session: state.session };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyStore()));
         state.activeProfileId = "";
         state.session = null;
-        // 同上：页面自己那次 initialize() 已经把激活框弹开了，不先关掉这条断言恒真。
         document.querySelector("#license-dialog")?.close();
-        initialize();
         const dialog = document.querySelector("#license-dialog");
-        const opened = dialog?.open === true;
+        initialize();
+        const closedAtStartup = dialog?.open === false;
+        const entry = document.querySelector("#open-license");
+        entry?.click();
+        const openedManually = dialog?.open === true;
         dialog?.close();
-        return opened && dialog.open === false;
+        return closedAtStartup && entry instanceof HTMLButtonElement
+          && !entry.disabled && entry.tabIndex >= 0 && openedManually && dialog.open === false;
       } finally {
         state.store = saved.store;
         state.activeProfileId = saved.active;
@@ -6053,6 +7358,65 @@
       if (document.querySelector("#lesson-setup").open) document.querySelector("#lesson-setup").close();
       return closed && opened;
     });
+
+    // ---------- P0-9 长期使用：备份去重与课堂快捷键 ----------
+
+    test("备份文件名含本地日期时分秒毫秒", () =>
+      /^english-world-backup-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{3}\.json$/.test(backupFileName()));
+
+    test("自动备份签名忽略易变字段但保留课堂内容", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      const words = [createWord("fetch", "取来"), createWord("hoard", "囤积")];
+      state.activeProfileId = profile.id;
+      state.session = createSession(words, profile.name, profile.id);
+      const first = buildAutoBackupSignature();
+      state.store.teacher.lastBackupAt = "2026-09-12";
+      const sameContent = buildAutoBackupSignature();
+      state.session.words[0].zh = "取来（更新释义）";
+      const changedContent = buildAutoBackupSignature();
+      return first === sameContent && sameContent !== changedContent;
+    }));
+
+    test("容量预警按固定 3 MiB UTF-16 边界计算", () => {
+      // 「中」每个占一个 UTF-16 code unit；期望值固定写死，改错阈值或计量倍数必须转红。
+      const expectedBytes = 3145728;
+      const keyUnits = STORAGE_KEY.length;
+      const exactUnits = expectedBytes / 2 - keyUnits;
+      const below = "中".repeat(exactUnits - 1);
+      const exact = "中".repeat(exactUnits);
+      return below.length === exactUnits - 1
+        && exact.length === exactUnits
+        && storageEstimateNeedsWarning(below) === false
+        && storageEstimateNeedsWarning(exact) === true;
+    });
+
+    test("课堂快捷键绑定并在暂停态与输入区让路", () => withTempStore(createEmptyStore(), () => {
+      const profile = createProfile("Amy");
+      state.activeProfileId = profile.id;
+      state.session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")], profile.name, profile.id);
+      state.session.stage = "learn";
+      state.classPaused = false;
+      render();
+      const dispatch = (target, key, init = {}) => {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      const stage = document.querySelector("#student-stage");
+      if (!stage) return false;
+      stage.focus();
+      const moved = dispatch(stage, "ArrowRight") && state.session.index === 1;
+      const paused = dispatch(stage, "p") && state.classPaused;
+      const pausedIndex = state.session.index;
+      const pausedArrowIgnored = !dispatch(stage, "ArrowRight") && state.session.index === pausedIndex;
+      const resumed = dispatch(stage, "p") && !state.classPaused;
+      const input = document.createElement("input");
+      stage.append(input);
+      input.focus();
+      const inputIgnored = !dispatch(input, "p") && !state.classPaused;
+      input.remove();
+      return moved && paused && pausedArrowIgnored && resumed && inputIgnored;
+    }));
 
     if (new URLSearchParams(location.search).get("selftest") === "1") runSelfTests();
   </script>
