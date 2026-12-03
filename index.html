@@ -2011,7 +2011,7 @@ body.paper-class {--cream:#f6f3e9;--paper:#f6f3e9;--ink:#242e29;--muted:#57645c;
     }
 
     // 沿用已有的会话提示文本字段；不增字段，不把上一题结果存给下一题。
-    const voiceNotices = ["此设备没有可用的离线英语读音","当前浏览器无法朗读，请由老师示范","此设备未能播放读音"];
+    const voiceNotices = ["此设备没有可用的英语读音","此设备没有可用的离线英语读音","当前浏览器无法朗读，请由老师示范","此设备未能播放读音"];
     function voiceWarning(session, text) {
       const note=document.querySelector('.paper-audio-note');
       if(!session || session!==state.session || !note || voiceNotices.includes(session.notice)) return;
@@ -2025,10 +2025,13 @@ body.paper-class {--cream:#f6f3e9;--paper:#f6f3e9;--ink:#242e29;--muted:#57645c;
       }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      const offline=state.voices.filter(v=>v.localService && /^en(?:-|_|$)/i.test(v.lang));
-      const voice=offline.find(v=>v.name===state.voiceName)||chooseVoice(offline);
-      if(!voice){voiceWarning(owner,"此设备没有可用的离线英语读音");return;}
-      if (voice) utterance.voice = voice;
+      // 先用本地英语音色（断网也能读），没有就用浏览器的在线英语音色；音色表还没加载时按 en-US 直接读。
+      // 只有音色表已加载、且里面一个英语音色都没有时才提示。
+      const english=state.voices.filter(v=>/^en(?:-|_|$)/i.test(v.lang));
+      const local=english.filter(v=>v.localService);
+      const voice=english.find(v=>v.name===state.voiceName)||chooseVoice(local)||chooseVoice(english);
+      if(!voice && state.voices.length){voiceWarning(owner,"此设备没有可用的英语读音");return;}
+      try { if (voice) utterance.voice = voice; } catch {}
       utterance.lang = voice?.lang || "en-US";
       utterance.rate = slow ? 0.65 : 0.9;
       utterance.onerror = e => {if(!["interrupted","canceled"].includes(e.error))voiceWarning(owner,"此设备未能播放读音");};
@@ -7276,6 +7279,26 @@ body.paper-class {--cream:#f6f3e9;--paper:#f6f3e9;--ink:#242e29;--muted:#57645c;
       const session = createSession([createWord("fetch", "取来"), createWord("hoard", "囤积")], "Amy", profile.id);
       try { state.session=session;enterPractice();return entryErrorTotal(undefined) === 0 && session.queue.length === 2; } catch { return false; }
     }));
+    // 12-03：中文 Windows 常无本地英语音色，只有浏览器在线音色（Google US English、Edge 在线自然音）。v3 曾只认本地音色导致整课无声。
+    test("没有本地英语音色时改用在线英语音色朗读", () => {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return true;
+      const keep = { voices: state.voices, speakFn: window.speechSynthesis.speak, cancelFn: window.speechSynthesis.cancel };
+      const said = [];
+      try {
+        window.speechSynthesis.speak = u => said.push(u); window.speechSynthesis.cancel = () => {};
+        state.voices = [{ name: "Microsoft Huihui", lang: "zh-CN", localService: true }, { name: "Google US English", lang: "en-US", localService: false }];
+        speak("borrow");
+        const online = said.length === 1 && said[0].lang === "en-US";
+        said.length = 0; state.voices = [];
+        speak("borrow");
+        const unloaded = said.length === 1 && said[0].lang === "en-US";
+        said.length = 0; state.voices = [{ name: "Microsoft Huihui", lang: "zh-CN", localService: true }];
+        speak("borrow");
+        return online && unloaded && said.length === 0;
+      } catch { return false; } finally {
+        state.voices = keep.voices; window.speechSynthesis.speak = keep.speakFn; window.speechSynthesis.cancel = keep.cancelFn;
+      }
+    });
     // 12-02：老师还没贴词时不该先看到红色错误条；还差几个词只在开课按钮旁说一次。点「开始课堂」时照常报错。
     test("空词表时课前准备不先报红色错误", () => withTempStore(createEmptyStore(), () => {
       const profile = createProfile("Amy"); state.activeProfileId = profile.id; state.vocabularyText = "";
